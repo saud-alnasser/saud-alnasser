@@ -1,111 +1,79 @@
 ---
-use-when: "committing, branching, or preparing work to land"
+use-when: "committing, branching, opening an effort, or preparing work to land"
 ---
 
-# Rule — version control
+# Version control
 
-**This file is yours.** Reviewed at install on 2026-09-08 against an empty
-repository: `main` with no commits, no remote, and no forge. Corrected the
-same day when the first effort opened and found the remote in place. Where
-something below was a choice rather than a detection, it says so.
+This file is yours. Its settings, the gate, the base branch and `stack`, are
+in `settings.md`.
 
-## The line an agent does not cross
+## What an agent may do
 
-`[[protocol]]` states it: never push, never publish. What that covers:
-
-| Allowed | Not allowed without the human asking |
+| Without asking | Only when Saud allows it |
 | --- | --- |
-| `git add`, `git commit`, `git branch`, local `git rebase`, `git worktree` | `git push` in any form |
-| reading remotes: `git fetch`, and the forge's read commands | opening or merging a pull request |
-| local `git tag` | pushing a tag, publishing a release, publishing a package |
+| commit, branch, local rebase, worktrees through `aep open`, local tags | merge a pull request |
+| push the effort's own branch and open its draft pull request; `aep land` marks it ready | push `main`, force-push, push tags, release, publish |
+| read remotes: fetch, the forge's read commands | change the repository's settings, rulesets or labels |
 
-*Why the line sits exactly there: a commit is reversible in this clone and
-everything past it is not. That asymmetry is what makes committing unasked safe
-and makes the prohibition load-bearing.*
+For an effort Saud opened, the agent pushes the effort branch and opens a
+draft pull request, and `aep land` marks it ready at the close. Merging stays
+with Saud.
+
+*Why the line sits there: the pull request is where CI runs the whole
+integration check (the PDFs, Playwright, Lighthouse) that the local gate cannot
+afford, and a draft changes nothing anyone else sees. The merge is what
+publishes, because `main` deploys.*
+
+## Saud checks on the local preview
+
+Since 2026-12-21, every change is checked on the local preview before it
+merges. Before the pull request is marked ready, the agent starts `pnpm dev` in
+the effort's worktree and gives Saud the address of each page the change
+touches. Merging is not how a change is reviewed here.
+
+## Outside the checkout
+
+Agents write inside the checkout, its worktrees, the AEP home and the OS temp
+dir. Nothing here needs a folder elsewhere: the build writes `dist/` and the
+PDFs inside the checkout. A build that ever needs one gets an `outside:` entry
+here first, with an owner and a cleanup.
 
 ## Commits
 
-Conventional Commits — `type(scope): summary`. Adopted at install; there was
-no history to detect a convention from.
+Conventional Commits, `type(scope): summary`, adopted at install. Pull requests
+are squash-merged, so the pull request's title becomes the commit on `main`,
+and `.github/workflows/pull-request-title.yml` lints it.
 
 - One logical change per commit. A summary needing "and" describes two commits.
-- Say what capability changed and why. **Never a file-by-file account** — the
-  diff already lists the files.
-- Never `--no-verify`; never bypass signing. A failing hook is a finding, not an
-  obstacle.
-- **Committing is part of finishing.** `[[skills/implement]]` lands work when it is
-  reviewed and ready; it does not wait to be asked. What waits to be asked is
-  everything in the right-hand column above.
+- Say what capability changed and why, never a file-by-file account: the diff
+  already lists the files.
+- Never `--no-verify`, never bypass signing. A failing hook is a finding.
+- Committing is part of finishing: `[[skills/effort]]` commits as it goes.
 
 ## Branches
 
-One branch per ticket, cut from the branch its effort is on and named
-`tickets/<effort>/<ticket-id>-<slug>`, where `<effort>` is the effort directory's
-own name: `tickets/51-branch-scope/03-execution-policy`.
+An effort's branch is named for its directory, `<number>-<slug>`, and is
+created by `aep open` from `main`. Older branches on the remote keep the names
+they were made with.
 
-**Corrected on 2026-09-08**, the day the first ticket was claimed. The form
-first written here, `<effort>/<ticket-id>-<slug>`, cannot exist in git while
-the effort branch is called `<effort>`: refs are files, so
-`refs/heads/1-portfolio-site` refuses to become a directory and git answers
-`cannot lock ref`. The `tickets/` prefix keeps the namespace and stays out
-from under the effort branch. The scope script does not read this shape: a
-ticket branch is cut from the effort branch, so its claim is computed from
-the commits it already carries, never from its name.
+Stacking is off (`stack: false`): every pull request from #22 to #40 went
+straight to `main`. An effort that must build on unmerged work needs Saud's
+`allow: [stack]` in its spec.
 
-**The namespace is what makes the name unique**, and uniqueness across efforts
-is required (`[[policies/execution]]`). Ticket ids restart at `01` in every
-effort, so two efforts each holding a ticket `03` want one bare `03-<slug>` for
-two different claims. Under a runtime that gives each thread its own worktree,
-git refuses the second outright; without one, the second run quietly takes a
-claim the first is already holding. The namespace also gives a fresh branch an
-effort before it has any commits: the first segment is an effort directory name,
-and that is the only signal a branch with nothing on it carries.
+## The remote
 
-**Existing branches keep the names they have.** The convention is forward-only:
-a branch already called `03-execution-policy` still resolves to its effort by
-what its commits touch, and renaming one breaks the claim whoever is on it
-holds. The effort branch itself stays `<effort>`, as `[[skills/specify]]`
-creates it.
+`origin` is `https://github.com/saud-alnasser/saud-alnasser.git`, renamed from
+`portfolio` on 2026-09-09 (GitHub redirects the old name). It is public, its
+default branch is `main`, and every push to `main` deploys to GitHub Pages.
+`[[references/github]]` has the commands and the labels. `[[references/graphite]]`
+covers `gt`, which Saud may still use by hand; an agent lands through
+`aep land`.
 
-**The branch is the claim** (`[[policies/execution]]`): create it before the first
-read of source, not after the first edit.
+## Where the closing keyword goes
 
-## How work reaches the default branch
-
-The default branch is `main`. **This repository uses stacked changes,
-submitted through Graphite** — decided at install on 2026-09-08, before any
-source existed. `[[references/graphite]]` has the invocations.
-
-What follows from that, and what `[[skills/specify]]` and `[[skills/implement]]`
-read here rather than assume:
-
-| Question | Answer here |
+| This repository | `Closes #<issue>` goes |
 | --- | --- |
-| where a new effort's branch starts | the **current branch**, which is what stacking means. The parent change is reviewed on its own branch and lands through its own pull request |
-| what `blocked-by` means | **stack on top of**, not *wait for*. A task joins the frontier once its blockers are committed — not merged |
-| how a commit references its task | the commit **carries the closing keyword**. It reaches `main` only through its own branch's pull request, so the cherry-pick hazard that bans the keyword on plain-merge repositories cannot arise. A stack merges bottom-first, so the keyword goes on the change that merges **last** and everything under it carries a plain reference |
-| what publishes | `gt submit` opens pull requests. It is the human's call, never an agent's |
+| merges branches through squash-merged pull requests | in the pull request body, never in a commit |
 
-**The remote is GitHub.** `origin` is `https://github.com/saud-alnasser/saud-alnasser.git`,
-renamed from `portfolio` on 2026-09-09 (GitHub redirects the old name), public,
-and the label vocabulary the workflows under `.github/workflows/` name
-already exists there (`[[references/github]]` has the list and the mapping).
-`gt init` has been run with `main` as trunk. Every label the labelers name must
-exist before it is used — the REST call behind them creates a missing label
-with a random colour rather than failing.
-
-**How an effort opens here.** The effort branch is pushed and its draft pull
-request opened with `gh` (`[[references/github]]`), because the body has to be
-the spec's projection with the tickets' criteria as checkboxes, which `gt submit`
-does not write. Ticket branches stacked on the effort branch go through
-`gt submit`. Both publish, so both wait for the human.
-
-## Pull request descriptions
-
-Problem, solution, architectural impact, testing, related issues, breaking
-changes. Never a commit-by-commit account.
-
----
-
-`[[references]]` records the actual invocations — flags included. This rule says
-what is required; a reference says how it is typed.
+The body follows `.github/pull_request_template.md`, whose closing `AEP` fold
+`aep land` writes. Never a commit-by-commit account.

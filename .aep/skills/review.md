@@ -1,143 +1,110 @@
 ---
-use-when: "work is finished and about to land, or a diff needs judging against what was asked"
+use-when: "a finished effort, a branch, or a diff needs judging before it goes to the human, or the human asks for a review"
 ---
 
-# /review — judge the work against the change
+# /aep:review: fresh eyes on the whole change
 
-Two questions about one diff, asked **independently**:
+One reviewer who did not write the code reads the whole change against what was
+asked. The author validates what comes back. How much review a change gets
+follows what a mistake in it would cost:
 
-- **Correctness** — does this implement what was asked, and does it work?
-- **Standards** — does it follow this repository's own rules and conventions?
-
-They are separate because a change can pass either while failing the other —
-every convention followed on the wrong thing, or exactly what was asked in a
-style this repository rejects. **Report them together and the stronger axis hides
-the weaker one.**
-
-**Two axes. There is no third** — architecture folds into Standards.
-
-**Posture.** Deliberately skeptical — assume defects exist and that you have
-not found them yet. The question is never *does it compile*, it is *does this
-satisfy the change that was specified*, which is as much a question about the
-spec as about the diff. **What this gives up** is charity toward the author,
-and speed: a review that agrees quickly has usually only read quickly.
-
-## 1 — Pin the fixed point
-
-**Scope first** — `node .aep/scripts/scope.mjs read`, quoted. A non-empty claim
-confines the run to the efforts it names (`[[policies/execution]]`), and it is
-what row 1 of the next step resolves to. The claim and the isolation go in the
-`Position` of the turn this is a stage of, beside the pinned merge-base and the
-non-empty subject below (`[[policies/reporting]]`).
-
-Everything downstream is a function of one ref. Take what the caller supplied — a
-SHA, a branch, a tag, `main` — or ask.
-
-**The subject is the working tree, not only what is committed.** A caller can
-reach this with the change still uncommitted — a human asking mid-change, a fix
-applied and not yet landed — and a commit-range diff is empty then. Pin both and
-review their union: the committed range, plus staged, unstaged, and untracked.
-An effort's whole branch is the committed half of exactly that union, so the same
-pinning serves it without a second procedure.
-
-Compare against the **merge-base**, not the raw ref, so commits that landed on the
-base since this work started are not attributed to it. `[[references]]` has the
-invocations.
-
-**Then prove it here, before dispatching anything:** the ref resolves, and the
-subject is **non-empty**. A bad ref inside a sub-agent comes back as a confident
-report on no content.
-
-## 2 — Find what was asked for
-
-In order, stopping at the first that answers:
-
-1. the effort's `spec.md`, for the claim read at step 1
-2. task references in the commit messages
-3. a path the human passed
-
-**Row 1 is what an effort-level review resolves to, and that is the ordinary
-case.** `[[skills/implement]]` calls this once, at the close, over the whole
-effort branch — a subject that spans every task in the effort, so no single task
-defines it and the spec the effort was built against is what it was asked for.
-Leading with a task the caller happens to be holding would narrow the question to
-one slice of a diff that is deliberately wider than any of them.
-
-If none answers, **ask**. If there is genuinely no spec, the Correctness axis
-reports **no spec available** for the requirements half and says so.
-
-**Never invent, guess, or infer the requirements from the code being reviewed.**
-A spec derived from the diff agrees with the diff by construction — that turns
-the axis into a rubber stamp while still producing something that reads like a
-review.
-
-## 3 — Find what this repository requires
-
-`[[policies]]` and `[[rules]]` selected by `use-when` and `paths` for the files
-in the diff, then
-`[[contexts]]` for the areas touched, then `CONTRIBUTING.md` and whatever else
-this repository documents.
-
-**Skip anything a linter, formatter, or type-checker already enforces.** A
-finding a machine will make thirty seconds later is noise.
-
-Where a real design problem is covered by nothing this repository documents,
-`[[skills/review/smells]]` is the fallback vocabulary — reported as judgement,
-never as breach.
-
-## 4 — Run both axes
-
-**In parallel, as two sub-agents**, dispatched in one message:
-`[[agents/reviewer-correctness]]` and `[[agents/reviewer-standards]]`.
-
-Parallel is for latency; **separate contexts are for correctness** — an axis that
-can see the other's findings starts agreeing with them, and that pollution is
-invisible in the output. Each gets the subject — the fixed point, both diff
-invocations, and where the spec is — and reads everything else itself
-(`[[policies/execution]]`).
-
-Where the runtime has no sub-agents, run both passes yourself, separately, and
-**do not carry conclusions between them.**
-
-Cap each report. Two axes reporting at length produce a review nobody finishes,
-and the second half is where the findings that mattered go to be skimmed.
-
-## 5 — Report
-
-Both reports, under `## Correctness` and `## Standards`. **Never merge them and
-never rerank across them** — reranking is exactly the collapse the two axes exist
-to prevent, and it favours whichever axis produced *more* findings rather than
-worse ones.
-
-Close with one line per axis: how many findings, and the worst one **within that
-axis**. No single winner across the two.
-
-## 6 — Every finding gets an outcome
-
-A finding with no outcome is a finding that will be raised again next review.
-
-| Outcome | Where it goes |
+| The change | Review |
 | --- | --- |
-| **Fixed** | the code |
-| **Ticketed** | a new task — real, but out of scope for this diff |
-| **Accepted** | recorded on the task or in the spec, with the reason |
+| docs, copy or settings whose every check a machine ran | none; `review:` says so |
+| any other change | one round |
+| its first round led to a fix for an Important finding, or it touches what `rules/review.md` calls risky | a second round, over the fixes (`--whole` where there are none) |
 
-The third is the one that gets skipped. *"That's fine, leave it"* is a deliberate
-trade-off and it needs a home — one nobody wrote down is re-discovered,
-re-argued, and re-accepted on every future review.
+`rules/review.md` may ask for more, or for less; so may the human.
 
-**Accepting is the human's call, never the reviewer's.** A reviewer that accepts
-its own findings has reviewed nothing.
+## 1. Pin what is reviewed
 
-## Reviews are not artifacts
+Under an effort, start each round with `node .aep/scripts/aep.mjs review
+<effort>`, which records it in the spec (`reviewed:`, `rounds:`) and prints
+the range: the whole branch in build 1's first round, else the delta since the
+last round's head, unless the human asks for the whole (`--whole`).
+Elsewhere the subject is the branch against its merge-base, plus any
+uncommitted changes. Prove the range is not empty. What was asked comes from
+the effort's `spec.md`; failing that, the pull request or issue body, or what
+the human named. Never infer the requirements
+from the code under review.
 
-There is no reviews directory. A review is about a diff, and once that diff lands
-its subject no longer exists. Everything durable graduates out: a fix into the
-code, a boundary into a `[[contexts]]`, an accepted trade-off into the spec, an
-unfixed problem into a task. What is left is genuinely disposable.
+## 2. Run the reviewer
 
-## Done when
+Start one `[[agents/reviewer]]`, at high reasoning effort lowered to the cap,
+on a model at least as strong as the builder's (`aep route <effort> --role
+reviewer`, `[[skills/learn/models]]`), with a short brief: the surface path, the diff
+command (`git diff <merge-base>...HEAD` plus `git status`), the spec path, and
+the repository's review rule (`rules/review.md`, or `REVIEW.md` at its root) if
+there is one. It reads the rest itself. Without sub-agents, do the pass
+yourself: the spec first, then the diff, as if someone else wrote it.
 
-Both axes have run, findings are reconciled without being merged, and each one is
-fixed, ticketed, or accepted, and **accepting is the only one of the three that
-is the human's**.
+The reviewer judges correctness first (does it do what was asked, and does it
+work) and standards second (does it follow this repository's rules and the
+grain of its code, and does new UI keep the product's look and feel). It
+reports every Important and Pre-existing finding it believes, and at most five
+Nits:
+
+| Severity | Means |
+| --- | --- |
+| **Important** | wrong behaviour, a missed check, a weakened test, a broken rule, data or security risk, or a defect a user would hit |
+| **Nit** | a real improvement that does not block |
+| **Pre-existing** | a real problem the change did not cause |
+
+Each finding cites the file and line it opened, says what is wrong, and why it
+matters. Things a linter, formatter or type checker enforces are skipped.
+
+The first round also maps the change's blast radius, what it could break where a
+search for callers stops, names the one fact the change is safe because of, and
+proves it by running real code or marks it unproven.
+
+## 3. Validate every finding
+
+A reviewer asked to find problems always finds something. Check each one against
+the code yourself:
+
+| Verdict | Do |
+| --- | --- |
+| real, in scope | fix it |
+| real, out of scope or pre-existing | put it under `# Needs you`, or propose a follow-up effort; it never grows a round, unless the human's settings say to fix it now |
+| wrong | decline it, with one line of why |
+| a matter of taste the human owns | put it under `# Needs you` |
+
+Fix Nits that are cheap and clearly better; leave the rest.
+
+## 4. A second round over the fixes
+
+A fix can break what the first reviewer passed, which is why a fix for an
+Important finding is reviewed and a fixed Nit is not. It runs over the new range
+alone, at high again, on the roster's default with a fresh context, unless a
+trigger of the roster brings a specialist, as
+`adversarial review of 3d or art work` does (`[[skills/learn/roster]]`).
+
+The budget is two rounds per build: `aep review` refuses a third, `aep land` a
+head that records one, and fixes never renew it. A spec change (outcome,
+constraint or check) after the build's review started buys a fresh budget:
+raise `build:` by one, say why under `# Decisions`, and carry the old findings
+over. One before then joins the build.
+
+So freeze the scope before review: orders that arrive while you build are
+folded into the spec, and built, before the first round starts, and the budget
+starts at the freeze. Review only once the whole scope is built and the local
+checks and the gate pass.
+
+The second round is adversarial: brief the reviewer with the first round's
+findings, what you fixed, and what you declined and why, and ask it to break
+them. It assumes each fix is wrong until it fails to build the case that breaks
+it, tests each declined finding's reason rather than accepting it, and asks of
+every claim in the spec's ticks what would show it false.
+
+## Report
+
+Lead with the count per severity, then each Important finding and its outcome,
+then the declined ones with their reasons. A clean review says so in one line.
+Under an effort, put the outcome in one line in its spec's `review:`
+(`1 round, 4 Nit, all fixed`, or `none: docs, every check run by a machine`),
+which the pull request's `AEP` fold carries.
+
+## Reviewing a codebase rather than a change
+
+When the question is where the architecture is costing the team, not whether a
+diff is right, see `[[skills/review/survey]]`.

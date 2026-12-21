@@ -1,256 +1,104 @@
 ---
-use-when: "a repository has no .aep/ directory and should start running AEP"
+use-when: "a repository has no .aep/ directory and should start running AEP, or a new repository should be created and set up"
 ---
 
-# /install — join a repository to AEP
+# /aep:install: start a repository on AEP, new or existing
 
-Creates `.aep/`, installs the protocol-owned payload, seeds the repository-owned
-starting points that this repository's setup calls for, and optionally writes
-whichever runtime adapters the repository asks for.
+Run once per repository: it installs AEP, then offers to set the repository up
+the human's way. Every piece of that setup is opt-in and is also its own
+command, for later: `/aep:labels`, `/aep:ci`, `/aep:repo`. Upgrades and
+everything else after install are `[[skills/manage]]`. If the repository
+already has `.aep/`, or a 1.x or 2.x layout under `.claude/`, hand over to
+`/aep:manage`: those upgrade, never install.
 
-## Before anything
+## Finding the distribution
 
-**Check whether AEP is already installed — under either layout.**
+`<aep>`, here and in every skill, is the folder holding AEP's own files. A
+plugin carries them in its `aep/` folder, beside its `skills/`, and the skill
+that sent you here names the path. With no plugin, it is the `src/` folder of a
+clone of https://github.com/saud-alnasser/aep. The installer is
+`<aep>/scripts/install.mjs`, and the repository kit is `<aep>/kit/`.
 
-- `.aep/protocol.md` exists → this is `[[skills/update]]`'s job. Running install
-  over a live installation risks exactly the repository-owned artifacts
-  `[[policies/artifacts]]` requires be preserved.
-- A **1.x layout** — a protocol file, `policies/`, `decisions/`, or `designs/`
-  under a runtime's own directory — → also `[[skills/update]]`, which converts
-  it. 1.x has no `.aep/`, so the first check answers *not installed* and is
-  wrong; a fresh install here would leave a 2.0 tree beside a live 1.x one and
-  **orphan every context, spec, ticket, and decision the repository had.** The
-  installer refuses this, so the check below will stop you — but knowing why
-  costs less than reading the error.
+## 1. A new repository
 
-## Procedure
+In an empty folder, or one with no git: `git init -b main`. Then offer to
+create it on GitHub, asking for the name and visibility, with private as the
+recommendation: `gh repo create <owner>/<name> --private --source .`.
+Creating it is an outward act; push nothing until the human says so.
 
-1. **Install the payload and the seeds** — one command, from the AEP
-   distribution:
+## 2. Install AEP
 
-   ```
-   node <distribution>/scripts/install.mjs --into <repository>
-   ```
+```
+node <aep>/scripts/install.mjs --into <repository>
+```
 
-   It writes `protocol.md`, `policies/`, `skills/`, `agents/`, `templates/`,
-   `scripts/`, and `.aep/.gitignore` verbatim — everything the release ships,
-   which it knows by exact path. It **writes nothing outside that set**, so
-   `rules/`, `contexts/`, `references/`, and `efforts/` are yours and stay
-   untouched, and it reports anything of yours found standing where the protocol
-   ships.
+It writes AEP's files, seeds `AGENTS.md`, `settings.md`,
+`rules/version-control.md` and `contexts/repository.md` only where missing, writes `.aep/.gitignore` and the
+index. It writes no `CLAUDE.md`: Claude Code reads `AGENTS.md` by itself, unless
+a `CLAUDE.md` hides it. Where it says the repository's own `CLAUDE.md` does, ask
+the human, and on a yes run it again with `--update --claude-md`. Then:
 
-   It then seeds the repository-owned starting points, **each only where the
-   evidence is there**:
+1. Correct `rules/version-control.md` against the repository's real history (its
+   commit convention: Conventional Commits unless the history says otherwise),
+   and `settings.md` against its remote and tools: `base:`, `tracker:`,
+   `stack:`, `setup:` (the command that
+   prepares a fresh worktree, such as `pnpm install --frozen-lockfile`),
+   `gate:` (the check command CI runs, or its fast part; run it once and time
+   it before you write it down), and `outside:`, each folder a build writes outside the checkout with its owner
+   and cleanup.
+2. Fill `contexts/repository.md` with what an agent would get wrong from the
+   code alone: words that mean something else here, traps, where a surprising
+   thing lives. No tour of the folders; it can read those. Delete the file where
+   there is nothing to say.
+3. Write `AGENTS.md`'s first line, what this repository is, and the command that
+   checks a change.
+4. Draft `.aep/product.md` from `[[templates/product.template]]`: the stable
+   core of the product, about a page, from the README, any visions and any
+   design document. Distill a design document's core and link it for the
+   detail; do not copy it. Show the draft to the human and write it only on
+   their yes; on a no, write nothing.
+5. Where the install printed that there is no model roster (a first
+   run on this machine), propose one as `[[skills/learn/models]]` says: the
+   runtimes and models this person has, which are reachable now, each model's
+   tiers, roles, levels, triggers and what it is good for (sources named), the
+   floor and the cap. Write it to
+   `~/.aep/settings.md` only once they confirm or edit it.
+6. Offer the runtime adapters the repository needs (`--update --adapters
+   claude`, `opencode`, or `agents`), saying what each writes; files outside
+   `.aep/` are the repository's, so ask. Offer none for a runtime whose plugin
+   already carries the skills.
 
-   | Seeded | On detecting |
-   | --- | --- |
-   | `.aep/rules/version-control.md`, `.aep/contexts/repository.md` | always |
-   | one reference per tool, at `.aep/references/<tool>.md` | that tool's own evidence — a lockfile, a configuration file, a remote host |
+## 3. Set the repository up
 
-   The reference catalogue is wide: version control and forges, package managers
-   and runtimes, linters and formatters, test runners, bundlers and monorepo
-   orchestration, application frameworks, desktop and mobile shells, the other
-   language toolchains, database and schema tooling, containers, infrastructure
-   and deployment targets, release automation, task runners and git hooks.
+Read the repository the way each skill's first step says, then put every piece
+to the human in one list, each with your recommendation, what it writes, and
+what already exists that it would merge into:
 
-   **Read the installer's report rather than assuming which arrived** — it names
-   every seed it wrote and every one it skipped, and a wide catalogue makes
-   guessing worse, not better.
+- **Labels**: the 37 labels (`[[skills/labels]]`).
+- **Repository files**: the pull request template, issue forms, CODEOWNERS, a
+  licence, SECURITY, CONTRIBUTING, a README skeleton, and for an empty
+  repository a starting shape (`[[skills/repo]]`).
+- **CI/CD**: the integration check, the title lint, the label job, the
+  labeler, releases, dependency updates, and `@claude` (`[[skills/ci]]`).
+- **Settings**: the default-branch ruleset, workflow permissions and merge
+  settings (`[[skills/ci]]`, step 4).
 
-   A seed already present is left alone. **Seeds are written once and never
-   revisited** — that is what makes shipping them safe.
+Run what the human chose, in this order: the starting shape, labels,
+repository files, CI/CD, settings last. The ruleset waits until the
+integration check has run on the default branch; where the CI files land as a
+pull request, it is applied after that merges. A piece declined now can be run alone later. Where the label job is
+declined, record it in `rules/version-control.md`, starting with this sentence
+exactly, so later runs do not offer it again:
+`The merge-time status job is declined.`
 
-2. **Correct the seeds — this is the real work.** Each one arrives as a draft
-   that says so in its first paragraph. Go through every seeded file and replace
-   what was assumed with what is true: the actual scripts from `package.json` and
-   CI, the actual test invocation, the actual branch convention, how work
-   actually reaches the default branch.
+Then `node .aep/scripts/aep.mjs check`.
 
-   **A seeded command that this repository does not have is worse than no
-   reference**, because it will be trusted (`[[policies/engineering]]`). Delete what
-   you cannot confirm.
+No reference files are seeded: references are written when an agent learns
+something (`[[skills/learn]]`).
 
-   **Delete a reference outright where the tool is configured but not used.** A
-   detector fires on a configuration file, and an abandoned one is evidence
-   enough for the installer and not enough for a reference.
+## Report
 
-3. **Fill in `.aep/contexts/repository.md`** — what this repository is, its
-   shape, its vocabulary. Keep it small; areas earn their own context later.
-
-4. **Initialize position**: `node .aep/scripts/position.mjs stamp`.
-
-5. **Generate the index**: `node .aep/scripts/index.mjs`.
-
-6. **Check the entrypoints.** The installer writes two kinds, and neither
-   overwrites anything:
-
-   | | Written | Where one already exists |
-   | --- | --- | --- |
-   | **`AGENTS.md`**, the canonical entry | from the entrypoint seed, only where there is none | left exactly as it is |
-   | **one per targeted runtime** that reads something else — `CLAUDE.md` for Claude Code | as a pointer to `AGENTS.md`, and nothing else | the pointer is appended and the rest is untouched |
-
-   **Which file a runtime reads is the installer's to know**, from the same
-   target table that decides where its wrappers land. A runtime that reads
-   `AGENTS.md` gets no second file: a pointer from a file to itself is a loop.
-
-   **What is left for you** is the one thing the installer cannot write:
-   `AGENTS.md`'s first line, which says what this repository actually is.
-   Replace it. The rest already points where it should.
-
-   **A pointer names `AGENTS.md` and nothing under `.aep/`.** Two files naming
-   the bootstrap is two files to change the day the entry moves, and the runtime
-   loads the stale one first. **Never restate `protocol.md`'s content in any of
-   them** — a summary in an entrypoint is a second home, and it is the copy that
-   drifts (`[[policies/artifacts]]`).
-
-7. **Offer a runtime adapter.** Ask first — files outside `.aep/` belong to the
-   repository. `--adapters <names>` takes a comma-separated list and writes
-   wrappers that point at `.aep/`, so the skills are reachable with nothing else
-   installed:
-
-   | Name | Writes | Read by |
-   | --- | --- | --- |
-   | `claude` | `.claude/skills/` and `.claude/agents/` | Claude Code |
-   | `opencode` | `.opencode/skills/` and `.opencode/agents/` | OpenCode |
-   | `agents` | `.agents/skills/` | OpenCode, and harnesses that drive some other runtime |
-
-   **`opencode` and `agents` are alternatives rather than a pair.** OpenCode
-   reads both locations, so asking for both registers every skill twice under one
-   name and the runtime picks between them without saying which. Offer `agents`
-   where the repository is driven through a harness whose provider is not
-   OpenCode, and `opencode` otherwise. The installer warns rather than refusing,
-   because a repository can genuinely need both — but it is not the default and
-   it is never offered as one.
-
-   **Offer nothing for a runtime whose plugin already publishes the skills.**
-   Both routes register the same eighteen, with the same doubling. The plugin
-   travels with the user across repositories; the committed adapter travels with
-   the repository across users. Pick by which of those the repository needs, and
-   say which was picked.
-
-8. **Offer the label vocabulary — only where the tracker has none of its own.**
-
-   **Where the repository has no tracker, skip this step and say it was
-   skipped.** Labels project a file onto a tracker, and a projection with no
-   surface is not a smaller offer, it is no offer: seeding a vocabulary nobody
-   can apply leaves a repository carrying a list it will read as work owed
-   (`[[policies/execution]]`). Nothing else about the install changes.
-
-   Otherwise read the list first (`[[references]]` for this forge). What you find
-   decides which of two things happens, and they are not the same offer:
-
-   | The tracker carries | Do |
-   | --- | --- |
-   | only its own defaults | offer the seeded set, and say that accepting it **removes the defaults** |
-   | labels of its own | create **only what is missing**, named in that repository's style — its separator, its casing, its prefixing |
-
-   **Show the exact strings before creating anything**, names and descriptions
-   both, and create nothing on a refusal. It lands in other people's workspace
-   (`[[policies/authority]]`).
-
-   **A description states the trigger that puts the label on.** The seeded set is
-   written that way, and a `size:` label in particular is unusable without its
-   thresholds in its own description — nobody can check or recompute a label
-   whose rule lives in another document.
-
-   **Nothing created here names AEP** (`[[policies/execution]]`). A tracker is
-   read by people who never installed it.
-
-9. **Offer the merge-time job — only where there is a tracker at all.**
-
-   The vocabulary above is a projection of an effort's state, and its terminal
-   value is the one no file can derive: merged is a fact the forge holds and the
-   repository never learns. Something native to the forge has to move the label
-   when a human merges, and that something ships beside each tracker reference,
-   one file per forge, at `seed/automation/<forge>.yml` in the distribution.
-
-   **Skip this exactly where the step above was skipped, and say so.** Nothing
-   here reads a tracker: the condition is the answer that step already has, and
-   the offer itself is text and a write. A run that reached no tracker gains no
-   call to one by making this offer.
-
-   **Read `[[rules/version-control]]` first.** A repository that declined this
-   before recorded the decision there. Where that record stands, say it was read
-   and **do not offer again** — the installer reads it too, and writes nothing
-   while it stands.
-
-   Otherwise show what would happen. It prints what the forge needs provisioned
-   before it prints anything else, then where the job would land, then the text
-   verbatim. `.aep/` exists by now, so this is the same `--update` the step above
-   it ran:
-
-   ```
-   node <distribution>/scripts/install.mjs --into <repository> --update --automation <forge> --dry-run
-   ```
-
-   **The two forges are two offers rather than one offer twice.** GitHub needs
-   nothing created, because the job runs on the token the forge already hands
-   it. GitLab needs a project access token with `api` scope, which is a person's
-   to create and store, and its offer says so before it says anything else, so a
-   repository that declines knows what it declined. Provisioning a credential on
-   somebody's behalf is not something an installer does.
-
-   | The repository | What is offered |
-   | --- | --- |
-   | has no workflow that assigns labels | the job as a new file, written whole |
-   | already has one | **an addition to that file**, quoted exactly, and no second file |
-
-   The installer answers that from the files already there, so the second row
-   arrives as text to add rather than as a file to write. **Where the file's own
-   shape cannot take the addition** — its trigger written inline, or a
-   `pull_request` key it already has — the installer names the obstacle and
-   proposes nothing, because a paste that does not parse breaks a workflow this
-   repository owns. Report that as it stands; adding the job there is a
-   judgement about that file and it is the human's.
-
-   **The offer adds a job.** It does not modernise an action the repository
-   already runs, swap one out, or reconcile its label globs.
-
-   Then ask — files outside `.aep/` belong to the repository, and a workflow is
-   executable, which makes it a larger thing to write into somebody's tree than
-   a reference file. **On acceptance**, re-run the same command without
-   `--dry-run` where the offer was a new file, and make the addition yourself,
-   exactly as quoted, where one was proposed: the installer proposes into a file
-   the repository owns and never edits it.
-
-   **On a refusal, write nothing, and record the decision** in
-   `[[rules/version-control]]`, in the repository's own words, saying which forge
-   was declined and when. Begin it with this sentence exactly, because it is
-   what the installer reads to know the question is settled:
-
-   ```
-   The merge-time status job is declined.
-   ```
-
-   That rule is where this step and `[[skills/update]]` are already reading,
-   which is what makes the next run read the decision instead of asking again. A
-   state file under `.aep/` would be a primitive nothing else uses. **It is a
-   recorded decision and not a deviation** — a refusal is a path this step
-   offers, so nothing is being varied from, and filing it as a deviation would
-   have every later upgrade report a settled question as an open fork.
-
-10. **Validate**, and report the output:
-
-    ```
-    node .aep/scripts/validate.mjs
-    ```
-
-11. **Name what still needs a human**: which seeds were installed and remain
-    unverified, `AGENTS.md`'s first line, what `contexts/` lacks, and which rules
-    this repository will want to add that AEP cannot know about.
-
-## Constraints
-
-- **MUST preserve everything the repository owns** — `rules/`, `contexts/`,
-  `references/`, and `efforts/`. Ownership is where a file sits and nothing
-  declares it (`[[policies/artifacts]]`). If any of them holds anything, this is
-  an update.
-- **Do not commit.** Show the human what was written and let them.
-- **Do not invent a reference** for a tool this repository does not use. An empty
-  `references/` is honest; a speculative one is a trap.
-
-## Done when
-
-`validate.mjs` passes, the index is generated, the entrypoint points at
-`protocol.md`, every seed has been corrected or deleted, and the human has seen
-what was assumed on their behalf.
+What was written and merged, which settings changed, what was declined, what
+the human must still do by hand (installing an app, creating a secret, pushing),
+and the next step: `/aep:vision` for anything bigger than one pull request,
+`/aep:effort` for one change.

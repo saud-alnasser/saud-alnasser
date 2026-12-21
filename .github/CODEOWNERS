@@ -1,1 +1,14 @@
+# The last matching pattern wins. An owner needs write access to the repository.
+# Requiring a code owner's review is a ruleset setting, not this file's.
 * @saud-alnasser
+# What judges a change, so a weaker check never lands unseen: the workflows,
+# AEP's rules and settings (which hold the gate: command), the
+# scripts that check the built site, and the tests.
+/.github/ @saud-alnasser
+/.claude/ @saud-alnasser
+/.aep/rules/ @saud-alnasser
+/.aep/settings.md @saud-alnasser
+/scripts/ @saud-alnasser
+/tests/ @saud-alnasser
+/playwright.config.ts @saud-alnasser
+/lighthouserc.json @saud-alnasser

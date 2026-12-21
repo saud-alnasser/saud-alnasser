@@ -30,4 +30,4 @@ The overlay shows a pre-rendered WebP with a link to the PDF, not an inline PDF,
 
 # Disposition of the code
 
-Deleted. The idea promoted is the pipeline pdf.js to canvas to sharp at 1600 pixels wide and WebP quality 80; the shipped script is written under `[[skills/implement]]` with the repository's own error handling and naming. The promotion is recorded in [[efforts/3-site-redesign/spec]], "Assumptions".
+Deleted. The idea promoted is the pipeline pdf.js to canvas to sharp at 1600 pixels wide and WebP quality 80; the shipped script was written fresh, with the repository's own error handling and naming. The promotion is recorded in [[efforts/3-site-redesign/spec]], under Decisions.

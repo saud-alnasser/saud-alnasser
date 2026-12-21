@@ -1,91 +1,112 @@
 ---
 status: implemented
+title: Languages section and honest skills
+effort: medium
+merge: human
+bypass: never
+allow: []
 ---
 
-# Problem
+# Outcome
+Both documents carry a languages section a Saudi screener and Jadarat's parser
+recognise: headed "Languages" / "اللغات", one line per language with a single
+level, Arabic then English, in both languages of the site; both JSON Resume
+documents carry the same facts in the schema's own `languages` array. The key
+skills name only what a shown entry on the same document backs, in every output
+that prints them. The resume is still one page in both languages, on A4 and
+Letter, published and filled, at or above the floor `scripts/render-pdf.mjs`
+enforces.
 
-Two things on the documents are wrong for the reader they are written for, a screener at a Saudi employer, and Saud named both on 2026-09-11.
+# Context
+Saud named two problems on 2026-09-11, both read from the side of a screener
+at a Saudi employer.
 
-**Neither document says which languages he speaks.** Employers ask; he has noticed it, and the research in `evidence/research/languages-section-in-saudi-resumes.md` says why. Jadarat, the national employment platform, carries a "اللغات" / "Languages" block in every job seeker's profile, one language and one proficiency level per entry, and it machine-reads languages out of the CV a Saudi applicant uploads (F1 to F4). The one Saudi template that renders the section lists Arabic then English, one word of level each (F7). The one Saudi software employer that states a language requirement states it for English, as a test score (F12, and effort 7's F18). The profile in `src/content/profile.yaml` carries name, label, two summaries, nationality, location, and GitHub, and nothing about language; `CvDocument.astro` prints no such section; `src/lib/resume.ts` emits no `languages` array although the JSON Resume schema has one (F19). A parser reading either PDF into Jadarat finds nothing to put in that block.
+Neither document said which languages Saud speaks, and employers ask. The
+research in `evidence/research/languages-section-in-saudi-resumes.md` found
+that Jadarat, the national employment platform, carries a "اللغات" /
+"Languages" block in every profile, one language and one level per entry, and
+machine-reads it from an uploaded CV (F1 to F4). The one Saudi template that
+renders the section lists Arabic then English, one word of level each (F7). The
+one Saudi software employer that states a requirement states it for English, as
+a test score (F12). Nothing in the profile, the document component or the JSON
+mapper carried a language.
 
-**The key skills claim things the record does not back.** Read as a screener reads them, against the projects, the placement, and the certificates the same document prints, some keywords have no witness at all, and a screener who checks one and finds nothing stops trusting the rest. Scrum is named only in Mudaraj's summary, a team prototype. Supabase comes only from Mudaraj, and Saud says he has not used it. JIT compilation, garbage collection, and type systems come only from Nova, which is in draft and shown nowhere. Renovate and pnpm are a bot's configuration and a package manager, not skills, and "AI-assisted development" is backed only by AEP, in progress and unshown, and reads as the phrase a generated resume would carry. React, ASP.NET MVC, and Entity Framework are each one course with nothing built since, on a stack the rest of the record has moved past. Saud reviewed each of these on 2026-09-11, cut the ones above, and kept Drizzle ORM, PostgreSQL, C#, the course-backed fundamentals, and the game development group.
-
-# Goal
-
-Both documents carry a languages section a Saudi screener and Jadarat's parser recognise: headed "Languages" / "اللغات", one line per language with a single level, Arabic then English, in both languages of the site, and both JSON Resume documents carry the same facts in the schema's own `languages` array. The key skills name only what a shown entry on the same document backs, in every output that prints them. The resume is still one page in both languages, on A4 and on Letter, published and filled, with headroom at or above the floor `scripts/render-pdf.mjs` enforces.
-
-# Scope
-
-- `src/content.config.ts`, which gains a `languages` collection.
-- `src/content/languages/`, one file per language, authored in English and Arabic, with a comment saying where the vocabulary comes from and where the score does.
-- `src/content/skills/*.yaml`: the keywords that leave.
-- `src/content/README.md`, where the profile and skills field tables are, and where the rule a keyword has to meet is written down.
-- `src/components/CvDocument.astro`, which prints the section on both variants.
-- `src/lib/resume.ts`, which maps the languages into both JSON Resume documents.
-- `src/lib/i18n.ts`, the section heading in both languages.
-- The checks and tests that assert what a document holds and in what order: `tests/resume.spec.ts` and `scripts/check-dist.mjs`.
-- The skills section of the site, `src/components/Skills.astro`, follows the content without a change of its own; it is in scope only in that its output changes.
-
-# Requirements
-
-1. **The languages are content entries.** A `languages` collection, one file per language, each a name and a proficiency level, both localized, with an order. Saud chose a collection over a list on the profile on 2026-09-11, so that a language is stored the way every other entry is. The section prints only where the collection holds something, like every other section, and the content mechanism test proves an added language reaches both documents and both JSON files.
-2. **Both documents print a languages section, in the same place.** Headed with the standard word, "Languages" in English and "اللغات" in Arabic, one line per language reading "language: level", directly after the key skills on the CV and on the resume alike. A parser reading either PDF gets each language and its level whole, in reading order, the way it gets every other fact on the page.
-3. **The level is one short phrase, and it is true of him.** Arabic is "Native" / "اللغة الأم". English is "Working proficiency" / "إجادة مهنية", chosen on 2026-09-11 at Saud's request from what the record showed before late 2022 and from his STEP result: the 2021 courses were English-taught, every repository, comment, and README since is written in English, and STEP 85 is exactly the floor stc screens fresh graduates at, around IELTS 6 on the Saudi equivalence tables (research F16). "Fluent" would claim more than the score supports; "Intermediate" less than a record written entirely in English does. The vocabulary stays a single level per language, as the Saudi template has it (F7); CEFR bands and the LinkedIn ladder appear on no Saudi form (F8, F13) and are not used.
-4. **The English line carries the test score, with its year.** Saud read his STEP result on 2026-09-11: 85, dated 1444/01/23 AH, 2022-08-21. The line prints it after the level as "STEP 85 (2022)", the way the market states the requirement (F12, F16), and the year prints with it because Saudi institutions count a STEP result for two to three years (F16) and a score with no date reads as current. The entry holds the test's name, the score, and the date as authored facts; the language's other fields never carry a score.
-5. **Both JSON Resume documents carry the languages.** `languages` is an array of `{ language, fluency }` in each locale's own words, in the same order as the documents, and both files still validate against the schema.
-6. **The site's pages do not change for the languages.** The home page, the skills section, and the README carry no languages line. Like the nationality, this is a fact for the two hiring documents and for the JSON file that follows them.
-7. **The listed keywords leave the skill groups.** From `tools-and-practices`: Renovate, pnpm, Scrum, AI-assisted development. From `databases`: Supabase. From `language-implementation`: JIT compilation, Type systems, Garbage collection. From `web-and-desktop-applications`: React, ASP.NET MVC, Entity Framework. Nothing else in any group changes: no group is removed, no group is renamed, and the order of what remains is the order it had.
-8. **A keyword names something a shown entry backs.** That is the rule the cuts apply, and it is written into `src/content/README.md` beside `keywords` so the next addition meets it: a keyword is a language, framework, tool, or practice that a completed project, an experience entry, or a certificate on the CV names or plainly used. Mudaraj's summary keeps "developed with Scrum", because that is a fact about the project rather than a claim of a skill.
-9. **Every output that prints the skills follows.** The skills section of the site, the key skills on both documents, and `skills[].keywords` in both JSON documents print the pruned lists, with no change outside `src/content/`, because there is one content source.
-10. **The format is documented where the format is documented.** `src/content/README.md` describes the languages field the way it describes `nationality`, says which outputs read it and which do not, and carries the keyword rule of requirement 8.
-11. **Both languages of the site say the same thing.** Each language's name and level is authored in English and Arabic, and the build reports no localisation gap.
-12. **The resume is still one page, with headroom the runner will not eat.** Both languages, both papers, published and filled, at or above the 10mm floor at Letter. The section is paid for out of the 55.9mm (en) and 55.4mm (ar) free at Letter after #20, never out of type size, and the number is measured and recorded.
-
-# Acceptance Criteria
-
-1. `src/content.config.ts` declares a `languages` collection with a localized name, a localized level, an optional test, and an order; a file missing the name or the level fails `pnpm build`, and `pnpm test:content` proves a fixture language reaches both documents and both JSON files and nowhere else, and disappears when removed.
-2. On `/en/cv/`, `/en/resume/`, `/ar/cv/`, and `/ar/resume/`, a `[data-cv-section="languages"]` section headed "Languages" / "اللغات" prints one line per authored language as "name: level", and the section-order test in `tests/resume.spec.ts` places it directly after `skills` on both variants. The reading-order check in `scripts/check-dist.mjs` finds each language's name and level on one extracted line, in order, in the English PDFs.
-3. The Arabic language's line reads "Arabic: Native" and "العربية: اللغة الأم"; the English language's opens "English: Working proficiency" and "الإنجليزية: إجادة مهنية", all four authored under `src/content/languages/`.
-4. The English line ends ", STEP 85 (2022)" on both document pages, in both PDFs, and in `fluency` of both JSON documents, and the English entry's file carries the test name, the score, and the full date `2022-08-21` in one place. No other language's line carries a score.
-5. `en/resume.json` and `ar/resume.json` carry `languages` with one `{ language, fluency }` per authored language in that locale's words, in the documents' order, and `pnpm check:dist` still reports both valid.
-6. The home page, the skills section, and `README.md` contain no language name or level from the new field, checked in both locales.
-7. `git diff` on `src/content/skills/` shows exactly the eleven keywords of requirement 7 removed and nothing else changed; `grep` for each of the eleven across `dist/` finds none, except "Scrum" inside Mudaraj's summary.
-8. `src/content/README.md` states the keyword rule beside the `keywords` field.
-9. `pnpm test:content` passes with the skills cuts in place, and the skills section of `/en/` and `/ar/`, both documents, and both JSON files show the pruned keywords with no file outside `src/content/` needed for that change.
-10. `src/content/README.md` documents the languages field, its vocabulary, and which outputs read it.
-11. `pnpm build` prints `[localized] 0 gaps`, and `pnpm check`, `pnpm check:dist`, `pnpm test`, and `pnpm test:content` all pass.
-12. `pnpm render:pdf` writes `resume.en.pdf` and `resume.ar.pdf`, and the filled copy of each, at one page on A4 and one page at Letter, each reporting at least 10mm free at Letter. The number goes in the commit.
+Some key skills had no witness in the record. Scrum was named only in
+Mudaraj's summary; Supabase came only from Mudaraj and Saud had not used it;
+JIT compilation, garbage collection and type systems came only from Nova, in
+draft and shown nowhere; Renovate and pnpm are configuration, not skills;
+"AI-assisted development" read as the phrase a generated resume carries; React,
+ASP.NET MVC and Entity Framework were each one course on a stack since left
+behind. Saud reviewed each on 2026-09-11, cut these, and kept Drizzle ORM,
+PostgreSQL, C#, the course-backed fundamentals and the game development group.
 
 # Constraints
+- One content source: languages and skills are authored in `src/content/`; the
+  heading string lives in `src/lib/i18n.ts` with every other heading.
+- What a hiring document claims must be true: the level is Saud's own, and a
+  keyword stays only where the record shows it.
+- Parser-safe: one column in reading order, real text, a standard heading, no
+  table; each language prints as a line with its level.
+- Length is paid out of headroom, never out of type size.
+- Everything the earlier efforts constrain still binds: two languages with one
+  set of facts, two themes, no contact detail in a published file, the form
+  behind its marked address, the quality gates, the resume's one page.
 
-- **One content source.** The languages and the skills are authored in `src/content/` and every output reads them there. A heading string lives in `src/lib/i18n.ts` with every other heading, which is the one place UI strings live.
-- **The document is a hiring document, so what it claims must be true.** The level is authored by Saud, as the nationality was, and a keyword stays only where the record shows it. This is the constraint under which Supabase leaves and Drizzle ORM stays: he says he knows one and not the other, and Mudaraj's technologies line backs both, so his word decides.
-- **Parser-safe, as before.** One column in reading order, real text, a standard heading, no table: the languages print as lines, not as a grid of levels, so extraction keeps each language with its level.
-- **Length is paid out of headroom, never out of type size.** `scripts/render-pdf.mjs` fails with that sentence, and the floor exists because a document that clears the page count by a hair on one machine is two pages on another.
-- **Everything the prior efforts constrain still binds.** Two languages with one set of facts, two themes, no contact detail in any published file, the form behind its marked address, the quality gates, and the resume's one page.
+# Checks
+- [x] `src/content.config.ts` declares a strict `languages` collection with a localized name and level, an optional `test` (name, score as text, ISO date) and an order, and a file missing the level fails the build: with `level` cut, `pnpm build` printed `languages → arabic ... level: Required`; restored
+- [x] `pnpm test:content` proves a fixture language reaches both documents and both JSON files and nowhere else, and disappears when removed: `present:` in the four document pages and both `resume.json` "and nowhere else", then `absent:`, then `passed`
+- [x] On all four document pages a `[data-cv-section="languages"]` section headed "Languages" / "اللغات" prints one "name: level" line per language, directly after `skills` on both variants: section order read `... skills, languages, ...` on both; the section-order test and a new lines test pass
+- [x] The reading-order check finds each language's name and level on one extracted line of the English PDFs: `cv.en.pdf` and `resume.en.pdf` found 11 facts in 7 groups, the filled copies 13 in 8
+- [x] The lines read "Arabic: Native" / "العربية: اللغة الأم" and "English: Working proficiency" / "الإنجليزية: إجادة مهنية", authored under `src/content/languages/`: compared equal on all four pages, the Arabic byte for byte
+- [x] The English line ends ", STEP 85 (2022)" on both document pages, both PDFs and `fluency` in both JSON files, the file holds the test name, score and date `2022-08-21`, and no other line carries a score: the Arabic line uses the locale's `، ` before `STEP`
+- [x] Both `resume.json` carry `languages` as `{ language, fluency }` in the documents' order and still validate: `en/resume.json: valid, ... languages 2`; editing a `fluency` to `Fluent` failed the check, restored
+- [x] The home page, the skills section and `README.md` carry no language name or level: each level string counts 0 in both home pages and the README, and `languagesWhereTheyBelong` fails when a level is altered on a document
+- [x] Exactly the eleven keywords leave the skill groups and nothing else changes, and none shows in a skills list: `git diff --stat src/content/skills/` read `4 files changed, 11 deletions(-)`; five still appear in `dist/` only as entries' own facts (Scrum and Supabase in Mudaraj, React, ASP.NET MVC 5 and Entity Framework 6 as course names), which the check's "except Scrum" had undercounted
+- [x] `src/content/README.md` states the keyword rule beside `keywords`, documents the languages field and its vocabulary, and says which outputs read it: the `keywords` row opens "A keyword names something a shown entry backs"; a `languages/` section follows `skills/`
+- [x] The pruned keywords reach the site's skills section, both documents and both JSON files with no file outside `src/content/` changed: both JSON files carry 32 keywords in 6 groups, down from 43
+- [x] `pnpm build` prints `[localized] 0 gaps`, and `pnpm check`, `pnpm check:dist`, `pnpm test` and `pnpm test:content` pass: `check` 0 errors, `test` 604 passed
+- [x] `pnpm render:pdf` writes both resumes and their filled copies at one page on A4 and Letter, at least 10 mm free at Letter, the numbers in the commit: English 54.8 mm at A4 and 36.8 mm at Letter, Arabic 54.3 mm and 36.3 mm, filled copies the same
 
-# Out of Scope
+# Out of scope
+- Speaking, reading and writing rated apart: only SAP SuccessFactors models it
+  (F10), and three words per language is a table.
+- A CEFR band or the LinkedIn ladder: neither appears on a Saudi form (F8, F13,
+  F14).
+- A third language: no source lists one, and Saud named two.
+- Retaking STEP, or an IELTS: the score prints as it stands, dated.
+- Languages on the site's pages: like the nationality, a fact for the hiring
+  documents and the JSON file.
+- Re-judging the keywords Saud kept, and Mudaraj's summary ("developed with
+  Scrum" describes the project). The CV's length.
 
-- **Speaking, reading, and writing rated apart.** Only SAP SuccessFactors models that (research F10), no Saudi resume does, and three words per language is a table on a page that has no room for one.
-- **A CEFR band or the LinkedIn ladder.** Neither appears on a Saudi employer's or government form (F8, F13, F14). A reader who wants a band converts the word; a reader who wants a score gets one only under requirement 4.
-- **A third language.** No source found lists one for this market (research, conclusion 3), and Saud named two.
-- **Retaking STEP, or an IELTS.** The score prints as it stands, dated.
-- **Languages on the site's pages.** The home page and the skills section stay as they are; the section is for the documents, like the nationality.
-- **Re-judging the keywords Saud kept.** Drizzle ORM, PostgreSQL, C#, Java, Docker, Tailwind CSS, the course-backed fundamentals, and the game development group were each put to him and stay. SolidJS is an open question below, not a cut.
-- **Mudaraj's summary.** "developed with Scrum" stays; it describes the project.
-- **The CV's length.** It has no page budget and gains one short section.
-
-# Assumptions
-
-- **The section fits in the headroom.** A heading and two lines cost on the order of 12mm at the resume's compact size, against 55mm free. If that is wrong the integration run fails on the page count and says which language, which paper, and which copy.
-- **Jadarat's parser reads "Language: level" lines.** Its code shows that it extracts a languages section from an uploaded CV (F4) and nothing shows what shapes it accepts. The line form is the one the Saudi template uses (F7), which is the best available guess.
-
-# Open Questions
-
-- **SolidJS.** Backed only by ETG, which is in progress and unshown. Saud did not answer on it and it stays until he does.
-
-# Risks
-
-- **The score is four years old.** A reader who counts a STEP result for three years discounts it; the year printed beside it is what keeps that honest rather than a surprise at interview. Retaking the test is Saud's call and out of this effort.
-- **Jadarat's proficiency list is unknown.** Its values sit behind a Nafath login (F2). If its parser maps words to that list, "Native" and the word chosen for English may or may not land on a value; nothing in this effort can verify it, and the fallback is that the applicant corrects the field in the profile once.
-- **The pruned skills lists are shorter on the site too.** That is intended, and it is worth saying: the home page's skills count and the skills section shrink by eleven keywords.
+# Decisions
+- A `languages` collection, one file per language, over a list on the profile:
+  Saud chose it on 2026-09-11 against the recommendation, because the content
+  mechanism test can then prove a language reaches every output.
+- English is "Working proficiency" / "إجادة مهنية", Saud's choice on
+  2026-09-11: English-taught courses since 2021, every repository in English,
+  and STEP 85 is the floor stc screens graduates at, about IELTS 6 (F16).
+  "Fluent" claims more than the score; "Intermediate" less than the record.
+- The STEP result (85, dated 1444/01/23 AH, 2022-08-21), read by Saud on
+  2026-09-11, prints as "STEP 85 (2022)": the year shows because institutions
+  count a STEP result for two to three years. `score` is text, so a band with a
+  half prints as written.
+- The section prints directly after the key skills on both variants, outside
+  the variant-ordered tail, in the resume's skills-line markup; no new print rule.
+- One function, `levelLine` in `src/lib/languages.ts`, builds the printed tail
+  for the page, the JSON mapper, the test and the dist check. It takes the
+  picked level string, so the callers' reads keep feeding the gap report.
+- The keyword rule: a keyword is a language, framework, tool or practice that a
+  completed project, an experience entry or a certificate on the CV names or
+  plainly used. Supabase leaves and Drizzle ORM stays, though Mudaraj backs
+  both, because Saud says which was used.
+- The source comment names the research by what it read, not by its `.aep/`
+  path, which source comments may not cite.
+- The reading-order check stays English-only; the Arabic lines are asserted in
+  the browser test, as for the nationality.
+- The section cost 24.3 mm at Letter against an estimate of 12 mm, spent from
+  the 61.1 mm the pruned skills had freed; both languages still clear the floor
+  by 26 mm.
+- SolidJS was left open: backed only by ETG, in progress and unshown, and Saud
+  had not answered. Settled on 2026-09-24 by
+  [[efforts/35-the-owners-review/spec]]: hidden work backs no skill, so it left.

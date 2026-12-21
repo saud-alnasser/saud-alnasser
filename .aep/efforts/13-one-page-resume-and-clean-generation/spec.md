@@ -1,99 +1,139 @@
 ---
-status: accepted
+status: implemented
+title: One-page resume and clean generated file
+builds-on: [11-private-download-form]
+effort: high
+review: two rounds; the first found the headroom floor measuring baselines instead of ink, no lower bound on the QR module and a title restore that a throwing print skipped, the second a QR floor fooled by a longer address and a spacer test that could not fail, all fixed
+merge: human
+bypass: never
+allow: []
 ---
 
-# Problem
+# Outcome
+The resume Saud generates through the form is one page, carries nothing but
+the document, and lands on disk under the name the published file already
+uses. The CV and the resume are redesigned as one pair, still one column of
+real text that a parser reads as before, and the GitHub address sits in each
+document's header as a QR code. What the resume gives up to reach one page,
+the CV keeps: the CV is the whole record, the resume the document an
+application takes. Each document page says which of the two it is.
 
-[[efforts/7-document-downloads-and-contact-details/spec]] moved the document that carries Saud's email and phone number out of the published site and into the reader's own browser, and [[efforts/11-private-download-form/spec]] put it behind an address only he uses. The mechanism is a print: the page fills its contact line, calls `window.print()`, and the reader saves the result. That is the document Saud actually sends with an application, and it is the one document nothing in this repository looks at.
+# Context
+[[efforts/7-document-downloads-and-contact-details/spec]] moved the document
+that carries Saud's email and phone into the reader's own browser, and
+[[efforts/11-private-download-form/spec]] put it behind an address only Saud
+uses. The page fills its contact line and prints. That is the document Saud
+sends with an application, and nothing in the repository looked at it. The
+file Saud generated on 2026-09-11 showed four defects:
 
-- **It comes out with the browser's furniture on it.** The file Saud generated on 2026-09-11 carries, at the foot of both pages, `Resume - Saud Alnasser | https://saud-alnasser.github.io/saud-alnasser/en/resume/#me | 1 of 2 | 11/09/26, 3:33 AM`. None of that is in the document. It is Chrome's print header and footer, drawn in the paper margin that `@page resume { margin: 10mm }` leaves room for. The published `resume.en.pdf` has never shown it, because the render step takes its PDF with the furniture switched off, so the two documents differ by the renderer while the repository believes they are the same document. Criterion 7 of [[efforts/7-document-downloads-and-contact-details/spec]] and criterion 11 of [[efforts/5-sections-and-resume/spec]] both say the document carries no positioned header or footer, and both stayed true the whole time: the furniture is the browser's, not the document's, so nothing that was being checked was wrong and the document a recruiter opens still had an address and a timestamp stamped across it.
-- **It comes out two pages long.** The same file is 612 by 792 points, US Letter, and runs to two. That is the budget [[efforts/5-sections-and-resume/spec]] settled on, at requirement 10, on 2026-09-10: the English resume fits A4 and clears Letter by less than a line, the page count depends on which faces the rendering machine resolves the system font stack to, and Saud took the wider budget over bundling a print face. The budget was a fact about the renderer, and the document it produces for an employer is a two-page short resume, which is the one thing a short resume may not be.
-- **It comes out under a different name.** The published download saves as `resume.en.pdf`, from the address it is fetched at. The generated one saves as `Resume - Saud Alnasser.pdf`, because Chrome names a printed PDF after the page's `<title>`. One document, produced two ways, arrives on disk as two files with nothing to say they are the same thing.
-- **And the pair does not look like anything.** The white and blue band template was chosen in [[efforts/3-site-redesign/spec]] for a parser and it reads like it: a grey band across every heading, a name in flat capitals, and no hierarchy between the document's strongest line and its weakest. It is a record. Saud asked on 2026-09-11 for the resume to be worth looking at, and for the division of labour to be plain: the CV is the whole record, the resume is the document an application takes.
+- Chrome's print header and footer at the foot of both pages (title, address,
+  page number, timestamp), drawn in the margin `@page resume { margin: 10mm }`
+  left. The published PDF never showed it because the render step switches the
+  furniture off. The checks of efforts 5 and 7 that the document has no
+  positioned header or footer stayed true: the furniture is the browser's.
+- Two pages, US Letter. [[efforts/5-sections-and-resume/spec]] widened the
+  budget to two pages on 2026-09-10, when the English resume fit A4 and cleared
+  Letter by less than a line, and Saud took the wider budget over bundling a
+  print face. A two-page short resume is the one thing a short resume may not
+  be.
+- A different name: Chrome names a printed PDF after the page title, so the
+  file saved as `Resume - Saud Alnasser.pdf` beside the published
+  `resume.en.pdf`.
+- A look chosen in [[efforts/3-site-redesign/spec]] for a parser: a grey band
+  across every heading and no hierarchy. Saud asked on 2026-09-11 for a resume
+  worth looking at, and for the division to be plain.
 
-# Goal
-
-The resume Saud generates through the form is one page, carries nothing but the document, and lands on disk under the name the published file already uses. Both documents are redesigned as one pair, still one column of real text that a parser reads exactly as it reads them today. What the resume gives up to reach one page, the CV keeps, because that is the division between the two. Every guarantee the four prior efforts made still holds: one content source, two languages, two themes, no contact detail in any published file, the form behind its marked address, and the quality gates.
-
-# Scope
-
-- The resume's page budget, in the render step and in the dist check, and everywhere the repository states it in prose.
-- The page box both documents print in, and what the generated document is therefore free of.
-- The name a generated document is saved under.
-- The look of both documents: the header, the section headings, the entry rows, and the rhythm between them.
-- What the resume carries, where one page will not hold what two held.
-- The line on each document page that says which document it is.
-- The GitHub address in the document header: as a QR code rather than as text, and what has to prove it works.
-- The tests, the render step, and the dist checks that measure all of the above.
-- The part of [[efforts/5-sections-and-resume/spec]] that this reverses, marked where a later reader will hit it.
-
-# Requirements
-
-1. **The generated resume carries nothing the document did not put there.** No document title, no address, no page number, no timestamp. What a reader opens is the resume and the white space around it, the same bytes of content the published PDF carries, plus the contact line the form filled in.
-2. **The resume is one page.** In English and in Arabic, on A4 and on Letter, published and generated, as measured on the machine that renders what ships. The render step and the dist check refuse a second page and say which language, which paper, and which copy ran over. The CV keeps no budget, as it never had one.
-3. **Everything the resume drops is still on the CV.** The two documents are one record and one application, and this effort only moves the line between them. No fact leaves the content source, no entry loses its Arabic, and nothing the site shows today stops being shown.
-4. **Both documents are redesigned as one pair, and the resume's share of it returns height rather than spending it.** One column of real text in reading order, standard headings, no table, no positioned element, no keyword that reaches a parser only as decoration, and no graphic but the one requirement 7 adds. What changes is typographic: the name and the label, the treatment of a section heading, how a period sits against the title it belongs to, and the rhythm between entries. The CV takes the same treatment so the two still read as one person's documents.
-5. **A generated document is saved under the name the published one has.** `resume.en.pdf`, `resume.ar.pdf`, `cv.en.pdf`, `cv.ar.pdf`, whichever page produced it, with nothing else changed about the page a reader is looking at once the print is over.
-6. **Each document page says what its document is for.** One line, in both languages, on the page and not in the document: the CV is the whole record, the resume is the short one to send with an application. It is chrome, so it prints on neither.
-7. **The GitHub address is a QR code in the document header, and the text of it leaves the contact line.** Both documents, both languages. It carries the GitHub mark at its centre, it is built from the address in the content source rather than from a second copy of it, it is the link on screen, and it names that address for assistive technology, because the words that used to say it are gone. It sits beside the name and the label at the height that block already occupies, so it costs the fit nothing.
-
-    **Reversed on 2026-09-22** by [[efforts/27-the-linkedin-address-as-the-code/spec]]: the code now carries the LinkedIn address with the LinkedIn mark, and the contact line writes no profile out, GitHub's included, by Saud's decision. Everything above stands as the record of what was decided on 2026-09-11 and why.
-
-    **This reverses "no image", which four efforts have held.** [[efforts/5-sections-and-resume/spec]] criterion 11, [[efforts/7-document-downloads-and-contact-details/spec]] criterion 7, and the `documentHazards` check all forbid a graphic in these documents, and the reason is that a resume parser cannot read one. Saud asked for the QR on 2026-09-11 and chose replacing the address text over keeping it, with the cost stated: an ATS reading the PDF finds no GitHub address, and a recruiter reading on screen has the link but no text to copy. What survives is the machine-readable document, which still carries the address at `basics.profiles[].url`, and the QR itself, which a check has to prove decodes.
-
-8. **Nothing still says the resume may run to two pages.** Not the render step, not the dist check, not `docs/development.md`, not a comment in the stylesheet or the document component, and not [[efforts/5-sections-and-resume/spec]], whose requirement 10, constraint on the resume's size, assumption about headroom, and risk about the page budget were written the day the budget widened and are what this reverses.
-
-# Acceptance Criteria
-
-1. A render of each resume page taken the way a print dialog takes it, with the header and footer switched on, carries no occurrence of the page title, the page address, a page number, or a date stamp in its extracted text, in both languages. The same render of a CV page still carries them, which is what shows the check is capable of failing.
-2. `pnpm render:pdf` writes `resume.en.pdf` and `resume.ar.pdf` at one page on A4 and one page at Letter, writes the filled copies under `.artifacts/` at one page on both papers, and fails naming the locale, the paper, and the copy when any of them runs to two. `pnpm check:dist` does the same over `dist/`, and its success line says how many pages the file has. Every render reports how much of the last page is unused, and the render step refuses a resume with less than 10mm of it at Letter, which is the near miss a page count cannot see and the one that widened the budget on 2026-09-10; Saud chose the floor over reporting alone on 2026-09-11. **Both pass on the CI runner**, which is the only machine whose answer counts, and the integration workflow is green on the pushed branch.
-3. Every project, course, certification, skill, and line of text the resume no longer shows is present on the CV page, in `cv.en.pdf` and `cv.ar.pdf`, and in both `resume.json` documents. `pnpm build` prints `[localized] 0 gaps`, `pnpm test:content` passes, and no file under `src/content/` loses an entry.
-4. Both document pages have no `<table>`, no `<img>`, and no fixed or absolute positioned element carrying content. The extraction check finds, in reading order, the name, every experience entry's position, period, and organisation, and every education entry's degree, period, and institution, over `resume.en.pdf`, `cv.en.pdf`, and the filled copy of each, and fails on a missing line. The contrast tests pass on every colour the redesign introduces, in both themes, and Lighthouse still reports at least 90 on the three categories for the home, CV, and resume pages in both languages on the mobile profile.
-5. Generating a document through the form saves it as `resume.<locale>.pdf` or `cv.<locale>.pdf`. A test asserts the page's title is that name at the moment the print begins and is back to the page's own title once it is over, in both languages, and that a reader who dismisses the dialog instead of generating never sees the title change.
-6. Each document page shows one line naming what that document is, in both languages, and neither line appears in any of the four published PDFs or in a generated one.
-7. The header of each document page, in both languages, carries one QR code and the contact line carries no GitHub address in text. **The code in each rendered PDF decodes to exactly the address in `src/content/profile.yaml`**, read from the rendered page rather than from the source that drew it, and the check fails when it decodes to anything else or to nothing. Changing the address in the content source changes what the code decodes to, with no other edit. On screen it is the link to that address, it names that address for assistive technology, it is not a positioned element, and `documentHazards` still refuses a `<table>`, an `<img>`, and any graphic in the document but this one.
-8. A search across `scripts/`, `src/`, `docs/`, and `.aep/` for the two-page budget returns only the sentences that record it as history. `.aep/efforts/5-sections-and-resume/spec.md` requirement 10 says one page and points here for why it changed back.
+Measured on `main` on 2026-09-11, the English resume had about 31mm to lose at
+Letter and the Arabic about 18mm. The mechanism behind the furniture is in
+[[efforts/13-one-page-resume-and-clean-generation/evidence/prototypes/print-furniture-and-the-page-box]].
 
 # Constraints
+- The type size floor is 10pt and does not move: a document that will not fit
+  is fixed in its content, never its type size.
+- Nothing about the look is bought with parser safety: no sidebar, two-column
+  body, icon standing in for a word, or skill drawn as a bar. The one named
+  exception is the QR code, one field of the contact line.
+- The white space a generated resume prints with is the document's own, and the
+  page stays inside the roughly 6mm a desktop printer cannot reach.
+- The form, its marker and the contact rule are untouched: no email or phone in
+  any published file, the form stores and sends nothing, opens only at the
+  marked address, and both document pages work without script.
+- A shortened text is still true, cut no further than one page needs, and it is
+  the content source's, so the site, the CV and both JSON documents show it.
+- Everything the prior efforts constrain still binds: free static hosting, one
+  content source, two languages with one set of facts, truthful academic
+  status, no tracking, no external request, stacked changes through Graphite.
 
-- ~~**No bundled print typeface.**~~ **Reversed on 2026-09-11, by Saud, on a measurement rather than an argument.** It was put to him twice and declined twice, on 2026-09-10 when the divergence was "less than one line" and again earlier on 2026-09-11 when it was 16 pixels, and he chose to reach one page by cutting content instead.
+# Checks
+- [x] A render of each resume page taken with the header and footer switched on carries no page title, address, page number or date stamp, in both languages, while the same render of a CV page does, so the check can fail: the furniture render in `scripts/render-pdf.mjs` passes, and putting a margin back on the resume or taking the furniture off the CV each failed it
+- [x] `@page resume` has no margin and the resume's article carries the same 10mm as padding, so the published text sits where it did: a before-and-after render put the first line in the same place
+- [x] The resume is one page in English and Arabic, on A4 and Letter, published and filled, on the CI runner: integration passed on #14 and the deploy that followed succeeded, both running `pnpm render:pdf` and `pnpm check:dist`
+- [x] Every render reports the unused height on the last page, and the render step refuses a second page or less than 10mm free at Letter, naming the locale, paper and copy: it refused the English resume at 5.3mm and again at 9.8mm before the fit was finished, and ends at 20.7mm free at Letter in both languages
+- [x] `resumePages` in `scripts/check-dist.mjs` refuses a second page, with a comment saying why the budget changed back
+- [x] Everything the resume no longer shows is still on the CV page, in both CV PDFs and in both `resume.json` documents, and no entry leaves `src/content/`: cachescribe is on both CV pages, in `cv.en.pdf` and `cv.ar.pdf` and in 13 projects of each JSON document, and absent only from the resume; `[localized] 0 gaps`, `pnpm test:content` passed
+- [x] Each content edit is recorded with its text before and after in both languages, and is still true: the resume marker off cachescribe, and shorter summaries for the profile, mudaraj and the Al Othaim placement
+- [x] The type size is untouched at 10pt: the only `10pt` in the diff is in comments, and the theme test's floor case passed unedited
+- [x] Both document pages have no `<table>`, no `<img>` and nothing positioned carrying content, and the extraction check finds the name and every entry's lines in reading order over `resume.en.pdf`, `cv.en.pdf` and the filled copy of each: `documentHazards` and the extraction check passed unedited
+- [x] The redesign changes class strings and comments only in `CvDocument.astro`, and the band and its `--band` token are gone: headings are accent type over a hairline rule at the same `tracking-[0.025em]`, so `pdftotext -layout` does not space the letters
+- [x] The 20px gap under a resume heading still keeps the first entry's dates beside its title in the extracted text: read from the extraction, not the rule
+- [x] Nothing inside either document declares a background colour, so the print no longer depends on the reader's background-graphics setting: `tests/theme.spec.ts` walks the article and finds no non-transparent `background-color`
+- [x] The redesign's effect on the fit is measured: it returned 19px on each resume, less than half the 40px estimated, because the band's lower padding sat inside the pinned 20px gap
+- [x] Every colour meets WCAG AA in both palettes and Lighthouse scores at least 90 on the three categories for the home, CV and resume pages in both languages on mobile: the contrast tests and axe passed locally, and Lighthouse passed in integration on #14 (it fails locally on a Windows `EPERM` in chrome-launcher)
+- [x] A document generated through the form saves as `resume.<locale>.pdf` or `cv.<locale>.pdf`: `tests/document-form.spec.ts` reads `document.title` as `resume.en`, `resume.ar`, `cv.en` or `cv.ar` when `window.print()` is called
+- [x] The page's own title returns after the print call, after `afterprint` and after a dismissal, and a reader who dismisses never sees it change: a dismissal case asserts the title never moved
+- [x] The file name is written down nowhere new and the pages behave as before without script: the title is read from the download control's `href`, and the no-script control is the plain link to the published PDF
+- [x] Each document page shows one line naming what that document is for, in both languages, above the actions row, and in no PDF: `check:dist` printed that both pages say it in 2 languages and none of 8 rendered documents does; the row still holds one element
+- [x] The header of each document carries one QR code at error correction level H, dark on a light plate in both themes, with the GitHub mark drawn inside the same SVG, and the contact line carries no GitHub address in text: the browser cases and the positioned-element case passed
+- [x] On screen the code is the link to the address and names it for assistive technology: a case per document page
+- [x] The code in each rendered PDF decodes to exactly the address in `src/content/profile.yaml`, with modules at least 0.4mm: `qrCode` decoded `https://github.com/saud-alnasser` from page one of all four PDFs at 0.52mm, failed on a mismatched address and on no code, and failed a 66-character address at 0.37mm
+- [x] Changing the address in the content source changes what the code decodes to, with no other edit: a changed address decoded on all four documents, then put back
+- [x] `documentHazards` refuses a `<table>`, an `<img>` and any graphic in the document but the code: a second four-pixel `<svg>` failed it
+- [x] The icon bodies live in one module that `Icon.astro` and the QR component both read: `src/lib/icons.ts`, and 596 cases over the layout, home, work and education pages passed
+- [x] The code costs the fit nothing: the article measured 1033.9px on `/en/resume/` with the code and without, and a browser case bounds the code to the name block's height
+- [ ] The code is printed and scanned once with a phone, recording box size, module size and whether it read first time: the box is 21.2mm and the module 0.52mm, but the scan was never recorded
+- [x] Source Sans 3 is bundled for Latin beside Noto Naskh Arabic, with its licence, first in the stack and the system stack behind it, and every render reports both faces loaded: renders name Source Sans 3 400 and 700 and Noto Naskh Arabic 400 and 700, served under the base path
+- [x] Nothing still says the resume may run to two pages: `grep -rnE -i "two pages|two-page|at most 2|pages: 2"` over `scripts/`, `src/`, `docs/`, `.aep/` and `AGENTS.md` returns only sentences that record it as history
+- [x] Effort 5's spec says one page and points here for why: five dated notes link this effort, at its page-budget requirement and check, its constraint on the resume's size, its assumption about headroom and its risk about the budget, every earlier word kept
+- [x] `docs/development.md` says the resume is refused past one page, that a generated resume has no header or footer while a generated CV does and why, and that the QR code is the route to the GitHub address
+- [x] The comments in the stylesheet, the document component and both scripts describe what the code does; `.aep/contexts/repository.md` was corrected and `AGENTS.md` needed no change
+- [x] `pnpm build`, `pnpm check`, `pnpm test`, `pnpm test:content`, `pnpm render:pdf`, `pnpm check:dist` and `node .aep/scripts/validate.mjs` pass: all green before the merge of #14
 
-    What changed the answer is the runner. With the content cut and the floor measuring ink, this machine reported 15.0mm of headroom at Letter and the runner reported the English resume two pages with 25.4mm of content on the second: **the two machines disagree about the same document by about 40mm**, where every content lever the constraints still allow was measured at 17.8mm. The assumption below was false, and no further cutting inside this spec's own rules could have made it true.
+# Out of scope
+- The generated CV's print furniture: the furniture lives in the margin, a
+  five-page document needs that margin on every page, and padding applies only
+  at the ends of a box.
+- A PDF library or a second renderer in the browser: the generated document is
+  a print of the page the reader is on, with no dependency.
+- A sidebar or two-column resume: put to Saud on 2026-09-11 and declined, as the
+  layout parsers most often scramble.
+- New content: nothing is added to or removed from the content source.
+- The order of any section, settled in effort 7.
+- A JSON Resume document for the resume: the machine-readable output follows
+  the CV.
+- The site's own pages: home, work, education, the cards, the dialogs and the
+  controls.
+- Reviewing the Arabic: new strings are drafts until Saud reads them on the
+  published site.
 
-    So the site bundles Source Sans 3 for Latin, beside the Noto Naskh Arabic it already bundled for Arabic, and the page count becomes a property of the document rather than of the machine. **The type size floor is untouched at 10pt**, and the content cuts made before this decision stand: they were made to fit the page and the page still has to be fitted.
-- **The type size floor is 10pt, and this effort does not move it.** Fixed by [[efforts/5-sections-and-resume/spec]] and restated by [[efforts/7-document-downloads-and-contact-details/spec]]: a parser and a reader both need the text at the size it reads at, so a document that will not fit is fixed in its content, never in its type size.
-- **Nothing about the look is bought with parser safety, with one exception that is named rather than implied.** The documents are hiring documents before they are designed objects. A sidebar, a two-column body, an icon standing in for a word, a skill shown as a bar, and a heading that reaches a parser as an image are each refused, whatever they would look like. The exception is the QR code of requirement 7, which Saud chose on 2026-09-11 knowing it takes the GitHub address out of the text: it is one field of the contact line rather than a heading, a section, or an entry, and every other fact in both documents stays text. Nothing else moves into a graphic on the strength of it.
-- **The white space a generated resume prints with is the document's own.** Removing the page box's margin is what removes the browser's furniture ([[efforts/13-one-page-resume-and-clean-generation/evidence/prototypes/print-furniture-and-the-page-box]]), so the margin has to come back as part of the document, and the page has to stay inside the border a desktop printer cannot reach, which is around 6mm at its worst edge.
-- **The form, the marker, and the contact rule are untouched.** The site still publishes no email address and no phone number in any file, the form still stores nothing and sends nothing, it still opens only at the marked address, and the no-script guarantee still holds on both document pages.
-- **A shortened text is still true.** Cutting is allowed as far as one page needs and no further, and what is left says what was true before it was cut. A shortened text is the content source's, so the site, the CV, and both JSON documents show it too.
-- Everything the four prior efforts constrain still binds: free static hosting, one content source, two languages with one set of facts, truthful academic status, no tracking, no external request, progressive script, stacked changes through Graphite.
-
-# Out of Scope
-
-- **The generated CV's print furniture.** It keeps the header and the footer, and the reason is the mechanism rather than an oversight: the furniture is drawn in the paper margin, the margin is what a document breaking across pages needs on every page, and CSS padding applies at the ends of a box rather than at every fragment of it. The resume can give its margin up because it is one page; the CV runs to five. Reopening this means a second renderer or a library in the reader's browser, which the next entry refuses.
-- **A PDF library or a second renderer in the browser.** The generated document is a print of the page the reader is looking at, which is why it needs no dependency, no build step, and no service. Nothing here adds one.
-- **A sidebar or a two-column resume.** Put to Saud on 2026-09-11 as the option that looks the most striking, and declined with the reason: it is the layout resume parsers most often scramble, and it would cost criterion 11 of [[efforts/5-sections-and-resume/spec]] on the document he sends with applications.
-- **New content.** No project, job, course, or credential is added, and none is removed from the content source. What changes is which of them the resume shows.
-- **The order of any section**, in either document, which [[efforts/7-document-downloads-and-contact-details/spec]] put to Saud with the research and settled.
-- **A JSON Resume document for the resume.** The machine-readable output follows the CV, as [[efforts/5-sections-and-resume/spec]] fixed.
-- **The site's own pages.** The home, work, and education pages, the cards, the certificate dialog, the theme control, and the language menu are not touched. The redesign here reaches the two document pages and the print stylesheet.
-- **Reviewing the Arabic.** New Arabic strings are drafts until Saud reads them on the published site.
-
-# Assumptions
-
-- **Chrome names a printed PDF after the page's title, with `.pdf` appended.** Not inferred: the file Saud supplied is called `Resume - Saud Alnasser.pdf` and the resume page's title is `Resume - Saud Alnasser`. So the name is reachable by setting the title for the duration of the print and putting it back afterwards, and the same lever is the one that can get it wrong for a reader who never generates anything.
-- **The zero page box is what the reader's dialog starts from.** Measured for the renderer ([[efforts/13-one-page-resume-and-clean-generation/evidence/prototypes/print-furniture-and-the-page-box]]); a print dialog also lets a reader choose a margin of their own, and one who does gets the furniture back. The document is right by default, which is what this effort can guarantee.
-- ~~**One page is reachable by dropping one project and by what the redesign returns.**~~ **Falsified on 2026-09-11 by the CI runner**, which is the machine this assumption always said would decide. Dropping cachescribe, the redesign's 19mm, and three shortened texts left the English resume one page here and two there. The constraint above records what replaced it. The original text follows, because it is the reasoning the cuts were made on and those cuts stand.
-
-    **One page is reachable by dropping one project and by what the redesign returns.** [[efforts/7-document-downloads-and-contact-details/spec]] already recorded which one: "If the page budget refuses three, cachescribe is the one to drop", because the CV keeps it whole and it is the oldest of the three. The measurement that decides is the render step on the runner, and the levers past that one, in the order the earlier effort put them, are the project summaries and the placement's bullets. **Measured on 2026-09-11**, against the levers and what each is worth, in [[efforts/13-one-page-resume-and-clean-generation/plan]]: the English resume has to lose about 31mm at Letter and the Arabic about 18mm, and the first two levers carry English past it with nothing to spare, which is the state that failed on 2026-09-10. So the assumption holds only with the third lever pulled as well.
-- ~~The contact line the form fills stays one line at one page.~~ **Retired on 2026-09-11, by measurement rather than by argument.** The filled copies render identically to the published ones at both papers in both languages: the two items the form adds land inside the line the header already has. The fit still has to hold for the filled copy, and the render step still measures it, but it costs nothing that the published copy does not.
-
-# Risks
-
-- **One page has no headroom, and the runner is the only judge.** This is the failure that stopped the branch on 2026-09-10: the work measures one page on Windows and two on the Linux runner, and the deploy runs the same render step, so a resume that goes over does not fail quietly, it stops the site updating. The guard is the render step and it fires in CI. The remedy that would end it for good is the bundled face, and it is no longer a fallback: **taken on 2026-09-11**, after the runner measured a divergence larger than every remaining content lever put together. With both faces bundled, the two machines lay the same document out identically, so the headroom this machine reports is the headroom the runner has, and the 10mm floor stops being a proxy for a number nobody could see.
-- **Marking one more entry for the resume will fail the build.** That was already true at two pages and is more true at one. It is a single field on an entry, it is the field Saud is most likely to reach for, and what it costs is a red integration run rather than a wrong document.
-- **Cutting a project makes the resume weaker in the way that matters.** cachescribe is a package published to a public registry, which is a distinct signal from the other two. It stays on the CV, on the work page, and in both JSON documents, and the resume is the document where a recruiter spends six seconds, so the trade is made on that reader's behalf rather than on the record's.
-- **A redesign can cost height instead of returning it.** More air between entries is exactly what makes a document look considered, and it is the thing this effort has none of. The page count in CI is what catches it, and the order of work has to put the fit after the look rather than before it.
-- **The QR is now the only route to the GitHub address on paper, so a code that does not scan loses it outright.** A code is unreadable in ways nothing about the page shows: too small a module for a phone camera, too much of it knocked out by the mark at its centre, a printer that renders it soft. The decode check in criterion 7 is what turns that from a thing nobody notices into a failed build, and it has to read the rendered PDF rather than the markup, because the markup is the half that was never in doubt.
-- **The QR spends the header's height if it is drawn larger than the block it sits beside.** The header is about 20mm of name, label, and contact line, and a code that wants more than that takes it out of a document with 31mm to lose. The size is bounded by the fit as much as by the scan, and the two pull against each other.
-- **The title lever can leak.** A page whose title is left as `resume.en` after a dismissed dialog, a cancelled print, or a browser that fires no `afterprint` is a page whose tab, history entry, and bookmark say `resume.en`. The same three-way clear the contact line already has is what this needs, and a test that only ever generates will not see it.
+# Decisions
+- `@page resume { margin: 0 }` with the 10mm returned as padding on the resume's article: one rule both the published render and a reader's print read. A PDF library in the browser would be a second renderer to keep in step; asking the reader to untick headers and footers would be forgotten.
+- A generated file takes its name from the download control's `href`, set for the print and restored on three paths: a `data-` attribute would be a second copy of the name, and renaming the published file would put Saud's name in a public file name, which Saud did not choose.
+- The title restore sits in a `finally`; the contact line is deliberately not cleared there, because the page is still printing when `print()` returns, as 40 failing cases showed.
+- The redesign is type, rule and colour in the stylesheet and class strings, with the markup untouched, so every guarantee resting on the document's shape holds unchanged.
+- The QR code is encoded at build as one inline SVG, a pure function of `profile.yaml`: a committed SVG drifts from the address, a QR service is an external request, and a script-drawn code races the render and breaks the no-script pages.
+- The GitHub mark sits inside the SVG over a knockout of eight modules square, and the plate is a `<rect>`, so nothing is positioned and the code prints dark on light in both themes.
+- The code is 21.2mm, sized to the name block beside it, with modules of 0.52mm and the standard's four-module quiet zone: 0.6mm modules would have cost 13px the resume did not have.
+- `qrCode` refuses a module under 0.4mm and reads the symbol's version from the decode, so a longer address cannot slip past the floor.
+- Any profile other than GitHub stays as text, so no network leaves the document for lack of a code.
+- The QR code ends the "no image" rule efforts 5 and 7 and `documentHazards` held. Saud chose on 2026-09-11 to replace the address text with the code, knowing a parser then finds no GitHub address; `basics.profiles[].url` in both JSON documents still carries it.
+- The code carried the GitHub address from 2026-09-11. Reversed on 2026-09-22 by [[efforts/27-the-linkedin-address-as-the-code/spec]]: the code carries the LinkedIn address with the LinkedIn mark, and the contact line writes no profile out, by Saud's decision.
+- The render step refuses a last page with less than 10mm free at Letter: 16px of headroom failed on 2026-09-10, 10mm is more than twice that, and Saud chose the floor over reporting alone on 2026-09-11.
+- The floor measures the lowest ink on the page, not the last baseline: the baseline read 10.6mm where the English resume had 9.8mm, a bias of opposite sign in each language.
+- The cuts went in a fixed order and stopped at the floor: the redesign's height, cachescribe off the resume (effort 7's standing instruction, as the oldest of the three projects and kept whole on the CV), the profile summary, mudaraj's summary, then the placement summary's list. That last replaced the planned bullet cut because it repeated what the four bullets say.
+- The budget tightened to one page only after the content fit, so no build was red on purpose.
+- The render step's refusal is named `resume-has-no-headroom`, as designed: the first build shipped `resume-too-tight`, and the closing search caught it.
+- A bundled print face was declined on 2026-09-10 and earlier on 2026-09-11, and the effort first set out to reach one page by content alone. Reversed on 2026-09-11 by Saud on the runner's measurement: the runner put the English resume at two pages with 25.4mm on the second where this machine had 15.0mm free, a divergence of about 40mm against 17.8mm left in every allowed content lever.
+- Source Sans 3 rather than Noto Sans: more economical for the English resume, which is the one under pressure, and 31KB subset against 310KB for the Arabic files. It also returned 5.7mm at Letter.
+- The assumption that dropping one project and the redesign's height would reach one page was falsified on 2026-09-11 by the runner; those cuts stand.
+- The assumption that the filled contact line might cost a line was retired on 2026-09-11: the filled copies measure the same as the published ones.
+- Effort 5's spec gained five dated notes rather than a rewrite. That write into a landed spec led Saud to add [[rules/past-efforts]] on 2026-09-11.

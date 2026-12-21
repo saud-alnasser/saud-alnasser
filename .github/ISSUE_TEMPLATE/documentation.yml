@@ -1,23 +1,21 @@
-# credits
-# https://github.com/trpc/trpc/blob/main/.github/ISSUE_TEMPLATE
-# https://github.com/t3-oss/create-t3-app/tree/next/.github/ISSUE_TEMPLATE
-
 name: 📚 Documentation
 description: request changes related to the documentation
 title: 'docs: '
 labels: ['📚 type: documentation', '📝 flag: triage']
 body:
   - type: textarea
+    id: area
     attributes:
-      label: Area of Improvement
+      label: Area of improvement
       placeholder: I would like the README to say how the site is built and previewed locally.
     validations:
       required: true
 
   - type: textarea
+    id: other
     attributes:
       label: Additional information
-      description: Add any other information that may help us understand here.
+      description: Anything else that helps us understand the request.
 
   - type: checkboxes
     id: contribution
@@ -25,4 +23,4 @@ body:
       label: 👨‍👧‍👦 Contributing
       description: Would you like to improve the documentation yourself?
       options:
-        - label: 🙋‍♂️ Yes, I will create a pull request implementing the suggested changes!
+        - label: 🙋‍♂️ Yes, I will open a pull request with the suggested changes!

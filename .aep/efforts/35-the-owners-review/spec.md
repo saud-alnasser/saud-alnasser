@@ -1,90 +1,123 @@
 ---
 status: implemented
-priority: high
+title: Owner's review of the one-page portfolio
+builds-on: [33-one-page-portfolio]
+effort: high
+review: two converge rounds; at review "Bytecode virtual machines" left the skills and the footer credits check was reworded; round two found the repository guides out of date, fixed
+merge: human
+bypass: never
+allow: []
 ---
 
-# Problem
+# Outcome
+The name appears once on screen at a time. Every project card shows its whole
+stack. The skills name what Saud's repositories show was used, each backed by
+an entry on the page. More badges carry a mark, and none carries a mark its
+owner does not allow. The courses are reached from the timeline without being
+listed twice, and the project grid holds only work worth a reader's time.
 
-Saud read the one-page portfolio of [[efforts/33-one-page-portfolio/spec]] on 2026-09-24 and named seven things that still read wrong.
+# Context
+Saud read the one-page portfolio of [[efforts/33-one-page-portfolio/spec]] on
+2026-09-24 and named seven things that still read wrong:
 
-- **The name is printed twice at the top.** The header's home link is the name, and the first screen's heading directly under it is the same name. The footer prints it a third time, alone, with nothing else a footer usually carries.
-- **A card says less than it could.** A project card shows its first five technologies and folds the rest behind a control. Mudaraj names seven, so its card ends in "Show 2 technologies" while every other card has no such control. The control costs a press to reveal two short chips.
-- **The skills are not all his.** The skill groups were written from the courses and the resume, not from the code. Read against the manifests in his GitHub repositories on 2026-09-24, they miss tools every shown project depends on (tRPC, Zod, Vite, Vitest, SQLite through Turso), and they carry names only a course backs (C#, and the practices Design patterns, Refactoring, Data structures, and Unit testing, from the Code with Mosh certificates).
-- **Many badges have no logo.** Rust, TypeScript, and JavaScript carry their marks and Saud likes them. Other names are plain text, some because Simple Icons lacks them, some because the licence rule of [[efforts/31-portfolio-rework/spec]] refused them, and some only because nobody mapped them.
-- **The courses are shown twice.** The education timeline's "Online courses" card counts the courses and links to the grid of 26 course cards directly under it. The card and the grid say the same thing one screen apart, and the grid is the longest block on the page.
-- **Weak projects dilute the strong ones.** Three course assignments (the CPU scheduling simulator, the personal information form, and CourseViewer) and two tutorial follow-alongs (godot-brackeys-simple-platformer and learning-rust) sit in the grid beside rentable and Mudaraj. Saud judged on 2026-09-24 that they are simple and add no value.
-- **The in-progress work stays hidden.** nexuscord, Nova, and ETG are his largest work and are marked in progress. Asked on 2026-09-24, Saud chose not to show work that might never be finished. This effort records that and changes nothing about it.
-
-# Goal
-
-The name appears once on screen at a time. Every card shows its whole stack. The skills name what his repositories show he has used, each backed by an entry on the page. More badges carry a mark, and none carries a mark its owner does not allow. The courses are reached from the timeline without being listed twice. The project grid holds only work worth a reader's time.
-
-# Scope
-
-- The header's home link and the footer, in `src/layouts/Base.astro`.
-- The project card's technology row, in `src/components/Project.astro`.
-- The skill groups under `src/content/skills/`, and the technologies of the shown projects under `src/content/projects/` where the repository's manifest shows a tool the entry does not name.
-- The mark mapping in `src/lib/technologies.ts`, its licence test, and the badge's fallback for a name with no mark.
-- The education timeline's online-courses node and the courses grid on the home page.
-- Five project entries set to `hidden`.
-- The strings, tests, checks, and documents that name any of the above.
-
-# Requirements
-
-1. **The name once.** On the home page, the header's home link shows the name only once the first screen's heading has scrolled out of view, and hides it again when the heading returns. While hidden it takes no focus and is not exposed to assistive technology. With script off, under reduced motion, and on the CV and resume pages, the name shows as it does today. Where motion is allowed it fades on the site's motion tokens. (Saud chose this on 2026-09-24 over a monogram, over keeping the name, and over the word "Portfolio".)
-2. **A footer that is a footer.** The footer reads "© <year> Saud Alnasser", then links to each profile the profile lists and to the site's source repository, then the logo credits it already folds. The year is the build's year. The name comes from the profile, and the profiles from `profiles`, so nothing is written twice.
-3. **The whole stack on every card.** A project card shows every technology its entry names, as badges, with no fold and no count. The featured card already does.
-4. **Skills from the code.** The skill groups are rewritten from the dependencies in Saud's GitHub repositories, read on 2026-09-24. Every keyword meets the rule of [[efforts/21-languages-and-honest-skills/spec]], requirement 8: a shown entry on the page names it or plainly used it. A tool a shown project depends on and does not name is added to that project's technologies, so the rule holds by what the page itself shows. On today's evidence that adds tRPC, Zod, Vite, Vitest, and SQLite where the manifests show them, and it removes Java, GDScript, and Godot, whose only backing leaves with requirement 7. Two readings were settled by Saud on 2026-09-24:
-   - **Hidden work backs no skill.** Lua, FiveM, SolidJS, Tokio, Axum, Fly.io, and WebAssembly are used only in hidden projects, so none is added, and SolidJS, listed today, leaves. The keyword rule stands as written.
-   - **The course-backed names stay.** C#, Docker, Design patterns, Refactoring, Unit testing, and Data structures remain, backed by their certificates as the rule allows. Data structures becomes "Data structures and algorithms", in his words.
-   - **"Bytecode virtual machines" leaves.** Saud decided at review on 2026-09-24. Its only witness among shown projects was monkey-lang, which runs an interpreter over a basic-block representation and has no bytecode.
-5. **More marks, within the licence rule.** Every technology name the site shows is mapped to its Simple Icons mark where one exists and the rule of `src/lib/technologies.ts` allows it. Candidates checked on 2026-09-24 against the installed package: Astro, Vite, Vitest, tRPC, Zod, SQLite, and Markdown carry no restricting licence or guidelines, or MIT or CC0. Lua, Turborepo, and Fly.io record guidelines that must be read first. Tauri, Node.js, PostgreSQL, and npm stay refused for the reasons already recorded. Java, C#, and SvelteKit are absent from the set. A name with no allowed mark shows a neutral glyph from the site's own icon set, the same for every such name, so each row of badges reads as one kind of thing. No badge shows another product's mark.
-6. **The courses inside the timeline.** The timeline's online-courses node opens in place to list every course, newest first with the undated last, each item opening its certificate in the page's dialog as a course card does today. The separate courses grid goes. The certifications grid stays, shown only while a certification exists. The `#courses` anchor still lands on the node. With script off the node still opens, because it is a native disclosure, and each course still links to its PDF. (Saud chose this on 2026-09-24 over dropping the node and over no change.)
-7. **Five projects off the page.** The CPU scheduling simulator, the personal information form, CourseViewer, godot-brackeys-simple-platformer, and learning-rust are set to `visibility: hidden`. They leave every output, the CV and `resume.json` included, because `src/lib/shown.ts` decides that once. The files stay, so restoring one is a one-line change. PL/0, advent-of-code, and leetcode stay.
-8. **In-progress work stays hidden.** Nothing about showing a project whose `status` is `in-progress` changes.
-9. **Nothing earlier efforts guarantee is lost.** Both languages with Arabic mirrored, both themes, content readable with script off, no request to another origin, the reduced-motion rules, the filter, the certificate dialog, the count-up, the header's section tracking, and the quality gates all hold.
-10. **The resume is still one page.** The key skills print on both documents, so the rewritten groups must leave the resume at one page in both languages on A4 and Letter, published and filled, with the headroom `pnpm render:pdf` enforces.
-11. **Strings in both languages.** Every new interface string exists in `src/lib/i18n.ts` in both languages, strings for removed surfaces go, and the Arabic is a draft until Saud reads it.
-
-# Acceptance Criteria
-
-1. At 1440 by 900 and 390 by 844, in both languages, a test on the home page finds the header's name hidden, unfocusable, and absent from the accessibility tree at the top. It finds it visible after scrolling past the heading, and hidden again after scrolling back. With JavaScript disabled and on `/en/cv/` it is visible at the top.
-2. The footer on every page begins "©", the build's year, and the profile's name, and links every profile in `profile.yaml` and the repository. The logo credits disclosure lists every mark the site draws whose licence asks for credit, and no mark the site does not draw. (Reworded at review on 2026-09-24. The footer stopped crediting Godot once nothing drew its mark.)
-3. No project card in the build output contains a fold. Every project card's badge count equals the length of its entry's `technologies`.
-4. `src/content/README.md` still states the keyword rule. A check, in the content test or the dist check, finds every skill keyword named in the technologies of a shown project or backed as the rule allows, and fails naming the keyword otherwise. None of Java, GDScript, Godot, or SolidJS appears in a skill group, and C#, Docker, Design patterns, Refactoring, Unit testing, and "Data structures and algorithms" do.
-5. `tests/technologies.test.mjs` passes against the new mapping. Every name mapped to a mark with recorded guidelines has an entry in `guidelines`. Every badge in the build output contains exactly one inline `<svg>`, either the mark or the neutral glyph. The dist check still finds no request to another origin.
-6. The home page has no `data-grid="courses"`. The online-courses node is a disclosure whose list holds one item per course, in the courses' existing order. Pressing an item opens the dialog with that certificate. With JavaScript disabled the disclosure opens and each item links to its PDF. A link to `#courses` opens on the node.
-7. The five entries carry `visibility: hidden`. None of their names appears in `dist/`. The stat tiles' project and technology counts equal what the page renders.
-8. `git diff` on `src/lib/shown.ts` is empty.
-9. `pnpm check`, `pnpm build` with no growth in the gap report, `pnpm check:dist`, `pnpm test`, `pnpm test:content`, and `pnpm lighthouse` at 90 or above on the mobile profile all pass. The existing suites have their selectors moved, not their assertions weakened.
-10. `pnpm render:pdf` writes both resumes and their filled copies at one page on A4 and Letter, each with at least the free space the script requires, and the measured number goes in the commit.
-11. The strings check finds every new string in both languages and none left for the removed courses grid or the card's technology fold.
+- The name printed twice at the top (header link and first heading), and a
+  third time alone in a footer that carried nothing else.
+- A card folded technologies past five, so Mudaraj ended in "Show 2
+  technologies" while no other card had the control.
+- The skills were written from the courses and the resume, not the code. Read
+  against the manifests in Saud's GitHub repositories on 2026-09-24, they
+  missed tRPC, Zod, Vite, Vitest and SQLite, and carried names only a course
+  backs.
+- Many badges had no logo: some absent from Simple Icons, some refused by the
+  licence rule of [[efforts/31-portfolio-rework/spec]], some never mapped.
+- The courses were shown twice: a timeline card counting them, and a grid of
+  26 cards right under it, the longest block on the page.
+- Three course assignments and two tutorial follow-alongs sat beside rentable
+  and Mudaraj; Saud judged they add no value.
+- nexuscord, Nova and ETG, the largest work, are in progress and hidden. Asked
+  on 2026-09-24, Saud chose not to show work that might never be finished.
 
 # Constraints
+- The licence rule holds: a mark is used only where its licence and its
+  owner's guidelines allow, enforced by `tests/technologies.test.mjs`, and never
+  borrowed from another product.
+- The keyword rule holds: a skill keyword names something a shown entry backs
+  (Saud's rule of 2026-09-11), so a missing backing is fixed by naming the tool
+  on the project, never by listing a skill bare.
+- One inline script, progressive: every page reads whole without it.
+- The content contract does not change: no schema field is added.
 
-- **The licence rule holds.** [[efforts/31-portfolio-rework/spec]] requires that a mark be used only where its licence and its owner's guidelines allow, and `tests/technologies.test.mjs` enforces it. Wanting more logos does not relax it, and a mark is never borrowed from another product.
-- **The keyword rule holds.** A skill keyword names something a shown entry backs. It is Saud's rule of 2026-09-11, and it is why the problem of a skill no entry backs is solved by adding the backing tool to a project entry, never by listing a skill bare.
-- **One inline script, progressive.** The header name's fade joins the one script in `src/layouts/Base.astro`, and every page reads whole without it.
-- **The content contract does not change.** No schema field is added. The changes are content values, components, and the mapping.
+# Checks
+- [x] At 1440 by 900 and 390 by 844, in both languages, the header's name is hidden, unfocusable and out of the accessibility tree at the top, visible past the heading, hidden again on return: new cases in `tests/navigation.spec.ts` passed 48 of 48 with `--repeat-each=3`
+- [x] With JavaScript disabled, under reduced motion and on `/en/cv/`, the name is visible at the top: those cases passed
+- [x] The footer on every page begins "©", the build's year and the profile's name, links every profile and the repository, and its logo credits list every mark the site draws that asks for credit and none it does not: a footer case on `/`, `/cv/` and `/resume/` in both locales passed 12 of 12
+- [x] No project card contains a fold, and each card's badge count equals its entry's `technologies`: the project badge case expects `folds: 0` and passed in both locales and palettes; `Project.astro` no longer imports `Fold`
+- [x] `src/content/README.md` states the keyword rule and where a keyword's backing is recorded, and a check fails naming any keyword with no backing: `tests/skills.test.mjs` failed on an added "Kubernetes" and on a backing line pointing at a hidden project, both reverted
+- [x] None of Java, GDScript, Godot or SolidJS is in a skill group; C#, Docker, Design patterns, Refactoring, Unit testing and "Data structures and algorithms" are; rentable names Drizzle ORM, tRPC, Zod, Tailwind CSS, Vite, Vitest and SQLite: `node --test tests/skills.test.mjs` passed 3 of 3
+- [x] `tests/technologies.test.mjs` passes against the new mapping, and every mapped mark with recorded guidelines has had them read: 7 of 7 passed
+- [x] Every badge holds exactly one inline `<svg>`, the mark or the `code` glyph, and both kinds occur: `tests/home.spec.ts` and `tests/work.spec.ts` passed 136 of 136
+- [x] The dist check still finds no request to another origin: `one origin: 63 addresses loaded by 12 pages and stylesheets`
+- [x] The home page has no `data-grid="courses"`; the online-courses node is a `details` with `id="courses"` listing every course newest first, undated last: `dist/en/index.html` holds one such node with 26 course rows
+- [x] Pressing a course opens the dialog with its certificate and closing returns focus; with JavaScript disabled the node opens and each item links its PDF; `/en/#courses` lands on the node below the header: the certificates and education suites passed in both locales
+- [x] Certificate cards and course items read one module, `src/lib/certificates.ts`, for their document data: it holds the only PDF and preview globs
+- [x] The certifications section is unchanged and renders only while a certification exists: the absent-kind case and the mechanism fixture both held
+- [x] The five entries carry `visibility: hidden` and none of their names is in `dist/`, the CV and `resume.json` included; the stat tiles match the page: 0 files matched, `pdftotext` of all four PDFs found none, `check:dist` reported `projects 8`
+- [x] `git diff` on `src/lib/shown.ts` is empty: it was
+- [x] The suites moved their selectors without weakening assertions: dialog, order, count, contrast, no-horizontal-scroll, no-script and reading-direction cases all kept over the list; 1048 of 1048 passed
+- [x] Every new string exists in both languages and none is left for the removed grid or fold: `sections.courses`, `onlineCourses.link` and `fold.nouns.technologies` gone, `footer.*` and `onlineCourses.show`/`hide` in both; `pnpm check` 0 errors under the `Strings` type
+- [x] The name's transition runs only under no-preference, on `--duration-medium` and `--ease-standard`: the motion suite passed
+- [x] `pnpm check`, `pnpm build` with no gap growth, `pnpm check:dist`, `pnpm test` and `pnpm test:content` pass: `[localized] 0 gaps`, `playwright test` 1076 passed on the last step
+- [x] `pnpm lighthouse` at 90 or above on the mobile profile: it crashed on Windows with `EPERM` cleaning its profile; run through Lighthouse 12.6.1's Node API, the six pages' medians were 0.94 to 1 on every category; the integration gate runs it on Linux
+- [x] `pnpm render:pdf` writes both resumes and their filled copies at one page on A4 and Letter with the required space: English 54.8 mm at A4 and 36.8 mm at Letter, Arabic 54.3 mm and 36.3 mm
+- [x] The repository context and `docs/development.md` name the skills test, the course list, `certificates.ts` and the repository address: both read so; `validate.mjs` reported no failures
 
-# Out of Scope
-
-- Showing in-progress projects in any form. Saud declined on 2026-09-24, because work that may never be finished should not stand beside finished work.
-- A monogram or logo in the header, which Saud declined on 2026-09-24. [[efforts/33-one-page-portfolio/spec]] removed the first screen's monogram for the same repetition.
-- Screenshots or images for projects, an Open Graph image, and any new section.
+# Out of scope
+- Showing in-progress projects in any form: Saud declined on 2026-09-24.
+- A monogram or logo in the header, declined the same day;
+  [[efforts/33-one-page-portfolio/spec]] removed the first screen's monogram
+  for the same repetition.
+- Screenshots, an Open Graph image, or any new section.
 - Changing which projects the resume carries.
-- Removing PL/0, advent-of-code, or leetcode, which Saud kept.
-- Drawing a mark for a name Simple Icons lacks from any other source.
+- Removing PL/0, advent-of-code or leetcode, which Saud kept.
+- A mark for a name Simple Icons lacks, from any other source.
 
-# Assumptions
+# Decisions
+- The header's name shows only once the first heading scrolls under the header,
+  Saud's choice on 2026-09-24 over a monogram, keeping the name, or the word
+  "Portfolio". The script opts the page in; `visibility: hidden` removes focus
+  and the accessibility entry. The planned observer margin read 261 px on a
+  phone before layout, so `follow()` reads the boxes in an animation frame.
+- The footer reads the name from the profile and the profiles from `profiles`.
+  The repository address lives in `src/lib/paths.ts`, not `astro.config.mjs`,
+  because nothing under `src/` imports the config.
+- Skills are rewritten from the dependencies in the repositories, read on
+  2026-09-24. A tool a shown project uses is added to that project, so the rule
+  holds by what the page shows; rentable alone backs every added keyword.
+- Hidden work backs no skill (Saud, 2026-09-24): Lua, FiveM, SolidJS, Tokio,
+  Axum, Fly.io and WebAssembly are not added, and SolidJS leaves.
+- The course-backed names stay (Saud, 2026-09-24), backed by their certificates;
+  "Data structures" became "Data structures and algorithms", in Saud's words.
+- "Bytecode virtual machines" left at review on 2026-09-24, by Saud: its only
+  witness, monkey-lang, interprets a basic-block form with no bytecode.
+- The backing of a keyword no card names lives in a table in
+  `tests/skills.test.mjs`, not a schema field (ruled out) and not project
+  technologies (which would put Design patterns on a card).
+- One neutral glyph, Lucide's `code`, on every badge with no allowed mark,
+  Saud's choice on 2026-09-24 over letter tiles, which read as invented marks.
+  `technologyMark()` still returns `undefined` for those names.
+- tRPC, Zod, Vite, Vitest and SQLite gained marks (simple-icons 16.32.0, none
+  with guidelines, Zod MIT); every refusal stands.
+- The courses open inside the timeline node as a native disclosure, Saud's
+  choice on 2026-09-24 over dropping the node or no change. The planned
+  `certificateDocument(entry, locale)` landed as `documentAttributes(document,
+  caption)`, so the localized name is read once and the gap report counts it once.
+- The five weaker projects are `hidden`, so `shown.ts` drops them from every
+  output and restoring one is a one-line change.
+- The footer credits check was reworded at review on 2026-09-24: it lists only
+  marks the site draws, after the Godot credit lingered with no Godot mark.
+- The Shift+Tab walk in `tests/navigation.spec.ts` now stops where focus leaves
+  the content: with five cards fewer, 60 presses reached the skip link.
+- The Arabic of the new strings is a draft until Saud reads it.
 
-- The build's year is the right year for the copyright line. The site is rebuilt on every push, so it is current whenever the content changes.
-- Adding a tool to a project's technologies because the project's manifest depends on it is a faithful description of the project, not a new claim.
-- The CV and `resume.json` losing the five hidden projects is wanted. Hiding them is how Saud asked to remove them, and `hidden` reaches every output by design.
-- Supabase stays in Mudaraj's technologies and out of the skills, as [[efforts/21-languages-and-honest-skills/spec]] left it: Saud said then he had not used it himself.
-
-# Risks
-
-- **The resume's page.** More or fewer keywords change the key skills block on the one-page resume. Criterion 10 measures it.
-- **A mark's guidelines read wrongly.** Lua, Turborepo, and Fly.io record guidelines. A mark mapped against them would have to come out after publishing, which is why each is read and recorded before mapping, as the existing ones were.
-- **A name that fades can hide focus.** If the hidden link stayed focusable, a keyboard user would land on nothing. Criterion 1 checks it.
+# Needs you
+- Read the Arabic of the new footer and course-list strings.

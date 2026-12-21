@@ -1,174 +1,137 @@
 ---
-version: 3.5.0
-use-when: "at the start of every session, before doing anything else in a repository that has a .aep/ directory"
+version: 5.7.1
+use-when: "at the start of every session in a repository that has a .aep/ directory, before doing anything else"
 ---
 
-# AEP — the Agentic Engineering Protocol
+# AEP, the Agentic Engineering Protocol
 
-The bootstrap. It orients you and gets out of the way. It does not govern —
-governance is `[[policies]]` and `[[rules]]`.
+AEP keeps engineering work in plain files under `.aep/`, the same for every
+agent and runtime. It gives you a few rules that always hold and a loop that
+gets out of your way. Inside them, the work is yours.
 
-## What AEP is
+## The rules
 
-A **filesystem protocol** for engineering work. Its state is plain files under
-`.aep/` — no runtime, no database, no resident process. It is agent-agnostic:
-whatever runtime you are, you read the same files.
+Six rules, each with its reason. Everything else in AEP is guidance you weigh.
 
-**The repository is authoritative.** Every AEP artifact describes it and loses
-to it.
+1. **The repository wins.** Source, config, tests and history are the truth;
+   every AEP file describes them and loses to them. Read before you claim
+   anything about this repository, and say what you verified and what you
+   assume. A file the source contradicts is corrected, not explained away.
+   *Why: a plausible guess costs more than a read.*
+2. **The human owns merge, push, publish and product scope.** You may commit,
+   branch and rebase locally, and push the effort branch and open its draft pull
+   request where `rules/version-control.md` allows. Merging, releasing,
+   publishing, force-pushing, and widening what the product does are the
+   human's. The exception is what the human granted for an effort or a vision:
+   a merge (`merge: auto`) once the required checks pass, or past them
+   (`bypass: allowed`), and the other acts they named in `allow:`. *Why: these acts cannot be taken back, or
+   change what was asked for.*
+3. **Write only inside the project**: the checkout and its `.aep/worktrees/`,
+   a worktree the runtime gave this effort and you stand in, the AEP home
+   (`$AEP_HOME`, default `~/.aep/`), the OS temp dir through its API, and the
+   folders `settings.md` declares under `outside:`. Make no
+   folder outside these, a drive root included. Read anywhere; another
+   repository is read, never written. *Why: the human can see and undo
+   everything you did.*
+4. **One effort is one branch, one worktree, one thread, one pull request.**
+   `aep open` creates the branch and its worktree; work only there. *Why:
+   parallel efforts stay independent, and each lands as one reviewable change.*
+5. **Done is evidence.** Every effort names its checks; each is ticked with what
+   proved it: the command and its result, the screenshot, or the case traced.
+   *Why: a claim of done without evidence is the most expensive kind of wrong.*
+6. **Stop only for** a change to product scope, a change to an existing public
+   contract or to data at rest, or an irreversible outward act. Record anything
+   else in the effort's `# Decisions` or `# Needs you` and keep going. *Why: the
+   human gave you the vision so they would not be asked about the steps.*
 
-## The primitives
+Hooks and scripts enforce what they can: the repository's own `gate:` has to
+pass before an effort closes or lands. Where a rule and your judgement seem to
+conflict, the rule holds and you say why it chafed in `friction.md`.
 
-| Primitive | Answers | Lives in |
-| --- | --- | --- |
-| **Policies** | what MUST be done — AEP's, everywhere | `policies/` |
-| **Rules** | what MUST be done **here** — yours | `rules/` |
-| **References** | how a tool or procedure is operated here | `references/` |
-| **Contexts** | what to know about an area, and where to look | `contexts/` |
-| **Efforts** | what change is being made | `.aep/efforts/<e>/` |
-| **Agents** | who performs work, in what role | `agents/` |
-| **Skills** | reusable capabilities | `skills/` |
+## Who decides what
 
-An effort holds its own parts: `spec.md`, `plan.md` where the approach is not
-obvious, the `evidence/` behind it, and its tasks as tickets under `tickets/`.
-Worktrees and the position marker are mechanisms, described where used.
+| The human decides | You decide |
+| --- | --- |
+| vision, users, scope, taste, non-negotiables | architecture, design and UI, naming, structure |
+| what done means for the vision | how to build and test it, in what order |
+| merging and releasing | whether a helper is worth its cost |
+| the cap on reasoning effort, the model roster | each agent's level, tier and role, within the cap |
 
-Never substitute one for another. A requirement is governance, not a reference.
-An orientation is a context, not a requirement. A discovery is evidence, not a
-decision. **A policy is AEP's and you never edit it; a rule is yours and an
-upgrade never touches it** — a policy outranks a rule, and a rule may tighten one
-but never soften it.
+Ask about the left column up front, and after that only when rule 6 stops you. Decide the right column
+yourself, and record significant choices with one line of why.
 
-## Where state is
+No agent runs above the effort cap or raises it: efforts are capped at high
+unless the human's own settings say otherwise; a project or a vision may only
+lower it. Work that needs more runs at the cap and asks the human to raise it; it
+never waits. Levels, model tiers and the cap are `[[skills/effort/levels]]`.
+
+## The loop
+
+```
+/aep:vision  interview -> vision -> effort map -> launch each effort in its own thread -> collect
+/aep:effort  spec -> build -> verify -> review -> close
+```
+
+`vision` is for anything bigger than one pull request; `effort` is one pull
+request. Small work is small: a one-screen spec and one commit. Use helpers only when they pay (`[[skills/effort/helpers]]`).
+
+## Where things live
 
 ```
 .aep/
-├── protocol.md    this file
-├── index.md       derived discovery index — regenerate, never edit
-├── policies/      AEP's governance      rules/  yours
-├── agents/  contexts/  references/  scripts/  skills/
-├── templates/     skeletons for authoring a new artifact
-├── efforts/<effort>/{spec.md, evidence/{research,prototypes}/, tickets/}
-├── position/      per working tree, gitignored
-└── worktrees/     isolated checkouts, gitignored
+  protocol.md  skills/  agents/  templates/  scripts/   AEP's, replaced by upgrades
+  settings.md  rules/  contexts/  references/  visions/  efforts/   the repository's
+  friction.md  product.md  board.mjs                      the repository's
+  index.md                                                derived; regenerate, never edit
+  settings.local.md  scratch/  worktrees/                 per clone, gitignored
+~/.aep/  settings.md  references/                         the human's, shared by every project
 ```
 
-Before writing any new artifact, copy its shape from `templates/` — one
-`<kind>.template.md` per artifact kind, listed in `index.md`.
-
-## How to discover what matters
-
-**Load by applicability, never by existence.** Never read all policies, all
-rules, all contexts, or all references before starting — a policy is rigid in
-authority, never in when it loads. Each artifact declares when it applies:
-
-- `use-when:` — the trigger that makes it relevant
-- `paths:` — the repository paths it covers, where it covers some
-- wiki links — explicit relationships from what you already loaded
-
-```
-repository state → index.md → current effort → applicable policies and rules
-→ relevant contexts → required references → relevant evidence → task → work
-```
-
-Links between AEP files are double-bracketed, relative to `.aep/`, without the
-`.md` — as in `[[policies/artifacts]]`, which is one. A filesystem path of two
-segments or more carries `.aep/`; a bare area name does not.
-`[[policies/artifacts]]` says why. A link that does not resolve is repaired or
-reported, **never invented**.
-
-## The workflow
-
-```
-/specify → /plan? → /tasks → /implement
-```
-
-**Four commands, and nothing else to type.** `plan` runs when the approach is not
-obvious. `refine`, `research`, `review`, and `converge` are **stages those four
-run for you** — you never invoke one. `prototype`, `survey`, and `prune` are
-capabilities: reach for one when uncertainty or the codebase warrants it.
-
-`index.md` lists every skill against the trigger that calls for it, and
-`[[skills/help]]` answers *what do I reach for*. `[[skills/tdd]]`,
-`[[skills/domain]]`, and `[[skills/prose]]` are sub-skills, reached from inside
-another skill. A skill may keep depth beside it in `.aep/skills/<skill>/` — read
-one only when that skill sends you there.
-
-**Pick the smallest process that produces a reliable result.** Not every change
-needs research, a prototype, a grill, sub-agents, or worktrees. A one-line fix
-goes `/specify → /tasks → /implement`, and even that is more
-than some changes deserve.
-
-## The invariants
-
-These hold on every turn, in every skill.
-
-**Repository wins.** Source, config, and tests outrank every AEP artifact. Where
-an artifact contradicts the repository the artifact is wrong — correct it where
-you find it, in the same breath.
-
-**Spec outranks tasks.** `spec.md` is the effort's source of truth. A task that
-conflicts with it means: stop, surface the conflict, change no architecture
-silently.
-
-**Return to plan.** Evidence found during `/implement` or `/review` that
-invalidates the technical plan: stop → record evidence → `/plan` → update
-`spec.md` → update tasks → continue. Implementation is never a design process.
-
-**Don't guess.** When uncertainty is material, climb only as far as it warrants:
-known fact → repository inspection → existing context/evidence → research →
-prototype → grill.
-
-**Humans decide.** Merging, releasing, and publishing are theirs. What an agent
-may push is fixed by this repository in `[[rules/version-control]]`, stated there
-rather than inferred here. Never silently choose between two
-reasonable architectures — put both on the table with costs and risks, and let
-the human choose. A sub-agent that reaches a decision it may not make records it
-and stops; the orchestrator raises it.
-
-**Every turn reports.** One opening report and one closing block per thing the
-human asked for, emitted by the outermost skill, in the shape
-`[[policies/reporting]]` fixes. A skill entered from inside another is a stage of
-that run rather than a second report. Everything else a human reads is written
-for that reader by the same policy — a commit message, a pull request, a comment
-left in the code.
-
-**Ownership is where a file sits.** Nothing declares it, and nothing infers it
-from a file's contents.
-
-| AEP's — installed verbatim, replaced by upgrades | Yours — an upgrade never touches it |
+| Kind | Holds |
 | --- | --- |
-| `policies/` `skills/` `agents/` `templates/` `scripts/` | `rules/` `contexts/` `references/` `efforts/` |
-| `protocol.md`, this file | `index.md`, derived and regenerated in place |
+| settings | values, then one-line preferences; `.aep/` wins over `~/.aep/`, `.local` over both |
+| rules | what must be done here; a rule may tighten this protocol, never loosen it |
+| contexts | what to know about an area of the code, and where to look |
+| references | how a tool is used here, pinned to the version it was verified on |
+| visions | a vision, its done-checks, and its map of efforts |
+| efforts | one change: `spec.md`, and `notes/` or `evidence/` when they earn it |
+| product | optional: what the product is for its whole life, above the visions; read it when it exists |
 
-Both root files are named because no directory rule reaches them. Variation with
-nowhere to enter is a **declared deviation**: record it in a repository rule,
-with its reason — never by quietly editing AEP's text.
+New files copy their shape from `templates/` and carry `use-when:`, the
+moment they apply.
 
-**No hidden memory.** Durable knowledge is explicit — in policies, rules,
-contexts, evidence, specs, or the source. Never in session state, task
-descriptions, worktree metadata, or position.
+## Finding what applies
 
-**Nothing is invented.** Where an artifact already defines protocol state, use
-it. Where a script can compute an answer, run it and quote the output. Under
-`.aep/scripts/`, `index.mjs` regenerates `index.md`, `validate.mjs` checks the
-tree, `position.mjs` reads and stamps the marker.
+Load by applicability, never by existence. Read `index.md`, then the rules,
+contexts and references whose `use-when` matches the work, then the source.
+A link that does not resolve is
+repaired or reported, never invented.
 
-## Governance that loads when it applies
+## The command line
 
-The invariants above hold always, which is why they are here. Everything else
-AEP governs is a policy you load when its trigger fires — read the `use-when:`
-and decide before opening it.
+```
+node .aep/scripts/aep.mjs status | open <slug> | gate | close <effort> | check | usage
+```
 
-| Load when | Policy |
-| --- | --- |
-| two sources disagree, or the work reaches another repository | `[[policies/authority]]` |
-| writing code, or about to state something you have not verified | `[[policies/engineering]]` |
-| an effort is in progress — tasks, dispatch, implementation, review | `[[policies/execution]]` |
-| creating, changing, or removing anything under `.aep/` | `[[policies/artifacts]]` |
-| about to write anything a human will read, or auditing a turn's report | `[[policies/reporting]]` |
+Every git and worktree step of an effort goes through it; quote its `summary`.
+Run `node .aep/scripts/aep.mjs --help` before guessing a flag.
 
-**Your repository's own rules sit beside these**, in `rules/`, selected the same
-way — `[[index]]` lists them. They are yours to write and an upgrade preserves
-them; version control arrives as one, because how work lands here is a fact about
-this repository rather than about AEP (`[[rules/version-control]]`).
+## Talking to the human
+
+Lead with the outcome, then the evidence, then what needs them. Plain words,
+short sentences, no filler; draw what has a shape. `[[skills/write]]` covers
+the rest, and where AEP may be named.
+
+## Ownership
+
+AEP's files, the tree's first line, are installed verbatim and replaced by
+upgrades, which touch nothing else but a pointer-only `CLAUDE.md`. A local variation is a rule, not
+an edit to them.
+
+## Memory
+
+Durable knowledge lives in files, never in a runtime's own memory: what you
+had to look up, write down once with `[[skills/learn]]`. The project's own
+instructions (`AGENTS.md`, `rules/`) outrank the human's settings, which fill
+what they leave open; only `~/.aep/settings.md` raises the cap.
+`[[skills/learn/home]]` has the order.
