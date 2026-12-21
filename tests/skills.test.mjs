@@ -49,10 +49,6 @@ export const backing = {
     by: ['projects/monkey-lang', 'projects/pl-0'],
     how: "monkey-lang's lexer and its parser, built on the chumsky combinators, and pl-0's hand-written lexer and recursive descent parser",
   },
-  'Data structures and algorithms': {
-    by: ['projects/leetcode', 'projects/advent-of-code'],
-    how: 'problem solutions in Rust, beside the self-study topic "data structures"',
-  },
 };
 
 const projects = files('projects').map((file) => ({ id: file.replace(/\.yaml$/, ''), data: read('projects', file) }));

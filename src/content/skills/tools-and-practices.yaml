@@ -1,14 +1,15 @@
 name:
   en: "Tools and practices"
   ar: "الأدوات والممارسات"
+# Unit testing, design patterns, refactoring, and data structures and
+# algorithms left this list on 2026-12-21, by Saud's decision: they are what
+# every software engineer is expected to know, and they took room from the
+# tools a reader screens for. The self-study entry still names them as topics
+# its courses taught.
 keywords:
   - "Git"
   - "GitHub Actions"
   - "Docker"
   - "Vite"
   - "Vitest"
-  - "Unit testing"
-  - "Design patterns"
-  - "Refactoring"
-  - "Data structures and algorithms"
 order: 5
