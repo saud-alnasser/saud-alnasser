@@ -85,5 +85,4 @@ Start at [[protocol]]. One line per artifact: load it when its line applies.
 
 - [[efforts/11-private-download-form/spec]] (accepted)
 - [[efforts/13-one-page-resume-and-clean-generation/spec]] (accepted)
-- [[efforts/36-aep-upgrade/spec]] (accepted)
-- 14 implemented, under efforts/
+- 15 implemented, under efforts/
