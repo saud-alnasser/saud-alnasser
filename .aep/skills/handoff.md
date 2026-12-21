@@ -31,9 +31,10 @@ compaction keeps you here and loses the verbatim history; a handoff forks.
    **What is left over is what a handoff is for**: the state of *this session's*
    work, which belongs to no artifact.
 
-2. **Write the handoff** to a scratch location outside the repository — a
-   handoff is session state, not repository knowledge, and committing one puts a
-   conversation in the history.
+2. **Write the handoff** to `.aep/scratch/handoff-<effort>.md` on the surface
+   you are working in. Scratch is gitignored: a handoff is session state, not
+   repository knowledge, and committing one puts a conversation in the history.
+   Never write it outside the project (`[[protocol]]`).
 
 ```markdown
 # Handoff — <effort or task>
@@ -47,6 +48,14 @@ compaction keeps you here and loses the verbatim history; a handoff forks.
 ## Files that matter
 ## Resume with
 ```
+
+3. **Continuing in another runtime?** Commit or land the work first; nothing
+   uncommitted crosses. Then `node .aep/scripts/aep.mjs yield`, so the next
+   session takes the surface at once. The next session's `aep start` hands it
+   the surface wherever it stands, and it moves there itself. Only where it must
+   take the branch in a worktree of its own does it run `aep release <effort>`
+   from the main checkout, which frees `_run` and carries this file to the main
+   checkout's `.aep/scratch/`. **The developer runs none of this.**
 
 ## Constraints
 

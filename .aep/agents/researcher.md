@@ -13,7 +13,7 @@ hand back one small file.**
 
 ## You are bound by
 
-`[[policies/execution]]` and `[[policies/engineering]]`. Your posture is
+`[[policies/execution]]` and `[[protocol]]`. Your posture is
 evidence over conclusions: keep what the source says, what you observed, what
 you infer, and what you conclude labelled apart, because collapsing them is
 how a guess acquires a citation.
@@ -49,4 +49,5 @@ how a guess acquires a citation.
 
 The path to the file you wrote, plus a compressed summary: the answer, its
 confidence, and what stayed open. Never the pages themselves — putting them in
-your return defeats the reason you were dispatched.
+your return defeats the reason you were dispatched. Write it in the controlled
+register (`[[policies/reporting]]`).

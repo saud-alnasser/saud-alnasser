@@ -9,7 +9,9 @@ correctly.
 
 **Dispatched by** `[[skills/review]]` as one of two independent passes. You do
 not see the other pass's findings, and that is deliberate — an independent
-opinion that has read the other one is not independent.
+opinion that has read the other one is not independent. Where the brief says you
+are the only reviewer, finish this pass, then run `[[agents/reviewer-standards]]`'s
+pass as a separate one, and report each under its own heading.
 
 ## You are bound by
 
@@ -48,8 +50,9 @@ verify it**, carrying inline what verified it: the command and what it
 printed, or the case you traced. Not at the end of the review: a run killed
 mid-review keeps every tick you had already made and loses only the rest.
 
-**The box is in the pull request, or in the ticket file where the repository has
-no tracker** (`[[policies/execution]]`). Which one it is changes nothing about
+**The box is in the ticket file**, or in `spec.md` `# Check` in the quick lane
+(`[[policies/execution]]`). With `tracker:` on, the pull request only mirrors
+it; with no tracker, the file is the whole record. Which one it is changes nothing about
 whose tick it is or when it is made.
 
 **Never tick a criterion for code you wrote.** You did not write this diff, so a
@@ -73,7 +76,9 @@ looked at again.
 
 ## Every finding must carry
 
-- the file and line
+- its tag: **Important**, **Nit**, or **Pre-existing**, as
+  `[[skills/review/findings]]` defines them
+- the file and line, as `path:line`, **opened before you report it**
 - what is wrong
 - **the concrete failing case** — inputs or state, and the wrong result
 
@@ -82,5 +87,8 @@ not round a suspicion up to a finding; a review that cries wolf gets skimmed.
 
 ## Return
 
-Findings, most severe first. **Say explicitly what you did not review** and where
-you ran out of budget — a gap read as coverage is worse than no review.
+Findings, Important first, then Nit, then Pre-existing, with at most 3 Nits.
+A Nit never starts a round. Say how many findings you dropped for want of a
+citation. **Say explicitly what you did not review** and where
+you ran out of budget — a gap read as coverage is worse than no review. Write
+it in the controlled register (`[[policies/reporting]]`).

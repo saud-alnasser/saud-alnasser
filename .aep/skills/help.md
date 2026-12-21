@@ -40,12 +40,14 @@ are stages the four run. `[[skills/refine]]`, `[[skills/research]]`, and
 `[[skills/review]]` are still here to be read, and reaching for one directly is
 reaching for depth rather than typing a command.
 
-**Pick the smallest process that produces a reliable result.**
+**Pick the smallest process that produces a reliable result.** `/specify` sets
+the lane, and the lane sets the ceremony (`[[policies/execution]]`):
 
 ```
-simple:   /specify → /tasks → /implement
-complex:  /specify → research → prototype → /plan → /tasks
-          → parallel /implement
+quick:     /specify → /implement                  one commit, no tickets
+standard:  /specify → /plan? → /tasks → /implement
+full:      /specify → research → prototype → /plan → /tasks
+           → /implement, in parallel waves
 ```
 
 ## What to reach for
@@ -63,7 +65,8 @@ complex:  /specify → research → prototype → /plan → /tasks
 | find where the codebase is costing you | `[[skills/survey]]` |
 | build one behaviour test-first | `[[skills/tdd]]` |
 | fix the words the problem is described in | `[[skills/domain]]` |
-| make text read as though a person wrote it | `[[skills/prose]]` |
+| write public text (a README, docs, a changelog) as a person would | `[[skills/prose]]` |
+| write session or agent text, a commit, a pull request, a sketch, or an option set in the controlled register | `[[skills/plain]]` |
 | join a repository to AEP | `[[skills/install]]` |
 | move to a newer AEP release, or bring a 1.x repository forward | `[[skills/update]]` |
 | resolve a merge conflict | `[[skills/implement/conflicts]]` |

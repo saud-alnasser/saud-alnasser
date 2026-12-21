@@ -83,4 +83,4 @@ None yet.
 **This file describes; it never instructs.** A requirement belongs in
 `[[rules]]`; a procedure belongs in `[[references]]`. The repository is
 authoritative over everything written here — where the source disagrees, the
-source is right and this file gets corrected (`[[policies/authority]]`).
+source is right and this file gets corrected (`[[protocol]]`).
