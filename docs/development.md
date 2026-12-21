@@ -85,7 +85,7 @@ The fragment is compared in lower case, so `#ME` typed on a phone keyboard works
 too. Everywhere else a click on the download control downloads the published
 PDF, which is what the icon says and what every reader of the site gets. The form asks for an email address and a phone number that the
 site publishes nowhere, so the one person who has anything to type into it is
-the person whose details they are, and the marked address is what he
+the person whose details they are, and the marked address is what that person
 bookmarks. The token is written once in `scripts/form-marker.mjs`, and once
 more in the inline script in `src/layouts/Base.astro`, which cannot import it.
 

@@ -5,22 +5,20 @@ source: gt --help, and this repository's use from 2026-09-08 to 2026-12-21
 tool: "@withgraphite/graphite-cli"
 ---
 
-# Reference — Graphite
+# Graphite
 
-**This file is yours.** Seeded on 2026-09-08 when the repository chose stacked
-changes through Graphite, and cut down on 2026-12-21: stacking is off
-(`stack: false`), and agents land through `aep land`. `gt init` ran on
-2026-09-08 with `main` as trunk. Saud still makes some branches by hand with
-`gt` (`graphite/…`, such as the one behind #40).
+Stacking is off here (`stack: false`), and agents land through `aep land`.
+`gt init` ran on 2026-09-08 with `main` as trunk, and Saud still makes some
+branches by hand with `gt` (`graphite/...`, such as the one behind #40).
 
-## Commands
+## How this repository runs it
 
 ```sh
 gt log short                     # the stack as it stands
 gt create -m "<message>"         # branch + commit, stacked on the current branch
 gt modify                        # amend the current branch, then restack descendants
 gt restack                       # after any history rewrite
-gt submit --stack                # PUBLISHES — Saud's call, never an agent's
+gt submit --stack                # publishes: Saud's call, never an agent's
 ```
 
 ## Traps
@@ -33,3 +31,7 @@ gt submit --stack                # PUBLISHES — Saud's call, never an agent's
   supposed to.
 - `gt submit` publishes, and writes no `AEP` fold. An effort's pull request
   goes through `aep land`.
+
+## Where the docs are
+
+`gt --help`, `gt <command> --help`, and https://graphite.dev/docs.

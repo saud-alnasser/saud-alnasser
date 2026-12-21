@@ -69,7 +69,7 @@ Start at [[protocol]]. One line per artifact: load it when its line applies.
 ## Rules
 
 - [[rules/past-efforts]]: an effort reverses a decision an earlier effort recorded in its spec
-- [[rules/version-control]]: committing, branching, or preparing work to land
+- [[rules/version-control]]: committing, branching, opening an effort, or preparing work to land
 
 ## Contexts
 
@@ -77,12 +77,10 @@ Start at [[protocol]]. One line per artifact: load it when its line applies.
 
 ## References
 
-- [[references/git]] (git 2.56.1.windows.2): running any git operation here — reading state, reviewing a diff, staging, or committing
+- [[references/git]] (git 2.56.1.windows.2): running any git operation here: reading state, reviewing a diff, staging, or committing
 - [[references/github]] (gh 2.106.1): reading or writing anything on the GitHub repository: issues, pull requests, labels, workflows, rulesets, or the Pages deployment
 - [[references/graphite]] (gt 1.8.6): Saud asks for Graphite, or a branch must be stacked on unmerged work under allow: [stack]
 
 ## Efforts
 
-- [[efforts/11-private-download-form/spec]] (accepted)
-- [[efforts/13-one-page-resume-and-clean-generation/spec]] (accepted)
-- 15 implemented, under efforts/
+- 17 implemented, under efforts/

@@ -25,6 +25,8 @@ after `/aep:effort` refused to run on the older layout, then asked on
 `/aep:labels` included, the contexts updated, and a pull request opened.
 The global `~/.aep/` was already updated, so nothing there changes. A 3.x layout upgrades
 to 4.15.0 first (that release's `/aep:update`), then to 5.7.1.
+After the pull request opened, Saud asked for every file under `.aep/` to read
+as if the repository had started on 5.7.1 and used it from the first effort.
 
 # Constraints
 - No change to the site's source, content or build.
@@ -33,7 +35,7 @@ to 4.15.0 first (that release's `/aep:update`), then to 5.7.1.
 
 # Checks
 - [x] `.aep/protocol.md` declares 5.7.1 and `.aep/skills/effort.md` exists: `grep version .aep/protocol.md` read 5.7.1, the file is there
-- [x] `node .aep/scripts/aep.mjs check` passes: 190 artifacts, 0 failures, 0 warnings
+- [x] `node .aep/scripts/aep.mjs check` passes: 93 artifacts, 0 failures, 0 warnings, after the past efforts were converted
 - [x] `node .aep/scripts/aep.mjs upgrade` lists nothing the human approved: "nothing is left from an older release"; it names integration.yml and bug_report.yml as differing from the kit, on purpose
 - [x] `pnpm build` still passes: `aep gate 36-aep-upgrade` ran `pnpm check && pnpm build`, passed in 14 s
 - [x] Every workflow, issue form and the labeler config parse as YAML, and no
@@ -53,6 +55,8 @@ request, applied once the workflows have run on `main`.
 - The effort keeps the number 36, though a merged pull request shares it: AEP forbids renaming an effort by hand.
 - `scripts/identifiers.mjs` now skips hex hashes of 32 characters or more: the comment above its patterns already said a hash is not an identifier, but a hex hash slipped past the digit-only bounds, and a SHA-256 in AEP's `contract.mjs` failed the history scan; left alone, every scan on `main` would fail after the merge.
 - Review round 1 (1 important, 5 nits): the important one is the hash above. The gate now runs `pnpm scan:history` first, so the hash would have failed locally. The label sentence in `references/github.md` now says a missing label fails. The gate and the integration steps are quoted in one place each. The tone rule names the profile README as its exception. The package and build config files fall under `area: ci`. Two races in AEP's own label job and the labeler are AEP's to fix upstream.
+- Every past effort is now a 5.7.1 effort: one `spec.md` in the current template, plus `evidence/` where it had any. Each plan and ticket was folded into its spec (criteria into checks, choices and reversals into dated decisions) and then deleted; git history keeps the originals. The rule on past efforts says a landed effort is history, and this goes past it on Saud's explicit request.
+- The rules, the repository context and the three references were rewritten to the 5.7.1 templates, and the write style (no em dashes, no curly quotes) now holds in every file the repository owns under `.aep/`.
 
 # Needs you
 - Confirm or edit `.aep/product.md`, drafted from effort 1's spec.
