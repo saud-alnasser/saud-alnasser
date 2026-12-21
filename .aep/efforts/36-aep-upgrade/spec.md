@@ -39,7 +39,7 @@ to 4.15.0 first (that release's `/aep:update`), then to 5.7.1.
 - [x] Every workflow, issue form and the labeler config parse as YAML, and no
       workflow runs on `pull_request_target`: 10 files parsed with `yaml`, `grep pull_request_target:` found none
 - [x] Every label a workflow, form or the labeler names exists on the repository: 36 names checked against `gh label list`, 0 missing
-- [ ] The `integration` check passes on the pull request.
+- [x] The `integration` check passes on the pull request: all 4 checks on #41 passed on d75f208, integration included
 
 # Out of scope
 The site itself. Repository settings and the ruleset: proposed in the pull
