@@ -62,36 +62,41 @@ profile:
   # its entry on the same page says the rest. At three lines the resume left
   # 6.9mm free at Letter, under the 10mm floor.
   #
+  # Later on 2026-12-21, at Saud's request, both summaries' first sentence
+  # became AI-assisted development grounded in TypeScript and Rust, in place
+  # of "working mainly in TypeScript and Rust". To hold the resume's summary
+  # at two lines, AEP there is "an open-source protocol for AI coding agents";
+  # the CV keeps "for building software with AI coding agents".
+  #
   # Length on the resume is measured, never assumed. Lengthening
   # `resumeSummary` means running `pnpm render:pdf` and reading the free
   # height at Letter against the floor in scripts/render-pdf.mjs; `summary`
   # has no budget, because the CV has no page count to hold.
   summary:
     en: >-
-      Software engineer and computer science graduate in Riyadh, working
-      mainly in TypeScript and Rust. Sole developer of rentable, a desktop app
-      for tracking rent payments that works offline, and of AEP, an
-      open-source protocol for building software with AI coding agents.
-      Looking for a software
-      engineering role building products people rely on, alongside an
-      experienced team.
+      Software engineer and computer science graduate in Riyadh, practicing
+      AI-assisted development grounded in TypeScript and Rust. Sole developer
+      of rentable, a desktop app for tracking rent payments that works
+      offline, and of AEP, an open-source protocol for building software with
+      AI coding agents. Looking for a software engineering role building
+      products people rely on, alongside an experienced team.
     ar: >-
-      مهندس برمجيات وخريج علوم حاسب في الرياض، يعمل في الغالب بلغتي
-      TypeScript وRust. المطور الوحيد لـ rentable، تطبيق لسطح المكتب لتتبع
-      مدفوعات الإيجار يعمل دون اتصال، ولـ AEP، بروتوكول مفتوح المصدر
-      لبناء البرمجيات مع وكلاء البرمجة بالذكاء الاصطناعي.
-      يتطلع إلى وظيفة مهندس برمجيات
-      يبني فيها منتجات يعتمد عليها الناس، ضمن فريق ذي خبرة.
+      مهندس برمجيات وخريج علوم حاسب في الرياض، يمارس التطوير بمساعدة الذكاء
+      الاصطناعي على أساس من TypeScript وRust. المطور الوحيد لـ rentable، تطبيق
+      لسطح المكتب لتتبع مدفوعات الإيجار يعمل دون اتصال، ولـ AEP، بروتوكول
+      مفتوح المصدر لبناء البرمجيات مع وكلاء البرمجة بالذكاء الاصطناعي. يتطلع
+      إلى وظيفة مهندس برمجيات يبني فيها منتجات يعتمد عليها الناس، ضمن فريق ذي
+      خبرة.
   resumeSummary:
     en: >-
-      Software engineer and computer science graduate in Riyadh, working
-      mainly in TypeScript and Rust. Sole developer of rentable, an offline
-      rent tracker, and AEP, an open-source protocol for building software
-      with AI coding agents.
+      Software engineer and computer science graduate in Riyadh, practicing
+      AI-assisted development grounded in TypeScript and Rust. Sole developer
+      of rentable, an offline rent tracker, and AEP, an open-source protocol
+      for AI coding agents.
     ar: >-
-      مهندس برمجيات وخريج علوم حاسب في الرياض، يعمل في الغالب بلغتي
-      TypeScript وRust. المطور الوحيد لـ rentable، متتبع للإيجار يعمل دون
-      اتصال، ولـ AEP، بروتوكول مفتوح المصدر لبناء البرمجيات مع وكلاء البرمجة
+      مهندس برمجيات وخريج علوم حاسب في الرياض، يمارس التطوير بمساعدة الذكاء
+      الاصطناعي على أساس من TypeScript وRust. المطور الوحيد لـ rentable، متتبع
+      للإيجار يعمل دون اتصال، ولـ AEP، بروتوكول مفتوح المصدر لوكلاء البرمجة
       بالذكاء الاصطناعي.
   email: saud4services@gmail.com
   nationality:
