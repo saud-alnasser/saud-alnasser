@@ -2,197 +2,80 @@
 
 # AEP index
 
-Derived state. The filesystem is authoritative — this table only says what
-is there and when it applies, so you can decide what to read.
-
-Start at [[protocol]].
-
-## Policies
-
-| Artifact | Load when | Paths | Owner |
-| --- | --- | --- | --- |
-| [[policies/artifacts]] | about to create, change, move, or remove anything under .aep/ — whose it is, where it belongs, and what shape it takes | .aep/**/*.md | — |
-| [[policies/authority]] | two sources disagree, or the work reaches a repository other than this one | — | — |
-| [[policies/engineering]] | writing code, or about to state anything about this repository you have not verified | — | — |
-| [[policies/execution]] | an effort is in progress — deriving tasks, dispatching, implementing, or reviewing | — | — |
-| [[policies/reporting]] | about to write anything a human will read — session output, a commit message, a pull request, a code comment, a README — or a turn's opening or closing block does not take the shape it should | — | — |
-
-## Rules
-
-| Artifact | Load when | Paths | Owner |
-| --- | --- | --- | --- |
-| [[rules/version-control]] | committing, branching, or preparing work to land | — | — |
-
-## Contexts
-
-| Artifact | Load when | Paths | Owner |
-| --- | --- | --- | --- |
-| [[contexts/repository]] | orienting in this repository for the first time in a session, before reaching for a narrower context | — | — |
-
-## References
-
-| Artifact | Load when | Owner |
-| --- | --- | --- |
-| [[references/git]] | running any git operation — reading state, branching, staging, committing, or working with worktrees | — |
-| [[references/github]] | reading or writing anything on the GitHub repository: issues, pull requests, labels, or the Pages deployment | — |
-| [[references/graphite]] | this repository uses stacked changes and a branch must be created, restacked, or submitted | — |
+Start at [[protocol]]. One line per artifact: load it when its line applies.
 
 ## Skills
 
-| Artifact | Load when | Owner |
-| --- | --- | --- |
-| [[skills/domain]] | the words the problem is described in are doing the damage — a fuzzy term, or one word meaning three things | — |
-| [[skills/handoff]] | this session is ending or has run long, and the next session must pick the work up | — |
-| [[skills/help]] | the question is about AEP itself — what to reach for, and when | — |
-| [[skills/implement]] | a task exists and is ready to build | — |
-| [[skills/install]] | a repository has no .aep/ directory and should start running AEP | — |
-| [[skills/plan]] | a spec is settled and the technical approach is not yet decided | — |
-| [[skills/prose]] | about to emit text a human will read, or editing text that reads as though nobody wrote it | — |
-| [[skills/prototype]] | a technical or design question will not settle on paper and needs building to answer | — |
-| [[skills/prune]] | the .aep/ tree has accumulated stale, contradicted, or orphaned artifacts | — |
-| [[skills/refine]] | a spec exists but reads as ambiguous, under-constrained, or too agreeable | — |
-| [[skills/research]] | a decision turns on a fact that is not in this repository | — |
-| [[skills/review]] | work is finished and about to land, or a diff needs judging against what was asked | — |
-| [[skills/specify]] | a change is wanted and no effort describes it yet | — |
-| [[skills/survey]] | the question is where the codebase is costing you, rather than a specific change | — |
-| [[skills/tasks]] | a spec is accepted and needs to become executable work | — |
-| [[skills/tdd]] | building a behaviour test-first, or pinning a bug down before fixing it | — |
-| [[skills/update]] | the running AEP release differs from the one this repository declares, protocol files look wrong, or the repository still carries a 1.x or 2.x layout | — |
+- [[skills/domain]]: the words the problem is described in are doing the damage — a fuzzy term, or one word meaning three things
+- [[skills/handoff]]: this session is ending or has run long, and the next session must pick the work up
+- [[skills/help]]: the question is about AEP itself — what to reach for, and when
+- [[skills/implement]]: a task exists and is ready to build
+  - [[skills/implement/conflicts]]: a merge or rebase has stopped with conflicts that need resolving
+  - [[skills/implement/diagnosing]]: a task is a bug, a regression, or a slowdown whose cause is not yet known
+  - [[skills/implement/dispatch]]: writing the brief a sub-agent will build from
+- [[skills/install]]: a repository has no .aep/ directory and should start running AEP
+- [[skills/plan]]: a spec is settled and the technical approach is not yet decided
+  - [[skills/plan/depth]]: an approach turns on where a module boundary goes, or the plan will merge, split, or hide something behind an interface
+  - [[skills/plan/design-it-twice]]: the plan must put alternative approaches on the table and the first idea is the only one anyone has produced
+- [[skills/prose]]: about to emit text a human will read, or editing text that reads as though nobody wrote it
+- [[skills/prototype]]: a technical or design question will not settle on paper and needs building to answer
+  - [[skills/prototype/logic]]: a prototype's question is about business logic, state transitions, or data shape, and it needs to be driven by hand
+  - [[skills/prototype/ui]]: a prototype's question is what something should look like, and the answer is variants a human flips between
+- [[skills/prune]]: the .aep/ tree has accumulated stale, contradicted, or orphaned artifacts
+- [[skills/refine]]: a spec exists but reads as ambiguous, under-constrained, or too agreeable
+- [[skills/research]]: a decision turns on a fact that is not in this repository
+- [[skills/review]]: work is finished and about to land, or a diff needs judging against what was asked
+  - [[skills/review/smells]]: the Standards axis finds a design problem this repository documents no standard for
+- [[skills/specify]]: a change is wanted and no effort describes it yet
+  - [[skills/specify/out-of-scope]]: a request is being declined rather than specified, or a new request resembles one declined before
+- [[skills/survey]]: the question is where the codebase is costing you, rather than a specific change
+  - [[skills/survey/report]]: a survey's findings are ready and the coupling needs to be seen rather than described
+- [[skills/tasks]]: a spec is accepted and needs to become executable work
+- [[skills/tdd]]: building a behaviour test-first, or pinning a bug down before fixing it
+  - [[skills/tdd/mocking]]: a test needs something replaced, and the question is whether it may be replaced and how
+  - [[skills/tdd/tests]]: writing a test and deciding what it should assert, or judging whether an existing test is worth keeping
+- [[skills/update]]: the running AEP release differs from the one this repository declares, protocol files look wrong, or the repository still carries a 1.x or 2.x layout
+  - [[skills/update/migration]]: the repository carries a 1.x layout — a protocol file, policies, decisions, designs, or a map.md in every directory, under the runtime's own directory rather than .aep/
 
 ## Agents
 
-| Artifact | Load when | Owner |
-| --- | --- | --- |
-| [[agents/implementer]] | a whole task is ready to build and the declared edges leave it gating none of the others | — |
-| [[agents/researcher]] | a decision depends on facts that are not in this repository, and the sources would otherwise be read in the orchestrator's context | — |
-| [[agents/reviewer-correctness]] | a diff needs judging on whether it does what was asked and actually works | — |
-| [[agents/reviewer-standards]] | a diff needs judging against what this repository documents about how code is written here | — |
+- [[agents/implementer]]: a whole task is ready to build and the declared edges leave it gating none of the others
+- [[agents/researcher]]: a decision depends on facts that are not in this repository, and the sources would otherwise be read in the orchestrator's context
+- [[agents/reviewer-correctness]]: a diff needs judging on whether it does what was asked and actually works
+- [[agents/reviewer-standards]]: a diff needs judging against what this repository documents about how code is written here
 
 ## Templates
 
-| Artifact | Load when | Owner |
-| --- | --- | --- |
-| [[templates/agent.template]] | defining a new agent role that a skill will dispatch | — |
-| [[templates/agents.template]] | writing or extending a runtime's entrypoint, so it reaches AEP without restating it | — |
-| [[templates/context.template]] | adding orientation for an area of this repository | — |
-| [[templates/plan.template]] | writing an effort's plan.md, the technical approach behind a settled spec | — |
-| [[templates/protocol.template]] | auditing what the bootstrap must contain, or porting AEP to a runtime whose entrypoint differs | — |
-| [[templates/prototype.template]] | recording what a prototype answered, before deleting the code | — |
-| [[templates/reference.template]] | recording how a tool is actually operated in this repository | — |
-| [[templates/research.template]] | recording what an investigation established | — |
-| [[templates/rule.template]] | adding a rule this repository discovered about how work must be done here | — |
-| [[templates/skill.template]] | authoring a skill for the protocol, or a note beside a shipped one | — |
-| [[templates/spec.template]] | writing or extending an effort's spec.md | — |
-| [[templates/ticket.template]] | writing a local task under .aep/efforts/<effort>/tickets/ | — |
+- [[templates/agent.template]]: defining a new agent role that a skill will dispatch
+- [[templates/agents.template]]: writing or extending a runtime's entrypoint, so it reaches AEP without restating it
+- [[templates/context.template]]: adding orientation for an area of this repository
+- [[templates/plan.template]]: writing an effort's plan.md, the technical approach behind a settled spec
+- [[templates/protocol.template]]: auditing what the bootstrap must contain, or porting AEP to a runtime whose entrypoint differs
+- [[templates/prototype.template]]: recording what a prototype answered, before deleting the code
+- [[templates/reference.template]]: recording how a tool is actually operated in this repository
+- [[templates/research.template]]: recording what an investigation established
+- [[templates/rule.template]]: adding a rule this repository discovered about how work must be done here
+- [[templates/skill.template]]: authoring a skill for the protocol, or a note beside a shipped one
+- [[templates/spec.template]]: writing or extending an effort's spec.md
+- [[templates/ticket.template]]: writing a local task under .aep/efforts/<effort>/tickets/
+
+## Rules
+
+- [[rules/version-control]]: committing, branching, or preparing work to land
+
+## Contexts
+
+- [[contexts/repository]]: orienting in this repository for the first time in a session, before reaching for a narrower context
+
+## References
+
+- [[references/git]]: running any git operation — reading state, branching, staging, committing, or working with worktrees
+- [[references/github]]: reading or writing anything on the GitHub repository: issues, pull requests, labels, or the Pages deployment
+- [[references/graphite]]: this repository uses stacked changes and a branch must be created, restacked, or submitted
 
 ## Efforts
 
-| Effort | Status | Spec | Research | Prototypes | Tickets |
-| --- | --- | --- | --- | --- | --- |
-| 1-portfolio-site | implemented | [[efforts/1-portfolio-site/spec]] | 6 | 0 | 15 |
-| 11-private-download-form | accepted | [[efforts/11-private-download-form/spec]] | 0 | 0 | 4 |
-| 13-one-page-resume-and-clean-generation | accepted | [[efforts/13-one-page-resume-and-clean-generation/spec]] | 0 | 1 | 8 |
-| 15-a-summary-that-names-the-work | implemented | [[efforts/15-a-summary-that-names-the-work/spec]] | 0 | 0 | 0 |
-| 17-a-resume-summary-of-its-own | implemented | [[efforts/17-a-resume-summary-of-its-own/spec]] | 0 | 0 | 4 |
-| 21-languages-and-honest-skills | implemented | [[efforts/21-languages-and-honest-skills/spec]] | 1 | 0 | 3 |
-| 23-degree-certificate-and-linkedin-profile | implemented | [[efforts/23-degree-certificate-and-linkedin-profile/spec]] | 0 | 0 | 3 |
-| 25-years-only-time-frames | implemented | [[efforts/25-years-only-time-frames/spec]] | 0 | 0 | 2 |
-| 27-the-linkedin-address-as-the-code | implemented | [[efforts/27-the-linkedin-address-as-the-code/spec]] | 0 | 0 | 2 |
-| 29-credentials-as-one-self-study-line | implemented | [[efforts/29-credentials-as-one-self-study-line/spec]] | 0 | 0 | 3 |
-| 3-site-redesign | implemented | [[efforts/3-site-redesign/spec]] | 0 | 1 | 8 |
-| 31-portfolio-rework | implemented | [[efforts/31-portfolio-rework/spec]] | 3 | 0 | 8 |
-| 33-one-page-portfolio | implemented | [[efforts/33-one-page-portfolio/spec]] | 0 | 1 | 6 |
-| 35-the-owners-review | implemented | [[efforts/35-the-owners-review/spec]] | 0 | 0 | 6 |
-| 5-sections-and-resume | implemented | [[efforts/5-sections-and-resume/spec]] | 0 | 0 | 6 |
-| 7-document-downloads-and-contact-details | implemented | [[efforts/7-document-downloads-and-contact-details/spec]] | 1 | 0 | 6 |
-
-## Tickets
-
-Every task of every effort. The tracker carries the effort, never its tasks.
-
-| Ticket | Effort | Status | Blocked by |
-| --- | --- | --- | --- |
-| [[efforts/1-portfolio-site/tickets/01-scaffold-and-deploy-workflow]] build(site): scaffold the Astro site and its deployment workflow | 1-portfolio-site | resolved | — |
-| [[efforts/1-portfolio-site/tickets/02-user-site-address]] chore(repo): enable GitHub Pages for saud-alnasser and check the live site on every deploy | 1-portfolio-site | resolved | 13, 14 |
-| [[efforts/1-portfolio-site/tickets/03-content-contract]] feat(content): define the content collections and their schemas | 1-portfolio-site | resolved | 01 |
-| [[efforts/1-portfolio-site/tickets/04-content-english]] feat(content): author the English content from the inventory | 1-portfolio-site | resolved | 03 |
-| [[efforts/1-portfolio-site/tickets/05-layout-pages-and-themes]] feat(site): build the layout, the pages, the themes, and the language switch | 1-portfolio-site | resolved | 03 |
-| [[efforts/1-portfolio-site/tickets/06-cv-page]] feat(cv): render the CV page per language with a print stylesheet and downloads | 1-portfolio-site | resolved | 05 |
-| [[efforts/1-portfolio-site/tickets/07-json-resume-endpoint]] feat(cv): emit a JSON Resume document per language | 1-portfolio-site | resolved | 03 |
-| [[efforts/1-portfolio-site/tickets/08-pdf-render]] build(cv): render the CV pages to PDF in CI and check the English text extracts | 1-portfolio-site | resolved | 06 |
-| [[efforts/1-portfolio-site/tickets/09-quality-gates]] test(site): add the build-output checks and the accessibility and performance gates | 1-portfolio-site | resolved | 05, 07, 08 |
-| [[efforts/1-portfolio-site/tickets/10-content-arabic]] feat(content): author the Arabic text for every entry and the UI strings | 1-portfolio-site | resolved | 04, 05 |
-| [[efforts/1-portfolio-site/tickets/11-sitemap-xml]] feat(site): publish the sitemap at /sitemap.xml as the spec names it | 1-portfolio-site | resolved | 09 |
-| [[efforts/1-portfolio-site/tickets/12-education-timeline]] feat(site): order the studies page as one timeline, courses between school and university | 1-portfolio-site | resolved | 05 |
-| [[efforts/1-portfolio-site/tickets/13-base-path]] feat(site): serve the site under the /saud-alnasser/ base path of the project site | 1-portfolio-site | resolved | 09, 11, 12 |
-| [[efforts/1-portfolio-site/tickets/14-profile-readme]] docs(repo): open the README as the profile page and name the repository saud-alnasser everywhere | 1-portfolio-site | resolved | 13 |
-| [[efforts/1-portfolio-site/tickets/15-profile-readme-only]] docs(repo): make the README the profile page alone and move the site's documentation beside the code | 1-portfolio-site | resolved | 14 |
-| [[efforts/11-private-download-form/tickets/01-the-marked-address]] refactor(cv): the marker token in one place, and every driver navigating to the marked address | 11-private-download-form | resolved | — |
-| [[efforts/11-private-download-form/tickets/02-the-gate]] feat(cv): the download icon downloads, and the form opens only at the marked address | 11-private-download-form | resolved | 01 |
-| [[efforts/11-private-download-form/tickets/03-what-the-reader-after-needs]] docs(cv): the marked address in the development notes, and the line effort 7 needs | 11-private-download-form | resolved | 02 |
-| [[efforts/11-private-download-form/tickets/04-the-prose-that-still-says-otherwise]] docs(cv): the four places that still say the control presents the form | 11-private-download-form | resolved | 02 |
-| [[efforts/13-one-page-resume-and-clean-generation/tickets/01-nothing-in-the-margin]] feat(cv): a page box with no room for the browser's header and footer | 13-one-page-resume-and-clean-generation | resolved | — |
-| [[efforts/13-one-page-resume-and-clean-generation/tickets/02-the-name-it-lands-under]] feat(cv): a generated document saved under the published document's name | 13-one-page-resume-and-clean-generation | resolved | — |
-| [[efforts/13-one-page-resume-and-clean-generation/tickets/03-the-pair-redesigned]] feat(cv): both documents redesigned as one pair, in type rather than in markup | 13-one-page-resume-and-clean-generation | open | 01 |
-| [[efforts/13-one-page-resume-and-clean-generation/tickets/04-the-address-as-a-code]] feat(cv): the GitHub address as a QR code with the mark at its centre | 13-one-page-resume-and-clean-generation | open | 03 |
-| [[efforts/13-one-page-resume-and-clean-generation/tickets/05-back-to-one-page]] fix(cv): the resume back to one page, with headroom the runner will not eat | 13-one-page-resume-and-clean-generation | open | 03, 04 |
-| [[efforts/13-one-page-resume-and-clean-generation/tickets/06-which-document-this-is]] feat(cv): one line on each document page saying what that document is for | 13-one-page-resume-and-clean-generation | open | — |
-| [[efforts/13-one-page-resume-and-clean-generation/tickets/07-the-prose-that-still-says-two]] docs(cv): nothing still says the resume may run to two pages | 13-one-page-resume-and-clean-generation | resolved | 05 |
-| [[efforts/13-one-page-resume-and-clean-generation/tickets/08-one-document-on-every-machine]] feat(cv): a bundled Latin face, so one document measures the same everywhere | 13-one-page-resume-and-clean-generation | open | 05 |
-| [[efforts/17-a-resume-summary-of-its-own/tickets/01-the-summary-the-resume-owns]] feat(cv): a second summary on the profile, and the resume printing it | 17-a-resume-summary-of-its-own | resolved | — |
-| [[efforts/17-a-resume-summary-of-its-own/tickets/02-the-clause-that-points-at-nothing]] fix(cv): the CV summary stops naming work no output shows | 17-a-resume-summary-of-its-own | resolved | 01 |
-| [[efforts/17-a-resume-summary-of-its-own/tickets/03-each-document-against-its-own-summary]] test(cv): each document asserted against the summary it prints | 17-a-resume-summary-of-its-own | resolved | 01 |
-| [[efforts/17-a-resume-summary-of-its-own/tickets/04-which-summary-reaches-which-document]] docs(content): the field table says which summary reaches which document | 17-a-resume-summary-of-its-own | resolved | 01, 02 |
-| [[efforts/21-languages-and-honest-skills/tickets/01-the-contract-the-content-and-the-cuts]] feat(content): a languages collection with its two entries, eleven keywords out of the skills, and the format documented | 21-languages-and-honest-skills | resolved | — |
-| [[efforts/21-languages-and-honest-skills/tickets/02-the-section-on-both-documents]] feat(cv): the languages section on both documents and in both JSON documents, from one line function | 21-languages-and-honest-skills | resolved | 01 |
-| [[efforts/21-languages-and-honest-skills/tickets/03-the-instruments]] test(cv): the languages asserted where the nationality is, and a fixture language through the content mechanism | 21-languages-and-honest-skills | resolved | 02 |
-| [[efforts/23-degree-certificate-and-linkedin-profile/tickets/01-the-document-on-the-entry]] feat(content): the education entry names its document, redacted, with its preview and the command that renders it | 23-degree-certificate-and-linkedin-profile | resolved | — |
-| [[efforts/23-degree-certificate-and-linkedin-profile/tickets/02-the-control-on-the-card]] feat(site): the university card opens the degree certificate in the page's dialog | 23-degree-certificate-and-linkedin-profile | resolved | 01 |
-| [[efforts/23-degree-certificate-and-linkedin-profile/tickets/03-the-linkedin-profile]] feat(content): the LinkedIn profile, read by the home page, the documents, the JSON files, and the README | 23-degree-certificate-and-linkedin-profile | resolved | — |
-| [[efforts/25-years-only-time-frames/tickets/01-the-function-that-prints-years]] feat(site): every period printed as years, from the one function | 25-years-only-time-frames | resolved | — |
-| [[efforts/25-years-only-time-frames/tickets/02-the-university-dated-2022-to-2026]] feat(content): the university dated 2022 to 2026 | 25-years-only-time-frames | resolved | 01 |
-| [[efforts/27-the-linkedin-address-as-the-code/tickets/01-the-linkedin-code-and-the-checks-that-follow-it]] feat(cv): the LinkedIn address as the code, no profile on the contact line, and one function that says which profile is the code | 27-the-linkedin-address-as-the-code | resolved | — |
-| [[efforts/27-the-linkedin-address-as-the-code/tickets/02-nothing-still-says-the-code-is-githubs]] docs(cv): nothing still says the code is GitHub's | 27-the-linkedin-address-as-the-code | resolved | 01 |
-| [[efforts/29-credentials-as-one-self-study-line/tickets/01-the-typing-assessment-off-and-the-site-sections-conditional]] feat(site): the typing assessment off the record, and the certifications section and card only where one exists | 29-credentials-as-one-self-study-line | resolved | — |
-| [[efforts/29-credentials-as-one-self-study-line/tickets/02-the-course-completions-as-one-self-study-entry]] feat(cv): the course completions as one self-study entry in the CV's education section | 29-credentials-as-one-self-study-line | resolved | 01 |
-| [[efforts/29-credentials-as-one-self-study-line/tickets/03-nothing-still-says-the-cv-lists-the-courses]] docs(content): nothing still says the CV lists the courses and the certifications | 29-credentials-as-one-self-study-line | resolved | 02 |
-| [[efforts/3-site-redesign/tickets/01-foundation-and-header]] feat(site): card, icon, and fold components, the wider column, and the header controls with icons | 3-site-redesign | resolved | — |
-| [[efforts/3-site-redesign/tickets/02-home-page]] feat(site): lay the home page out as a hero, contact actions, skill cards, and section cards | 3-site-redesign | resolved | 01 |
-| [[efforts/3-site-redesign/tickets/03-work-page]] feat(site): render projects and experience as card grids with folded highlights | 3-site-redesign | resolved | 01 |
-| [[efforts/3-site-redesign/tickets/04-education-timeline]] feat(site): render the studies timeline as institution cards with one node for the online courses | 3-site-redesign | resolved | 01 |
-| [[efforts/3-site-redesign/tickets/05-certificate-documents]] feat(content): add the certificate documents to the content source with their previews and the script that renders them | 3-site-redesign | resolved | — |
-| [[efforts/3-site-redesign/tickets/06-certificate-grid-and-dialog]] feat(site): show the certificates as a card grid whose cards open the document in a dialog | 3-site-redesign | resolved | 04, 05 |
-| [[efforts/3-site-redesign/tickets/07-cv-template]] feat(cv): lay the CV page out after the white and blue ATS template and print its bands | 3-site-redesign | resolved | 01 |
-| [[efforts/3-site-redesign/tickets/08-profile-summary]] feat(content): drop the degree sentence from the profile summary so the README stops repeating it | 3-site-redesign | resolved | — |
-| [[efforts/31-portfolio-rework/tickets/01-motion-foundation]] feat(site): motion and depth tokens, raised cards, a load stagger, a page crossfade, and animated folds and dialogs | 31-portfolio-rework | resolved | — |
-| [[efforts/31-portfolio-rework/tickets/02-the-phone-header]] feat(site): a header that fits a phone in two tidy rows, with the current page marked beyond colour | 31-portfolio-rework | resolved | 01 |
-| [[efforts/31-portfolio-rework/tickets/03-reveal-and-one-origin]] feat(site): sections revealing once as they scroll in, and a dist check that refuses any request to another origin | 31-portfolio-rework | resolved | 02 |
-| [[efforts/31-portfolio-rework/tickets/04-technology-badges]] feat(site): technologies as badges with their marks where a mark's licence allows it, and a footer that credits them | 31-portfolio-rework | resolved | 03 |
-| [[efforts/31-portfolio-rework/tickets/05-the-featured-project]] feat(content): one project marked featured, shown as a wider card at the head of the work page | 31-portfolio-rework | resolved | 04 |
-| [[efforts/31-portfolio-rework/tickets/06-the-project-filter]] feat(site): the project grid filtered by technology, announcing how many projects remain | 31-portfolio-rework | resolved | 05 |
-| [[efforts/31-portfolio-rework/tickets/07-one-timeline-from-study-to-work]] feat(site): one timeline on the home page from study to work, each node leading to its detail | 31-portfolio-rework | resolved | 01 |
-| [[efforts/31-portfolio-rework/tickets/08-the-first-screen]] feat(site): a first screen with a monogram, stat tiles counted from the content, and icons on every section | 31-portfolio-rework | resolved | 05, 07 |
-| [[efforts/33-one-page-portfolio/tickets/01-newest-first]] feat(site): every list laid out in time reads newest first | 33-one-page-portfolio | resolved | — |
-| [[efforts/33-one-page-portfolio/tickets/02-the-one-page]] feat(site): the home page holds every section of the portfolio | 33-one-page-portfolio | resolved | 01 |
-| [[efforts/33-one-page-portfolio/tickets/03-the-old-addresses-forward]] feat(site): the work and education addresses forward to their sections | 33-one-page-portfolio | resolved | 02 |
-| [[efforts/33-one-page-portfolio/tickets/04-the-sticky-header]] feat(site): a header that stays on screen and names every section once | 33-one-page-portfolio | resolved | 03 |
-| [[efforts/33-one-page-portfolio/tickets/05-the-glide-and-the-current-section]] feat(site): the header glides to a section and marks the one being read | 33-one-page-portfolio | resolved | 04 |
-| [[efforts/33-one-page-portfolio/tickets/06-a-plainer-description]] feat(content): a plainer description, and a README without the documents | 33-one-page-portfolio | resolved | — |
-| [[efforts/35-the-owners-review/tickets/01-skills-from-the-code]] feat(content): skills read from the code, rentable's whole stack, and five weaker projects hidden | 35-the-owners-review | resolved | — |
-| [[efforts/35-the-owners-review/tickets/02-more-marks-and-the-code-glyph]] feat(site): five more technology marks, and the code glyph on every badge without one | 35-the-owners-review | resolved | 01 |
-| [[efforts/35-the-owners-review/tickets/03-the-whole-stack-on-every-card]] feat(site): every project card shows its whole stack | 35-the-owners-review | resolved | 02 |
-| [[efforts/35-the-owners-review/tickets/04-the-courses-inside-the-timeline]] feat(site): the online courses open inside the education timeline, and the courses grid goes | 35-the-owners-review | resolved | 03 |
-| [[efforts/35-the-owners-review/tickets/05-the-name-once-and-a-footer]] feat(site): the header's name follows the reader past the first screen, and a footer that carries the copyright, the profiles, and the source | 35-the-owners-review | resolved | 04 |
-| [[efforts/35-the-owners-review/tickets/06-the-guides-that-still-say-otherwise]] docs: the repository guides name the skills test, the course list, and the source link | 35-the-owners-review | resolved | 05 |
-| [[efforts/5-sections-and-resume/tickets/01-contract-and-predicate]] feat(content): a completion status on projects, a kind on certificates, a resume marker, and the one predicate every output reads | 5-sections-and-resume | resolved | — |
-| [[efforts/5-sections-and-resume/tickets/02-sections]] feat(site): experience before projects, courses and certifications as their own grids, and the home page's section index | 5-sections-and-resume | resolved | 01 |
-| [[efforts/5-sections-and-resume/tickets/03-documents]] feat(cv): one document component rendering the CV and a one-page resume, each as a page and a PDF | 5-sections-and-resume | resolved | 01 |
-| [[efforts/5-sections-and-resume/tickets/04-readme-and-summary]] docs(repo): the README links the CV page alone, and the profile summary names finished work only | 5-sections-and-resume | resolved | 01 |
-| [[efforts/5-sections-and-resume/tickets/05-what-the-effort-falsified]] fix(site): the CV stops calling itself one page, and the repository context catches up | 5-sections-and-resume | resolved | 03 |
-| [[efforts/5-sections-and-resume/tickets/06-two-pages]] fix(cv): the resume may run to two pages, because one was not true everywhere | 5-sections-and-resume | resolved | 03 |
-| [[efforts/7-document-downloads-and-contact-details/tickets/01-content-contract]] feat(content): a nationality on the profile, Mudaraj on the resume, and the email recorded as unrendered | 7-document-downloads-and-contact-details | resolved | — |
-| [[efforts/7-document-downloads-and-contact-details/tickets/02-contact-details-out]] feat(site): the contact line without an email, and the email out of every other output | 7-document-downloads-and-contact-details | resolved | 01 |
-| [[efforts/7-document-downloads-and-contact-details/tickets/03-one-download-icon]] feat(cv): one download icon per document page, in place of the actions row | 7-document-downloads-and-contact-details | resolved | — |
-| [[efforts/7-document-downloads-and-contact-details/tickets/04-form-and-print]] feat(cv): the form that fills the contact line, and the print that generates the document | 7-document-downloads-and-contact-details | resolved | 02, 03 |
-| [[efforts/7-document-downloads-and-contact-details/tickets/05-the-checks]] test(cv): no published file carries a contact detail, and the generated document extracts | 7-document-downloads-and-contact-details | resolved | 04 |
-| [[efforts/7-document-downloads-and-contact-details/tickets/06-nothing-positioned]] test(cv): nothing inside the document is positioned, which is the clause of criterion 7 nobody checked | 7-document-downloads-and-contact-details | resolved | 04 |
+- [[efforts/11-private-download-form/spec]] (accepted)
+- [[efforts/13-one-page-resume-and-clean-generation/spec]] (accepted)
+- [[efforts/36-aep-upgrade/spec]] (accepted)
+- 14 implemented, under efforts/
