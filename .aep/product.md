@@ -4,13 +4,13 @@ use-when: "starting a vision or an effort, to judge it against what the product 
 
 # Product
 
-Saud Alnasser's professional record, in one public place that costs nothing
-and stays true for years: a website on GitHub Pages, in English and Arabic,
-with a CV that carries the whole record and a one-page resume for an
-application, both derived from the same content. It is for the people Saud
-sends it to: recruiters, collaborators, and the screening systems that read a
-resume before a person does. The detail is in
-[effort 1's spec](efforts/1-portfolio-site/spec.md) and the efforts after it.
+Saud Alnasser's portfolio: Saud's professional record, in one public place
+that costs nothing and stays true for years. It is a website on GitHub Pages,
+in English and Arabic, with a CV that carries the whole record and a one-page
+resume for an application, both derived from the same content. It is for the
+people Saud sends it to: recruiters, collaborators, and the screening systems
+that read a resume before a person does. The detail is in [effort 1's
+spec](efforts/1-portfolio-site/spec.md) and the efforts after it.
 
 # Pillars
 

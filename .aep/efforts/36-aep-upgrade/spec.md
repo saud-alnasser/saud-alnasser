@@ -57,8 +57,8 @@ request, applied once the workflows have run on `main`.
 - Review round 1 (1 important, 5 nits): the important one is the hash above. The gate now runs `pnpm scan:history` first, so the hash would have failed locally. The label sentence in `references/github.md` now says a missing label fails. The gate and the integration steps are quoted in one place each. The tone rule names the profile README as its exception. The package and build config files fall under `area: ci`. Two races in AEP's own label job and the labeler are AEP's to fix upstream.
 - Every past effort is now a 5.7.1 effort: one `spec.md` in the current template, plus `evidence/` where it had any. Each plan and ticket was folded into its spec (criteria into checks, choices and reversals into dated decisions) and then deleted; git history keeps the originals. The rule on past efforts says a landed effort is history, and this goes past it on Saud's explicit request.
 - The rules, the repository context and the three references were rewritten to the 5.7.1 templates, and the write style (no em dashes, no curly quotes) now holds in every file the repository owns under `.aep/`.
+- `.aep/product.md` confirmed by Saud on 2026-12-21: "it's my portfolio". Its opening now names the product as Saud's portfolio; the rest of the draft stands.
 
 # Needs you
-- Confirm or edit `.aep/product.md`, drafted from effort 1's spec.
 - After the merge, say whether the ruleset should require the `integration` check.
 - Install the Renovate GitHub App, or `.github/renovate.json` does nothing.
