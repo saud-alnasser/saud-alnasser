@@ -32,13 +32,13 @@ to 4.15.0 first (that release's `/aep:update`), then to 5.7.1.
 - The `integration` job keeps its name: the ruleset may require it.
 
 # Checks
-- [ ] `.aep/protocol.md` declares 5.7.1 and `.aep/skills/effort.md` exists.
-- [ ] `node .aep/scripts/aep.mjs check` passes.
-- [ ] `node .aep/scripts/aep.mjs upgrade` lists nothing the human approved.
-- [ ] `pnpm build` still passes.
-- [ ] Every workflow, issue form and the labeler config parse as YAML, and no
-      workflow runs on `pull_request_target`.
-- [ ] Every label a workflow, form or the labeler names exists on the repository.
+- [x] `.aep/protocol.md` declares 5.7.1 and `.aep/skills/effort.md` exists: `grep version .aep/protocol.md` read 5.7.1, the file is there
+- [x] `node .aep/scripts/aep.mjs check` passes: 190 artifacts, 0 failures, 0 warnings
+- [x] `node .aep/scripts/aep.mjs upgrade` lists nothing the human approved: "nothing is left from an older release"; it names integration.yml and bug_report.yml as differing from the kit, on purpose
+- [x] `pnpm build` still passes: `aep gate 36-aep-upgrade` ran `pnpm check && pnpm build`, passed in 14 s
+- [x] Every workflow, issue form and the labeler config parse as YAML, and no
+      workflow runs on `pull_request_target`: 10 files parsed with `yaml`, `grep pull_request_target:` found none
+- [x] Every label a workflow, form or the labeler names exists on the repository: 36 names checked against `gh label list`, 0 missing
 - [ ] The `integration` check passes on the pull request.
 
 # Out of scope
