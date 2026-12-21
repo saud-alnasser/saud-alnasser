@@ -1,0 +1,51 @@
+{
+  "sandbox": {
+    "enabled": true
+  },
+  "permissions": {
+    "deny": [
+      "Bash(git reset --hard)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean *)",
+      "Bash(git stash drop)",
+      "Bash(git stash drop *)",
+      "Bash(git stash clear)",
+      "Bash(git checkout .)",
+      "Bash(git checkout -- *)",
+      "Bash(git checkout * -- *)",
+      "Bash(git checkout -f *)",
+      "Bash(git checkout --force *)",
+      "Bash(git restore *)",
+      "Bash(git -C * reset --hard)",
+      "Bash(git -C * reset --hard *)",
+      "PowerShell(git reset --hard)",
+      "PowerShell(git reset --hard *)",
+      "PowerShell(git clean *)",
+      "PowerShell(git stash drop)",
+      "PowerShell(git stash drop *)",
+      "PowerShell(git stash clear)",
+      "PowerShell(git checkout .)",
+      "PowerShell(git checkout -- *)",
+      "PowerShell(git checkout * -- *)",
+      "PowerShell(git checkout -f *)",
+      "PowerShell(git checkout --force *)",
+      "PowerShell(git restore *)",
+      "PowerShell(git -C * reset --hard)",
+      "PowerShell(git -C * reset --hard *)",
+      "Edit(~/.bashrc)",
+      "Edit(~/.bash_profile)",
+      "Edit(~/.zshrc)",
+      "Edit(~/.zprofile)",
+      "Edit(~/.profile)",
+      "Edit(~/.gitconfig)",
+      "Edit(~/.config/git/**)",
+      "Edit(~/.ssh/**)",
+      "Edit(~/.npmrc)",
+      "Edit(//etc/**)",
+      "Edit(//usr/**)",
+      "Edit(//c/Windows/**)",
+      "Edit(~/Documents/PowerShell/**)",
+      "Edit(~/Documents/WindowsPowerShell/**)"
+    ]
+  }
+}

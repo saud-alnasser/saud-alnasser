@@ -88,5 +88,5 @@ base by this repository. Pages is still to be enabled (F2).
 Whether GitHub answers anything at `https://saud-alnasser.github.io/` while no
 user-site repository exists; nothing here depends on it. Whether
 `astro:i18n`'s `getRelativeLocaleUrl` and `getAbsoluteLocaleUrl` prefix the
-base; the plan joins paths to `import.meta.env.BASE_URL` itself and does not
+base; the site joins paths to `import.meta.env.BASE_URL` itself and does not
 rely on them.

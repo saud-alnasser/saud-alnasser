@@ -17,4 +17,4 @@ chromium c.html#projects -> http://localhost:4599/b.html#x
 
 **Finding.** Chromium does not carry the fragment across a meta refresh. A target with no fragment arrives with none. A target with its own fragment keeps its own and loses the old one. So a forwarding page with no script sends every old anchor on one address to the same place. That place is whatever fragment the refresh names.
 
-**What it decided.** Requirement 8 of [[efforts/33-one-page-portfolio/spec]] asked for the old anchors to carry across without script, and on this evidence that cannot hold. Saud chose on 2026-09-24 to forward each old address to one section with no script, over adding a script to the forwarding pages. The spec was amended the same day.
+**What it decided.** The forwarding of old addresses in [[efforts/33-one-page-portfolio/spec]] first asked for the old anchors to carry across without script, and on this evidence that cannot hold. Saud chose on 2026-09-24 to forward each old address to one section with no script, over adding a script to the forwarding pages. The spec was amended the same day.

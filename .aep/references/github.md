@@ -1,112 +1,74 @@
 ---
-use-when: "reading or writing anything on the GitHub repository: issues, pull requests, labels, or the Pages deployment"
+use-when: "reading or writing anything on the GitHub repository: issues, pull requests, labels, workflows, rulesets, or the Pages deployment"
+version: gh 2.106.1
+source: gh --help, and the repository's settings read with gh api on 2026-12-21
 ---
 
-# Reference — GitHub
+# GitHub
 
-**This file is yours.** Seeded on 2026-09-08, the day the remote was found on the
-repository, and corrected on 2026-09-09 when Saud renamed it: `origin` is
-`https://github.com/saud-alnasser/saud-alnasser.git`, public, default branch
-`main`, and the label vocabulary is already created there. GitHub redirects the
-old name, `portfolio`, for git and for the API. The repository
-carries the account's username, so GitHub shows its `README.md` on the profile
-page and serves its Pages site as a project site under `/saud-alnasser/`.
+`origin` is `https://github.com/saud-alnasser/saud-alnasser.git`, public,
+default branch `main`; GitHub redirects the old name, `portfolio`, for git and
+the API. The repository carries the account's username, so GitHub shows its
+`README.md` on the profile page and serves Pages as a project site under
+`/saud-alnasser/`. `gh auth status` reports the `saud-alnasser` account with
+the `repo` and `workflow` scopes.
 
-## Purpose
+## How this repository runs it
 
-The forge. It holds the effort's two tracker objects (`[[policies/execution]]`),
-the labels those objects carry, and, once the site exists, the Pages deployment.
-`gh` is the CLI for all of it; Graphite (`[[references/graphite]]`) pushes and
-opens the stacked pull requests for tickets.
-
-## Prerequisites
-
-`gh auth status` reports the `saud-alnasser` account with the `repo` and
-`workflow` scopes. Verified on 2026-09-08.
-
-## Commands
+An effort's draft pull request is opened with the body from
+`.github/pull_request_template.md`, titled `type(scope): summary`, once its
+branch is pushed. `aep land` then closes the effort, pushes, rewrites the
+closing `AEP` fold, marks the pull request ready, and reads the checks;
+`aep bodies` checks the fold on open pull requests. Pull requests are
+squash-merged. What an agent may do and what waits for Saud is
+`[[rules/version-control]]`.
 
 ```sh
-gh repo view saud-alnasser/saud-alnasser --json name,visibility,defaultBranchRef
-gh label list --limit 200                              # the vocabulary; read before naming a label
-gh issue list --state all --limit 50
-gh pr list --state all --limit 50
-
-gh issue create --title "<title>" --body-file <file> --label "<label>" [--label ...]
-gh issue edit <n> --body-file <file>                   # the body is the spec's projection; rewrite it, never patch it
-gh issue edit <n> --add-label "<label>" --remove-label "<label>"
-
-git push -u origin <effort>                            # PUBLISHES. Only after the human said yes
-gh pr create --draft --base main --head <effort> --title "<title>" --body-file <file> --label "<label>"
-gh pr edit <n> --body-file <file>
-gh pr edit <n> --add-label "<label>" --remove-label "<label>"
+gh pr view <n> --json labels,title,isDraft,baseRefName,headRefName,statusCheckRollup
+gh pr checks <n>
+gh pr list --state all --limit 50 --json number,title,state,headRefName
+gh api repos/saud-alnasser/saud-alnasser/rules/branches/main   # the ruleset
+gh api repos/saud-alnasser/saud-alnasser/pages                 # build_type is workflow
+gh run list --workflow deploy.yml --limit 5                    # the deploys, newest first
 ```
 
-Label names carry their emoji and are matched byte for byte. Copy them from
-`gh label list`, never retype them: the REST call creates a missing name rather
-than failing, which leaves a duplicate with a random colour.
+**Labels.** AEP's 37 labels (`status:`, `type:`, `size:`, `priority:`,
+`flag:`), synced on 2026-12-21, plus a `🧭 area:` family. One writer per family:
 
-## The vocabulary
-
-The families `[[policies/execution]]` projects onto all exist here already, with
-an emoji prefix. The mapping from the policy's names to this repository's:
-
-| Policy says | Label here |
+| Family | Written by |
 | --- | --- |
-| `status: backlog` | `🗃️ status: backlog` |
-| `status: ready` | `🎯 status: ready` |
-| `status: in progress` | `🚧 status: in progress` |
-| `status: in review` | `👀 status: in review` |
-| `status: done` | `✔️ status: done` |
-| `type: enhancement` | `✨ type: enhancement` |
-| `type: documentation` | `📚 type: documentation` |
-| `priority: low / medium / high / critical` | `🏝 priority: low`, `🏕 priority: medium`, `🏔️ priority: high`, `🌋 priority: critical` |
-| `flag: discussion` | `💬 flag: discussion` |
-| `flag: triage` | `📝 flag: triage` |
-| `flag: wontfix` | `🛑 flag: wontfix` |
+| `status:`, `size:`, `type:` on pull requests, `flag: dependencies`, `flag: breaking changes`, `flag: release` | `.github/workflows/effort-status.yml`, from the pull request's state, diff, title and body |
+| `🧭 area:` | `.github/workflows/labeler.yml`, from `.github/labeler.yml`'s paths |
+| `type:` on issues, `priority:`, every other flag | people and agents; the issue forms set the first ones |
 
-The `size:` family and the thresholds behind it are recorded in
-`.github/labels.yml`. `📦 flag: dependencies` and the `type:` labels on pull
-requests are set by the workflows under `.github/workflows/`, so a run never
-sets those two by hand.
+**Workflows.** Each starts from `permissions: {}` and grants per job.
 
-## Pages
+| Workflow | Runs on | Does |
+| --- | --- | --- |
+| `integration.yml` | every pull request commit, and every push to `main` | the `integration` job; its steps are in the file |
+| `pull-request-title.yml` | a pull request's title | the Conventional Commits lint, eleven types |
+| `effort-status.yml` | every pull request event | the labels above |
+| `labeler.yml` | pull request commits | the `area:` labels |
+| `deploy.yml` | push to `main`, or by hand | builds, renders the PDFs, checks, deploys to Pages, checks the live site |
 
-```sh
-gh api repos/saud-alnasser/saud-alnasser/pages                        # 404 until Pages is enabled; then build_type
-gh api -X POST repos/saud-alnasser/saud-alnasser/pages -f build_type=workflow   # enables Pages with GitHub Actions as the source. Saud's say-so, in that turn
-gh run list --workflow deploy.yml --limit 5                          # the deploys, newest first
-```
+**The ruleset** `default` on `main`: no deletion, no force push, linear history,
+pull requests only, squash merges only, no required approvals.
 
-The deploy workflow needs the source set to GitHub Actions once; until then
-its deploy job fails. The site is served at
-`https://saud-alnasser.github.io/saud-alnasser/`, and the base path lives in
-`astro.config.mjs`.
+## Traps
 
-## Expected output
-
-`gh issue create` and `gh pr create` print the new object's URL and nothing
-else. `gh label list` prints one label per line: name, description, colour.
-
-## Verification
-
-```sh
-gh issue view <n> --json labels,title,state
-gh pr view <n> --json labels,title,isDraft,baseRefName,headRefName
-```
-
-## Failure handling
-
+- Label names carry their emoji and are matched byte for byte: copy them from
+  `gh label list --limit 500`, never retype them. A write naming a missing label
+  fails (`gh pr edit --add-label` refuses it, and the labeler cannot create
+  one), and an issue form drops it silently. Create a label before naming it.
+- No workflow may run on `pull_request_target`: GitHub blocks it on public
+  repositories by default since 2026-12-02.
 - `blank_issues_enabled: false` in `.github/ISSUE_TEMPLATE/config.yml` affects
-  the web form only. `gh issue create --body-file` is unaffected.
-- A label name that is not in `gh label list` is created silently. Check the
-  list after any labelling call that used a name typed rather than copied.
-- `gh pr create` refuses when the head branch is not on the remote. Push first,
-  and pushing is the human's to authorise (`[[rules/version-control]]`).
+  the web form only; `gh issue create --body-file` is unaffected.
+- `gh pr create` refuses when the head branch is not on the remote.
+- Never run `gh pr merge` without Saud's word. `gh repo delete`,
+  `gh repo rename`, `gh label delete` and `gh issue delete` change or destroy
+  shared data; a rename also moves the profile README and the Pages address.
 
-## Never run
+## Where the docs are
 
-Anything that pushes, opens, merges, or closes a pull request without the human
-asking in that turn. `gh pr merge` is never run by an agent. `gh repo delete`,
-`gh repo rename`, `gh label delete`, and `gh issue delete` change or destroy
-shared data; the rename also moves the profile README and the Pages address.
+`gh help <command>`, and https://cli.github.com/manual/.

@@ -77,7 +77,8 @@ already claimed and what nothing had checked.
 
 # Conclusion
 
-Requirement 1 of the spec is reachable in the stylesheet: give the resume a page
+A generated resume that carries nothing the document did not put there, as the
+spec asks, is reachable in the stylesheet: give the resume a page
 box with no margin and put the white space back as padding on the document
 itself. The resume can do this because it is one page, and padding on a single
 box is a margin on a single page.

@@ -8,6 +8,9 @@ on:
     branches: ['main']
   workflow_dispatch:
 
+# Nothing by default. Each job asks for the scopes it needs.
+permissions: {}
+
 # One deploy at a time, and a running one finishes: cancelling a deploy
 # mid-flight can leave the site between two versions.
 concurrency:

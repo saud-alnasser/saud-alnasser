@@ -7,7 +7,8 @@
 
 // Each pattern is bounded by non-digits: an identifier is a whole run of
 // digits, and a longer run (a millisecond timestamp, a hash) that happens to
-// contain one is not an identifier.
+// contain one is not an identifier. A hash written in hex mixes in letters,
+// so its digit runs are short; withoutHashes below removes it whole first.
 export const identifierPatterns = [
   { name: 'national id', source: '(?<![0-9])1[0-9]{9}(?![0-9])' },
   { name: 'student id', source: '(?<![0-9])2[0-9]{8}(?![0-9])' },
@@ -32,6 +33,16 @@ export function withoutUrls(text) {
   return text.replace(urlToken, '');
 }
 
+// A hash is not an identifier either, as said above: a hex token of 32
+// characters or more (an MD5 is 32, a git commit 40, a SHA-256 64) is not
+// read. Shorter hex runs still are, so a word glued to an identifier, like a
+// label in front of it, does not hide it.
+const hashToken = /(?<![0-9A-Fa-f])[0-9A-Fa-f]{32,}(?![0-9A-Fa-f])/g;
+
+export function withoutHashes(text) {
+  return text.replace(hashToken, '');
+}
+
 // Arabic text may carry Eastern Arabic digits (U+0660 to U+0669) or the
 // Persian forms (U+06F0 to U+06F9); an identifier written in them is the
 // same identifier, so they are read as their ASCII values.
@@ -43,6 +54,6 @@ export function withAsciiDigits(text) {
 
 // Which patterns a piece of text matches, by name, or an empty list.
 export function identifiersIn(text) {
-  const scanned = withAsciiDigits(withoutUrls(text));
+  const scanned = withoutHashes(withAsciiDigits(withoutUrls(text)));
   return identifierPatterns.filter((pattern) => new RegExp(pattern.source).test(scanned)).map((pattern) => pattern.name);
 }
