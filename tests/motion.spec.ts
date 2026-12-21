@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { at, pages } from './pages';
 
 // The site's motion, held to the spec's range. Every other suite reads a
@@ -22,6 +22,27 @@ const settled = (page: Page) =>
       await Promise.all(running.map((animation) => animation.finished.catch(() => undefined)));
     }
   });
+
+// Scrolls an element into view and waits until it stands still. The scroll
+// brings cards on screen, and the reveal starts moving them a moment later,
+// when the observer reports. Playwright does not press an element that is
+// moving: it scrolls it into view again, aligned another way, and the page
+// moves hundreds of pixels before the press a test meant to make. Waiting for
+// the scroll alone was not enough, because the reveal has not started yet when
+// it ends. Found on 2026-12-21, when "a fold opens and closes in place" failed
+// about one run in twenty on main, before and after the fold was pressed alike.
+const inView = async (page: Page, element: Locator) => {
+  await element.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() =>
+      element.evaluate((node) => {
+        const marked = node.closest('[data-reveal]');
+        return !marked || marked.hasAttribute('data-revealed');
+      }),
+    )
+    .toBe(true);
+  await settled(page);
+};
 
 // Every duration the page could move on: each running animation's, and each
 // element's computed transition and animation durations, with the fold's
@@ -192,7 +213,7 @@ test.describe('with motion allowed', () => {
     await page.goto(at('/en/'));
     await settled(page);
     const summary = page.locator('[data-entry="experience"] details summary').first();
-    await summary.scrollIntoViewIfNeeded();
+    await inView(page, summary);
     const before = await page.evaluate(() => ({ href: location.href, y: scrollY }));
     await summary.click();
     await expect(page.locator('[data-entry="experience"] details').first()).toHaveAttribute('open', '');
@@ -207,7 +228,7 @@ test.describe('with motion allowed', () => {
     await page.goto(at('/en/'));
     await settled(page);
     const card = page.locator('[data-document]').first();
-    await card.scrollIntoViewIfNeeded();
+    await inView(page, card);
     const before = await page.evaluate(() => ({ href: location.href, y: scrollY }));
     await card.click();
     await expect(page.locator('[data-certificate-dialog]')).toHaveAttribute('open', '');
