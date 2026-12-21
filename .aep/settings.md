@@ -4,21 +4,21 @@
 # only the team may set says so. aep settings shows what is in force.
 
 # The team's: none, github, or gitlab. none: no issue, pull request, label, or forge call.
-tracker: none
+tracker: github
 # The team's: run in every new worktree before work starts, e.g. pnpm install --frozen-lockfile.
-setup: ""
+setup: pnpm install --frozen-lockfile
 # The team's: the check a finished change has to pass, e.g. pnpm check: the
 # command CI runs, or its fast part. aep close and land refuse until it passes,
 # and the Stop hook runs it before a turn ends on a finished effort. Read from
 # the base branch, so a change cannot choose the command that judges it. Empty:
 # none. Keep it under nine minutes.
-gate: ""
+gate: pnpm check && pnpm build
 # The team's: true where changes are stacked: a new effort branches from the
 # current branch, where the effort's spec or vision grants allow: [stack].
 stack: false
 # The team's: the branch merges land on. Empty: the remote's default branch,
 # then main or master. The guard asks before any push to it.
-base: ""
+base: main
 # The team's, on Windows: warn, or required, which refuses to make a worktree
 # while Windows long paths are off. AEP never maps a drive letter instead.
 long-paths: warn
