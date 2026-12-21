@@ -68,6 +68,11 @@ profile:
   # at two lines, AEP there is "an open-source protocol for AI coding agents";
   # the CV keeps "for building software with AI coding agents".
   #
+  # The Arabic of both speaks in the first person since then, at Saud's
+  # request: "أمارس" and "أتطلع" rather than "يمارس" and "يتطلع", because a
+  # third-person summary read as someone else describing him. The noun
+  # phrases ("مهندس برمجيات", "المطور الوحيد") carry no person and stay.
+  #
   # Length on the resume is measured, never assumed. Lengthening
   # `resumeSummary` means running `pnpm render:pdf` and reading the free
   # height at Letter against the floor in scripts/render-pdf.mjs; `summary`
@@ -81,12 +86,12 @@ profile:
       AI coding agents. Looking for a software engineering role building
       products people rely on, alongside an experienced team.
     ar: >-
-      مهندس برمجيات وخريج علوم حاسب في الرياض، يمارس التطوير بمساعدة الذكاء
-      الاصطناعي على أساس من TypeScript وRust. المطور الوحيد لـ rentable، تطبيق
-      لسطح المكتب لتتبع مدفوعات الإيجار يعمل دون اتصال، ولـ AEP، بروتوكول
-      مفتوح المصدر لبناء البرمجيات مع وكلاء البرمجة بالذكاء الاصطناعي. يتطلع
-      إلى وظيفة مهندس برمجيات يبني فيها منتجات يعتمد عليها الناس، ضمن فريق ذي
-      خبرة.
+      مهندس برمجيات وخريج علوم حاسب في الرياض، أمارس التطوير بمساعدة الذكاء
+      الاصطناعي مستندًا إلى خبرتي في TypeScript وRust. المطور الوحيد لـ
+      rentable، تطبيق لسطح المكتب لتتبع مدفوعات الإيجار يعمل دون اتصال، ولـ
+      AEP، بروتوكول مفتوح المصدر لبناء البرمجيات مع وكلاء البرمجة بالذكاء
+      الاصطناعي. أتطلع إلى وظيفة مهندس برمجيات أبني فيها منتجات يعتمد عليها
+      الناس، ضمن فريق ذي خبرة.
   resumeSummary:
     en: >-
       Software engineer and computer science graduate in Riyadh, practicing
@@ -94,10 +99,10 @@ profile:
       of rentable, an offline rent tracker, and AEP, an open-source protocol
       for AI coding agents.
     ar: >-
-      مهندس برمجيات وخريج علوم حاسب في الرياض، يمارس التطوير بمساعدة الذكاء
-      الاصطناعي على أساس من TypeScript وRust. المطور الوحيد لـ rentable، متتبع
-      للإيجار يعمل دون اتصال، ولـ AEP، بروتوكول مفتوح المصدر لوكلاء البرمجة
-      بالذكاء الاصطناعي.
+      مهندس برمجيات وخريج علوم حاسب في الرياض، أمارس التطوير بمساعدة الذكاء
+      الاصطناعي مستندًا إلى خبرتي في TypeScript وRust. المطور الوحيد لـ
+      rentable، متتبع للإيجار يعمل دون اتصال، ولـ AEP، بروتوكول مفتوح المصدر
+      لوكلاء البرمجة بالذكاء الاصطناعي.
   email: saud4services@gmail.com
   nationality:
     en: Saudi
