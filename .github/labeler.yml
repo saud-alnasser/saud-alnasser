@@ -34,7 +34,12 @@
 
 '🧭 area: ci':
   - changed-files:
-      - any-glob-to-any-file: ['.github/**']
+      - any-glob-to-any-file:
+          - '.github/**'
+          - 'package.json'
+          - 'pnpm-lock.yaml'
+          - 'pnpm-workspace.yaml'
+          - 'tsconfig.json'
 
 '🧭 area: docs':
   - changed-files:

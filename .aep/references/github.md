@@ -41,7 +41,8 @@ The set is AEP's 37 labels (`status:`, `type:`, `size:`, `priority:`, `flag:`),
 synced on 2026-12-21, plus a `🧭 area:` family for `.github/labeler.yml`.
 Label names carry their emoji and are matched byte for byte: copy them from
 `gh label list --limit 500`, never retype them, because a write naming a
-missing label creates it with a random colour.
+missing label fails: `gh pr edit --add-label` refuses it, and the labeler
+cannot create one.
 
 One writer per family:
 

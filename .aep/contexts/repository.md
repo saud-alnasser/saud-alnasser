@@ -29,18 +29,17 @@ Decided so far:
   derived from the same content, a CV that carries the whole record and a
   short resume for an application, each as a printable page and a PDF
   rendered at build time, beside a JSON Resume document that follows the CV
-- each change lands as **its own pull request on `main`**, after Saud has
-  checked it on the local preview (`pnpm dev`); `[[rules/version-control]]`
-  says what an agent does and what waits for Saud
+- each change lands as **its own pull request on `main`**;
+  `[[rules/version-control]]` says how, and what waits for Saud
 - what it shows is specified in `[[efforts/1-portfolio-site/spec]]`
 
 ## Shape
 
 | Directory | Holds |
 | --- | --- |
-| `.aep/` | AEP 5: the protocol, its skills, this repository's settings (`tracker: github`, the `gate:` `pnpm check && pnpm build`), rules, contexts, references, and every effort's spec |
+| `.aep/` | AEP 5: the protocol, its skills, this repository's settings (`tracker: github` and the `gate:`), rules, contexts, references, and every effort's spec |
 | `.claude/` | Claude Code's settings for this repository: deny rules for git commands that throw away uncommitted work, and for edits outside the project |
-| `.github/` | the forge's side of how work lands: the pull request template with its closing `AEP` fold, the bug, feature, and documentation issue forms, CODEOWNERS, Renovate, the `area:` path rules, and the workflows: the integration check (AEP's records, the history scan, check, build, PDF render, dist checks, Playwright tests, Lighthouse, the content mechanism test) on every pull request and every push to `main`, the title lint, AEP's label job, the area labeler, and the Pages deploy, which ends by checking the live site. `[[references/github]]` has which writes what |
+| `.github/` | the forge's side of how work lands: the pull request template with its closing `AEP` fold, the bug, feature, and documentation issue forms, CODEOWNERS, Renovate, the `area:` path rules, and the workflows: the integration check on every pull request and every push to `main`, the title lint, AEP's label job, the area labeler, and the Pages deploy, which ends by checking the live site. `[[references/github]]` has which writes what |
 | `src/content/` | **the content source**: one YAML file per entry under `projects/`, `experience/`, `education/`, `certificates/`, `skills/`, `languages/`, and `profile.yaml`, plus `self-study.yaml`, the providers and topics of the one self-study entry the CV reads the courses as, with the certificate documents and their previews under `certificates/files/` and the degree certificate with its preview under `education/files/`. Every fact the site or the CV shows lives here and nowhere else; `src/content/README.md` documents the format |
 | `src/content.config.ts` | the content contract: the Zod schema of each collection, which the build enforces |
 | `src/pages/`, `src/layouts/`, `src/components/` | the Astro templates: pages under `[locale]/` for `en` and `ar`, the `resume.json` and `robots.txt` endpoints, one base layout, one component per entry type, and the pieces they share: the inline icon, the technology badge, the QR code the documents carry the LinkedIn address as (the one profile on either document since 2026-09-22; which profile is the code is `codedProfile` in `src/lib/networks.ts`), the card, the fold, the two header controls, and the phone menu; the home page's own pieces, the stat tile and the featured project card; the education timeline's online-courses node, which opens to list the courses (`CourseList.astro`), and the page the two old addresses serve, forwarding to their sections (`Forward.astro`). The home page is the whole portfolio, one section each for about, experience, projects, education, and skills |
@@ -85,7 +84,9 @@ Each of these cost a session at least once.
   identifier quoted once, in a spec, a note, or a pull request body, fails it
   even after the file is fixed; only a history rewrite clears it. Effort 23
   quoted the degree certificate's numbers and had to be rewritten and
-  force-pushed. A number is described in words, never quoted.
+  force-pushed. A number is described in words, never quoted. A hex hash of
+  32 characters or more is not read (effort 36 found a SHA-256 in AEP's own
+  `contract.mjs` failing the scan); any shorter run of digits still is.
 - **A build drops the PDFs.** `pnpm build` and `pnpm test:content` both rewrite
   `dist/` without the four rendered PDFs, so `pnpm check:dist` fails on a
   missing `cv.en.pdf` unless `pnpm render:pdf` runs after them. The order that

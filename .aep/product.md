@@ -47,8 +47,9 @@ resume before a person does. The detail is in
 Content first and restrained: one palette with a light and a dark theme that
 follow the visitor, generous whitespace, one type family per script, motion
 that is subtle and switches off when asked, technology marks where they name a
-tool. The printed documents are always light. The tone is plain and factual,
-never in the first person.
+tool. The printed documents are always light. The site and the documents
+speak plainly and factually, never in the first person; the GitHub profile
+README is the one page that greets in it.
 
 Changes to this page are rare and Saud's call: an agent proposes one in its
 report and never edits the page itself.

@@ -12,7 +12,7 @@ setup: pnpm install --frozen-lockfile
 # and the Stop hook runs it before a turn ends on a finished effort. Read from
 # the base branch, so a change cannot choose the command that judges it. Empty:
 # none. Keep it under nine minutes.
-gate: pnpm check && pnpm build
+gate: pnpm scan:history && pnpm check && pnpm build
 # The team's: true where changes are stacked: a new effort branches from the
 # current branch, where the effort's spec or vision grants allow: [stack].
 stack: false

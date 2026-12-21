@@ -44,3 +44,17 @@ to 4.15.0 first (that release's `/aep:update`), then to 5.7.1.
 # Out of scope
 The site itself. Repository settings and the ruleset: proposed in the pull
 request, applied once the workflows have run on `main`.
+
+# Decisions
+- Two hops, 4.15.0 then 5.7.1: a 3.x layout cannot take 5's installer directly.
+- `stack: false`: every pull request since the twenty-second went straight to `main`.
+- `CLAUDE.md` removed: 5's installer had reduced it to a line that loads `AGENTS.md`, which Claude Code reads without it.
+- `.github/labels.yml` removed: nothing read it, and the label job holds the size thresholds.
+- The effort keeps the number 36, though a merged pull request shares it: AEP forbids renaming an effort by hand.
+- `scripts/identifiers.mjs` now skips hex hashes of 32 characters or more: the comment above its patterns already said a hash is not an identifier, but a hex hash slipped past the digit-only bounds, and a SHA-256 in AEP's `contract.mjs` failed the history scan; left alone, every scan on `main` would fail after the merge.
+- Review round 1 (1 important, 5 nits): the important one is the hash above. The gate now runs `pnpm scan:history` first, so the hash would have failed locally. The label sentence in `references/github.md` now says a missing label fails. The gate and the integration steps are quoted in one place each. The tone rule names the profile README as its exception. The package and build config files fall under `area: ci`. Two races in AEP's own label job and the labeler are AEP's to fix upstream.
+
+# Needs you
+- Confirm or edit `.aep/product.md`, drafted from effort 1's spec.
+- After the merge, say whether the ruleset should require the `integration` check.
+- Install the Renovate GitHub App, or `.github/renovate.json` does nothing.
