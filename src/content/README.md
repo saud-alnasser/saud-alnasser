@@ -259,7 +259,7 @@ so there is no split into speaking, reading, and writing.
 | `name` | text | yes | the language, such as "English" |
 | `level` | text | yes | one short phrase, such as "Native" or "Working proficiency", authored by Saud: it is a claim on a hiring document, and no Saudi form publishes a ladder to pick from |
 | `test` | `name`, `score`, `date` | no | optional. A proficiency test taken for the language, such as STEP, IELTS, or TOEFL. `score` is text, quoted in the file, so a band with a half survives and a score prints as written; `date` is the result's date. The documents print it after the level as "STEP 85 (2022)", with the year and not the full date, because a language test result is counted for a few years and a score with no date reads as current |
-| `order` | whole number | no | optional. Lower numbers sort first; Arabic first, then English, is the order the Saudi template uses |
+| `order` | whole number | no | optional. Lower numbers sort first. English comes first and Arabic under it, by Saud's decision on 2026-12-21; the Saudi template puts Arabic first |
 
 ## Adding a project, step by step
 

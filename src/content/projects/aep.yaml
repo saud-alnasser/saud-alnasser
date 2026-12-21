@@ -13,6 +13,14 @@ name: "Agentic Engineering Protocol (AEP)"
 # the resume and left 6.9mm free at Letter, under the 10mm floor in
 # scripts/render-pdf.mjs; shortened it is two lines and 12.2mm. Lengthening it
 # means measuring again with `pnpm render:pdf`.
+#
+# Rewritten on 2026-12-21 at Saud's request, to say what AEP does rather
+# than what it stores: a goal cut into pull-request-sized changes that agents
+# build and verify, as its README puts it. A closing sentence naming the
+# runtimes it installs into made it three lines on the resume and left 6.9mm
+# free at Letter, so it went. The summaries above it now call AEP an open-source protocol for
+# building software with AI coding agents, so this one does not open on the
+# same words.
 period:
   start: "2026-07"
   end: "2026"
@@ -20,8 +28,8 @@ role:
   en: "Sole developer"
   ar: "المطور الوحيد"
 summary:
-  en: "An agent-agnostic engineering protocol for building software with AI coding agents. It keeps specifications, plans, task boundaries, policies, and verification evidence in the repository, without locking projects to a single AI tool."
-  ar: "بروتوكول هندسي مستقل عن الوكيل لبناء البرمجيات مع وكلاء البرمجة بالذكاء الاصطناعي. يحفظ المواصفات والخطط وحدود المهام والسياسات وأدلة التحقق في المستودع، دون أن يربط المشاريع بأداة ذكاء اصطناعي واحدة."
+  en: "An agent-agnostic protocol that turns a goal into pull-request-sized changes AI coding agents build and verify, keeping specifications, plans, and evidence as Markdown in the repository."
+  ar: "بروتوكول مستقل عن الوكيل يحوّل الهدف إلى تغييرات بحجم طلب الدمج يبنيها وكلاء البرمجة بالذكاء الاصطناعي ويتحققون منها، ويحفظ المواصفات والخطط والأدلة بصيغة Markdown في المستودع."
 technologies:
   - "JavaScript"
   - "Node.js"

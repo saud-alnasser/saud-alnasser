@@ -11,6 +11,9 @@
 # The score is read off the ETEC result dated 1444/01/23 AH, 2022-08-21. The
 # documents print its year beside it, because Saudi institutions count a STEP
 # result for two to three years and a score with no date reads as current.
+#
+# English is listed first and Arabic under it since 2026-12-21, by Saud's
+# decision, for documents mostly read by employers hiring in English.
 name:
   en: English
   ar: الإنجليزية
@@ -21,4 +24,4 @@ test:
   name: STEP
   score: "85"
   date: "2022-08-21"
-order: 2
+order: 1
