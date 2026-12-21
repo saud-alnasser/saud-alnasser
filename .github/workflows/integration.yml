@@ -3,16 +3,25 @@ name: '🔧 integration'
 # `edited` is deliberately absent. It fires on a title or body change, and the
 # only check that cares about either has its own workflow — see
 # pull-request-title.yml.
+#
+# The push to `main` is there for two reasons. Every commit that lands gets a
+# verdict, and the dependency cache the setup step writes on `main` is the one
+# every pull request can restore; a cache written by a pull request can be
+# restored by that pull request only.
 on:
   pull_request:
     types: ['opened', 'reopened', 'synchronize']
+  push:
+    branches: ['main']
 
-# A pull request only ever needs an answer about its newest commit. Without this,
-# pushing again while a run is in flight leaves both running, and the older one
-# spends a full run reporting on a commit nobody will merge.
+# Nothing by default. The job below asks for the one scope it needs.
+permissions: {}
+
+# One run per ref. A new push to a pull request cancels the run still checking
+# its older commit; on `main` every commit runs to the end.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # A default-branch ruleset requiring a status check names this job. Renaming
@@ -23,6 +32,8 @@ jobs:
     # a runner, and the content test builds the site twice more.
     timeout-minutes: 15
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     steps:
       # The whole history, because the identifier scan below reads every
@@ -32,16 +43,23 @@ jobs:
         with:
           fetch-depth: 0
 
+      # The pnpm version comes from the `packageManager` field in package.json.
+      # It is set up before node so the node step can cache the pnpm store.
+      - name: '🔧 setup pnpm'
+        uses: pnpm/action-setup@v6
+
       - name: '🔧 setup node'
         uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: 'pnpm'
 
       # A generated index is never hand-edited, and this is what enforces it: the
       # regeneration overwrites the index, so anything git still reports afterwards —
-      # a stale index, a hand edit, a drifted generator — fails the run, named. Needs
-      # node and nothing else, which is why it runs before anything is installed.
-      - name: '🗺️ verify generated indexes'
+      # a stale index, a hand edit, a drifted generator — fails the run, named.
+      # `aep check` then validates every AEP artifact. Both need node and nothing
+      # else, which is why they run before anything is installed.
+      - name: '🗺️ verify the aep records'
         run: |
           node .aep/scripts/index.mjs > /dev/null
           stale=$(git status --porcelain -- .aep/index.md | cut -c4-)
@@ -50,18 +68,17 @@ jobs:
             printf '%s\n' "$stale"
             exit 1
           fi
-          node .aep/scripts/validate.mjs --quiet
+          node .aep/scripts/aep.mjs check
 
-      # The site. The pnpm version comes from the `packageManager` field in
-      # package.json. After the install: the history scan, the type check, the
+      # The site. After the install: the history scan, the type check, the
       # build, the CV PDFs, then every gate over the built output in turn: the
       # dist checks, the browser tests, Lighthouse, and the content mechanism
       # test, which rebuilds the site with a fixture and so runs last. The
       # deploy is its own workflow, deploy.yml, on `push` to `main`; it does
       # not repeat the gates, it deploys what this workflow already judged.
-      - name: '🔧 setup pnpm'
-        uses: pnpm/action-setup@v6
-
+      #
+      # A lockfile out of step with package.json fails here rather than
+      # installing something nobody reviewed.
       - name: '📦 install dependencies'
         run: pnpm install --frozen-lockfile
 

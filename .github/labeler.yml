@@ -1,39 +1,45 @@
-# file-based labels.
+# Path rules for .github/workflows/labeler.yml: the `area:` family only.
 #
-# every name here must match a label that already exists on the repository,
-# byte for byte, EMOJI INCLUDED. the REST call behind actions/labeler creates a
-# label that does not exist rather than failing, so a typo does not break the
-# run, it silently makes a duplicate with a random colour. check against
-# `gh label list --limit 200` before adding a name here.
+# Every name here has to match a label that already exists, byte for byte,
+# emoji included. A name that does not exist fails the run, since the job
+# cannot create labels. Check against `gh label list --limit 500`.
 #
-# this file owns the file-derived labels. the 'type:' labels that come from the
-# pull request title, and '💥 flag: breaking changes', are owned by the
-# pr-title-labeler job in .github/workflows/labeler.yml. the two owners must
-# stay disjoint: this job runs with `sync-labels: true`, which REMOVES a label
-# it manages once the diff stops matching, so a label written by both gets added
-# by one and stripped by the other, and which lands is a race.
+# Never add a `type:`, `size:`, `status:` or `priority:` label here, nor
+# `flag: dependencies`, `flag: release` or `flag: breaking changes`. AEP's label
+# job (effort-status.yml) owns those, and with `sync-labels: true` two writers
+# of one label race: one adds it, the other removes it, and the last to run wins.
 #
-# the repository has no source yet. add an 'area:' family here the first time
-# there is more than one place a diff can land.
+# The areas are where a change to this site lands: what it says (content),
+# how it shows it (site), what judges it (checks), how it is built and
+# deployed (ci), how it is documented (docs), and how work is run (aep).
 
-# types
-
-'📚 type: documentation':
+'🧭 area: content':
   - changed-files:
-      - any-glob-to-any-file: ['**/*.md', '**/*.mdx']
+      - any-glob-to-any-file: ['src/content/**', 'src/content.config.ts']
 
-'🔧 type: tools':
+'🧭 area: site':
   - changed-files:
       - any-glob-to-any-file:
-          - '*.config.*'
-          - '.*rc.*'
-          - '.*rc'
-          - '.*ignore'
-          - '.*attributes'
-          - '.github/**/*'
+          - 'src/pages/**'
+          - 'src/layouts/**'
+          - 'src/components/**'
+          - 'src/lib/**'
+          - 'src/styles/**'
+          - 'public/**'
+          - 'astro.config.mjs'
 
-# flags
-
-'📦 flag: dependencies':
+'🧭 area: checks':
   - changed-files:
-      - any-glob-to-any-file: ['package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lock']
+      - any-glob-to-any-file: ['scripts/**', 'tests/**', 'playwright.config.*', 'lighthouserc*']
+
+'🧭 area: ci':
+  - changed-files:
+      - any-glob-to-any-file: ['.github/**']
+
+'🧭 area: docs':
+  - changed-files:
+      - any-glob-to-any-file: ['docs/**', 'README.md', 'src/content/README.md']
+
+'🧭 area: aep':
+  - changed-files:
+      - any-glob-to-any-file: ['.aep/**', 'AGENTS.md', '.claude/**']
