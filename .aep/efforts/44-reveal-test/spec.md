@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: implemented
 title: A steady test for the reveal on scroll
 effort: low
 time: 20m
