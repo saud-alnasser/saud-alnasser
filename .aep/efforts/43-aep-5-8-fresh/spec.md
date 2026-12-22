@@ -26,7 +26,7 @@ its issues, pull requests, contexts and entrypoints included.
 - [x] `aep upgrade` lists nothing but what waits for Saud's word: it lists only `AGENTS.md`
 - [x] Every decision of a finished effort that still binds stands in a page, with its reason: `contexts/site.md` and `contexts/documents.md`, and the traps in `contexts/repository.md`
 - [x] `git diff --stat` against `main` shows no application code: only `.aep/`, `.github/` and no other folder changed
-- [ ] The integration workflow passes on the pull request
+- [x] The integration workflow passes on the pull request: `integration` passed on 2026-12-22, with the title, label and area checks
 
 # Out of scope
 The planned redesign, and any change to the site.
