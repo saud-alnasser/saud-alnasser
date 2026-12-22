@@ -22,8 +22,8 @@ out, and got `0.0085` instead of `0`. A rerun of the same commit passed.
 - The test still fails when a card below the first screen is not hidden.
 
 # Checks
-- [ ] The test passes 40 times in a row, in both themes
-- [ ] It fails when the rule that hides the cards is taken out
+- [x] The test passes 40 times in a row, in both themes: `playwright test tests/motion.spec.ts -g "hides what is below" --repeat-each=20`: 40 passed
+- [x] It fails when the rule that hides the cards is taken out: with the built stylesheet at `opacity:1`, it fails in both themes
 - [ ] The checks pass on the pull request
 
 # Out of scope

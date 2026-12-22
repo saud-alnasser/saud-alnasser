@@ -397,8 +397,8 @@ test.describe('the reveal on scroll', () => {
     await page.goto(at('/en/'));
     const waiting = await page.evaluate(() => document.querySelectorAll('body [data-reveal]:not([data-revealed])').length);
     expect(waiting).toBeGreaterThan(0);
-    const opacity = await page.locator('body [data-reveal]:not([data-revealed])').last().evaluate((node) => getComputedStyle(node).opacity);
-    expect(opacity).toBe('0');
+    // Marking the root starts a fade to hidden, so the end of it is waited for.
+    await expect(page.locator('body [data-reveal]:not([data-revealed])').last()).toHaveCSS('opacity', '0');
   });
 });
 
