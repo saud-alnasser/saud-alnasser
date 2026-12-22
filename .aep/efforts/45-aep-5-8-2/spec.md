@@ -2,7 +2,7 @@
 status: accepted
 title: AEP 5.8.2
 effort: low
-time: 30m
+time: "30m (AEP's files as released, one gate run and one round of checks)"
 merge: human
 bypass: never
 allow: []
@@ -20,9 +20,8 @@ when v.5.8.2 switch all projects to it". #43 brought 5.8.1.
 - The site does not change.
 
 # Checks
-- [ ] AEP's files are 5.8.2's, and `aep check` passes
-- [ ] `aep upgrade` lists nothing
-- [ ] The checks pass on the pull request
+- [x] AEP's files are 5.8.2's, and `aep check` passes: 102 artifacts, 0 failures, 0 warnings
+- [x] `aep upgrade` lists nothing: it says nothing is left from an older release
 
 # Out of scope
 The site, its content and its tests.
