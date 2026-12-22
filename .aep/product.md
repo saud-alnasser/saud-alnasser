@@ -52,8 +52,7 @@ speak plainly and factually, never in the first person; the GitHub profile
 README is the one page that greets in it.
 
 The style Saud wants is elegant, simple, minimalist and smart. A redesign to
-that direction is planned for later, as an effort of its own, not part of this
-upgrade.
+that direction is planned for later, as an effort of its own.
 
 Changes to this page are rare and Saud's call: an agent proposes one in its
 report and never edits the page itself.

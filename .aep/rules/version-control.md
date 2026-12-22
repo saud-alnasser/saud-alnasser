@@ -31,43 +31,22 @@ merges. Before the pull request is marked ready, the agent starts `pnpm dev` in
 the effort's worktree and gives Saud the address of each page the change
 touches. Merging is not how a change is reviewed here.
 
-## Outside the checkout
-
-Agents write inside the checkout, its worktrees, the AEP home and the OS temp
-dir. Nothing here needs a folder elsewhere: the build writes `dist/` and the
-PDFs inside the checkout. A build that ever needs one gets an `outside:` entry
-here first, with an owner and a cleanup.
-
 ## Commits
 
-Conventional Commits, `type(scope): summary`, adopted at install. Pull requests
-are squash-merged, so the pull request's title becomes the commit on `main`,
-and `.github/workflows/pull-request-title.yml` lints it.
+Conventional Commits, `type(scope): summary`. Pull requests are squash-merged,
+so the title becomes the commit on `main`, and
+`.github/workflows/pull-request-title.yml` lints it.
 
-- One logical change per commit. A summary needing "and" describes two commits.
-- Say what capability changed and why, never a file-by-file account: the diff
-  already lists the files.
-- Never `--no-verify`, never bypass signing. A failing hook is a finding.
-- Committing is part of finishing: `[[skills/effort]]` commits as it goes.
+- One logical change per commit, saying what changed and why.
+- Never `--no-verify`. A failing hook is a finding.
 
 ## Branches
 
 An effort's branch is named for its directory, `<number>-<slug>`, and is
-created by `aep open` from `main`. Older branches on the remote keep the names
-they were made with.
-
-Stacking is off (`stack: false`): every pull request from #22 to #40 went
-straight to `main`. An effort that must build on unmerged work needs Saud's
-`allow: [stack]` in its spec.
-
-## The remote
-
-`origin` is `https://github.com/saud-alnasser/saud-alnasser.git`, renamed from
-`portfolio` on 2026-09-09 (GitHub redirects the old name). It is public, its
-default branch is `main`, and every push to `main` deploys to GitHub Pages.
-`[[references/github]]` has the commands and the labels. `[[references/graphite]]`
-covers `gt`, which Saud may still use by hand; an agent lands through
-`aep land`.
+created by `aep open` from `main`. Every pull request goes straight to `main`
+(`stack: false`); an effort that must build on unmerged work needs Saud's
+`allow: [stack]` in its spec. Saud sometimes branches by hand with Graphite:
+its `gt submit` writes no `AEP` fold, so an effort never lands through it.
 
 ## Where the closing keyword goes
 
@@ -76,4 +55,5 @@ covers `gt`, which Saud may still use by hand; an agent lands through
 | merges branches through squash-merged pull requests | in the pull request body, never in a commit |
 
 The body follows `.github/pull_request_template.md`, whose closing `AEP` fold
-`aep land` writes. Never a commit-by-commit account.
+`aep land` writes. `[[references/github]]` has the remote, the labels and
+GitHub's traps.
