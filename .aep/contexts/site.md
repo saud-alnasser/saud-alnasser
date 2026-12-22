@@ -12,7 +12,10 @@ use-when: "changing a page, its motion, its marks or the header, or adding conte
 # The site
 
 Why the site is built the way it is, where the code does not say. Dates are
-when Saud decided.
+when Saud decided. The full record is in the specs of the efforts that made it:
+`[[efforts/1-portfolio-site/spec]]`, `[[efforts/3-site-redesign/spec]]`,
+`[[efforts/31-portfolio-rework/spec]]`, `[[efforts/33-one-page-portfolio/spec]]`
+and `[[efforts/35-the-owners-review/spec]]`.
 
 ## Decisions that still bind
 

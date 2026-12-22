@@ -13,7 +13,13 @@ use-when: "changing the CV, the resume, the download form, the QR code, or how t
 # The CV and the resume
 
 `docs/development.md` says how the documents work. This says which obvious
-other way was turned down. Dates are when Saud decided.
+other way was turned down. Dates are when Saud decided. The full record is in
+`[[efforts/5-sections-and-resume/spec]]`,
+`[[efforts/7-document-downloads-and-contact-details/spec]]`,
+`[[efforts/11-private-download-form/spec]]`,
+`[[efforts/13-one-page-resume-and-clean-generation/spec]]`,
+`[[efforts/27-the-linkedin-address-as-the-code/spec]]` and
+`[[efforts/29-credentials-as-one-self-study-line/spec]]`.
 
 ## Decisions that still bind
 

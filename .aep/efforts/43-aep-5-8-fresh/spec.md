@@ -10,8 +10,7 @@ allow: []
 
 # Outcome
 This repository runs AEP 5.8.0 and reads as if it had started there: its pages
-say what is true of the code today, and its finished efforts are in git history
-instead of the tree.
+say what is true of the code today, and its finished efforts are in this release's format.
 
 # Context
 Saud asked for every project on this machine to be brought to 5.8 this way,
@@ -33,11 +32,11 @@ its issues, pull requests, contexts and entrypoints included.
 The planned redesign, and any change to the site.
 
 # Decisions
-- The 17 finished efforts were cleared as a one-time cleanup of this upgrade, on Saud's word; it is not what happens to an effort after its merge. `fab0621` last held them.
+- The 17 finished efforts stay, on Saud's word. Their specs already had 5.8's frontmatter and sections, so none of them changed.
 - Their decisions that still bind went into two new contexts, `site` and `documents`, and the traps into `repository`: only what neither the code comments nor `docs/development.md` already says.
 - `rules/past-efforts.md` stays, shorter: later efforts are kept when they finish, so it still applies.
 - `references/git.md` and `references/graphite.md` went: general notes on a tool. Their one local fact each, the history scan and that Graphite writes no fold, stand in `contexts/repository.md` and `rules/version-control.md`.
-- `product.md` is Saud's: only a link to a deleted effort and one outdated half sentence changed.
+- `product.md` is Saud's: only one outdated half sentence changed.
 - No review round: pages and settings only, with every check run by a machine.
 
 # Needs you

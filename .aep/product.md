@@ -9,9 +9,8 @@ that costs nothing and stays true for years. It is a website on GitHub Pages,
 in English and Arabic, with a CV that carries the whole record and a one-page
 resume for an application, both derived from the same content. It is for the
 people Saud sends it to: recruiters, collaborators, and the screening systems
-that read a resume before a person does. The detail is in
-[docs/development.md](../docs/development.md) and
-[src/content/README.md](../src/content/README.md).
+that read a resume before a person does. The detail is in [effort 1's
+spec](efforts/1-portfolio-site/spec.md) and the efforts after it.
 
 # Pillars
 
