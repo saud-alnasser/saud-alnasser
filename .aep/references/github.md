@@ -1,7 +1,7 @@
 ---
 use-when: "reading or writing anything on the GitHub repository: issues, pull requests, labels, workflows, rulesets, or the Pages deployment"
 version: gh 2.106.1
-source: gh --help, and the repository's settings read with gh api on 2026-12-21
+source: gh --help, and the repository's settings read with gh api on 2026-12-22
 ---
 
 # GitHub

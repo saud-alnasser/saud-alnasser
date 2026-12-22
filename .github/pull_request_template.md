@@ -1,44 +1,91 @@
-<!-- Title: type(scope)!: summary, one of build, chore, ci, docs, feat, fix, perf, refactor, revert, style, test. It becomes the commit on main. -->
+<!-- Title: type(scope)!: summary. Types: build, chore, ci, docs, feat, fix, perf, refactor, revert, style, test. -->
 
 ## 🎯 Outcome
 
-<!-- Two or three lines: what changes for the person who uses this, and why. Bold the one fact that matters most. -->
+**<What a person can do now that they could not, in one sentence.>**
+
+<Why it matters, in a line or two.>
+
+## ✋ Needs you
+
+> [!IMPORTANT]
+> <What a person must decide or do.>
+
+| | Option | You get | It costs |
+| --- | --- | --- | --- |
+| 1 | **<the one you recommend> (I recommend)** | <what it gives> | <what it takes> |
+| 2 | <the other> | <what it gives> | <what it takes> |
+
+<sub>Meanwhile: <what goes on without the answer>.</sub>
 
 ## 🔧 What changed
 
-<!-- The problem in plain words, then the smallest picture that explains the change: a before-and-after table, a sketch, or a diff. Never a file-by-file or commit-by-commit account. -->
+<sub><What they will notice, in one line.></sub>
+
+<table>
+<tr><th width="50%" align="left">Before</th><th width="50%" align="left">After</th></tr>
+<tr valign="top"><td>
+
+<What happened: a line or two, a screenshot, or a sketch.>
+
+<sub><What it could lead to.></sub>
+
+</td><td>
+
+<What happens now, shown the same way.>
+
+<sub><Its limit, or what happens next.></sub>
+
+</td></tr>
+</table>
+
+- **<A part of the change>:** <what it does now, in one line, each name in `code`>
 
 ## ✅ Checks
 
-- [ ] <!-- each check, as the spec words it -->
+{{checks}}
 
 ## 🧪 Evidence
 
-<!-- What was run or shown: the tests, the local preview (pnpm dev), the numbers. -->
+| Shown by | Before | Now |
+| --- | --- | --- |
+| `<the command, or what was looked at>` | <what it gave, or `-`> | **<what it gives: 142 passed>** |
+
+<details><summary>🧾 <Run it again, and what it prints></summary>
+
+```bash
+<the command a reviewer can run again>
+```
+
+```text
+<the long log or output>
+```
+
+</details>
 
 ## ⚠️ Risks / follow-ups
 
-<!-- What breaks for whom if this is wrong. A breaking change ends here with the footer line BREAKING CHANGE: <what breaks>. -->
-
-To revert: <!-- how to undo it -->
+- **If this is wrong:** <what breaks, and for whom>
+- **To undo:** <how, or why it cannot be undone>
+- **Next:** <a follow-up, in one line>
 
 ## 🔗 Links
 
-<!-- Closes #<issue> -->
+Closes #<issue> · Builds on #<n>
 
 <details><summary>AEP</summary>
 
 ```aep
 fold: 1
-effort: none
-vision: none
-stage: none
-checks: none
-grants: none
-bypass: none
-decisions: none
-review: none
-links: none
+effort: <effort>
+vision: <vision>
+stage: <stage>
+checks: <ticked>/<total>
+grants: <grants>
+bypass: <reason>
+decisions: <count>
+review: <outcome>
+links: <links>
 ```
 
 </details>

@@ -74,20 +74,18 @@ Start at [[protocol]]. One line per artifact: load it when its line applies.
 
 ## Rules
 
-- [[rules/past-efforts]]: an effort reverses a decision an earlier effort recorded in its spec
 - [[rules/version-control]]: committing, branching, opening an effort, or preparing work to land
 
 ## Contexts
 
-- [[contexts/repository]]: orienting in this repository for the first time in a session, before reaching for a narrower context
+- [[contexts/documents]]: changing the CV, the resume, the download form, the QR code, or how the PDFs are rendered and checked
+- [[contexts/repository]]: orienting in this repository for the first time in a session, or a check fails for no reason the change explains
+- [[contexts/site]]: changing a page, its motion, its marks or the header, or adding content that claims something about Saud
 
 ## References
 
-- [[references/git]] (git 2.56.1.windows.2): running any git operation here: reading state, reviewing a diff, staging, or committing
 - [[references/github]] (gh 2.106.1): reading or writing anything on the GitHub repository: issues, pull requests, labels, workflows, rulesets, or the Pages deployment
-- [[references/graphite]] (gt 1.8.6): Saud asks for Graphite, or a branch must be stacked on unmerged work under allow: [stack]
 
 ## Efforts
 
 - [[efforts/43-aep-5-8-fresh/spec]] (accepted)
-- 17 implemented, under efforts/
