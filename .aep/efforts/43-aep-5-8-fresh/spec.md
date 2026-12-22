@@ -33,5 +33,11 @@ its issues, pull requests, contexts and entrypoints included.
 The planned redesign, and any change to the site.
 
 # Decisions
+- The decisions of the 17 finished efforts went into two new contexts, `site` and `documents`, and the traps into `repository`: only what neither the code comments nor `docs/development.md` already says. `fab0621` last held the efforts.
+- `rules/past-efforts.md` went: it said how to annotate a finished effort's spec, and no finished spec stands in the tree any more.
+- `references/git.md` and `references/graphite.md` went: general notes on a tool. Their one local fact each, the history scan and that Graphite writes no fold, stand in `contexts/repository.md` and `rules/version-control.md`.
+- `product.md` is Saud's: only a link to a deleted effort and one outdated half sentence changed.
+- No review round: pages and settings only, with every check run by a machine.
 
 # Needs you
+- Accept or change the new `AGENTS.md`, drafted and shown as a diff by `aep upgrade`.
