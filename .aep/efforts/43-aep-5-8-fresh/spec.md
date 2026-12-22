@@ -23,7 +23,7 @@ its issues, pull requests, contexts and entrypoints included.
 
 # Checks
 - [x] AEP's files are 5.8.1's, and `aep check` passes: `aep check` finds 0 failures and 0 warnings
-- [x] `aep upgrade` lists nothing but what waits for Saud's word: it lists only `AGENTS.md`
+- [x] `aep upgrade` lists nothing
 - [x] Every decision of a finished effort that still binds stands in a page, with its reason: `contexts/site.md` and `contexts/documents.md`, and the traps in `contexts/repository.md`
 - [x] `git diff --stat` against `main` shows no application code: only `.aep/`, `.github/` and no other folder changed
 - [x] The integration workflow passes on the pull request: `integration` passed on 2026-12-22, with the title, label and area checks
@@ -32,6 +32,7 @@ its issues, pull requests, contexts and entrypoints included.
 The planned redesign, and any change to the site.
 
 # Decisions
+- Saud allowed the new `AGENTS.md` and the merge on 2026-12-22: "you have been granted permission by me the human don't get stuck and continue your work".
 - The 17 finished efforts stay, on Saud's word. Their specs already had 5.8's frontmatter and sections, so none of them changed.
 - Their decisions that still bind went into two new contexts, `site` and `documents`, and the traps into `repository`: only what neither the code comments nor `docs/development.md` already says.
 - `rules/past-efforts.md` stays, shorter: later efforts are kept when they finish, so it still applies.
@@ -40,4 +41,3 @@ The planned redesign, and any change to the site.
 - No review round: pages and settings only, with every check run by a machine.
 
 # Needs you
-- Accept or change the new `AGENTS.md`, drafted and shown as a diff by `aep upgrade`.
