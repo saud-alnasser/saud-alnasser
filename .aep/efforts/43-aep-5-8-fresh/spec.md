@@ -9,7 +9,7 @@ allow: []
 ---
 
 # Outcome
-This repository runs AEP 5.8.0 and reads as if it had started there: its pages
+This repository runs AEP 5.8.1 and reads as if it had started there: its pages
 say what is true of the code today, and its finished efforts are in this release's format.
 
 # Context
@@ -22,10 +22,10 @@ its issues, pull requests, contexts and entrypoints included.
 - No identifier in any commit: the history scan reads every one.
 
 # Checks
-- [ ] AEP's files are 5.8.0's, and `aep check` passes
-- [ ] `aep upgrade` lists nothing but what waits for Saud's word
-- [ ] Every decision of a finished effort that still binds stands in a page, with its reason
-- [ ] `git diff --stat` against `main` shows no application code
+- [x] AEP's files are 5.8.1's, and `aep check` passes: `aep check` finds 0 failures and 0 warnings
+- [x] `aep upgrade` lists nothing but what waits for Saud's word: it lists only `AGENTS.md`
+- [x] Every decision of a finished effort that still binds stands in a page, with its reason: `contexts/site.md` and `contexts/documents.md`, and the traps in `contexts/repository.md`
+- [x] `git diff --stat` against `main` shows no application code: only `.aep/`, `.github/` and no other folder changed
 - [ ] The integration workflow passes on the pull request
 
 # Out of scope
