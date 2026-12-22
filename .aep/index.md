@@ -74,6 +74,7 @@ Start at [[protocol]]. One line per artifact: load it when its line applies.
 
 ## Rules
 
+- [[rules/past-efforts]]: an effort reverses a decision an earlier effort recorded in its spec
 - [[rules/version-control]]: committing, branching, opening an effort, or preparing work to land
 
 ## Contexts
