@@ -83,4 +83,5 @@ Start at [[protocol]]. One line per artifact: load it when its line applies.
 
 ## Efforts
 
+- [[efforts/43-aep-5-8-fresh/spec]] (accepted)
 - 17 implemented, under efforts/
