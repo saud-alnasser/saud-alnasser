@@ -44,12 +44,12 @@ The prototype's record says what was tried, mended and measured.
 - [x] A parser reads at least as many whole words from each of the four PDFs as from the ones on main: the counts, main against this
 - [x] The home page sends fewer bytes than the prototype did before its optimization, blocks the main thread for less time and answers a pick in under 16 ms on a phone at a quarter of this machine's speed: five alternating runs, with the spread
 - [x] Nothing on a page moves more than 0.05 while it loads: the same runs
-- [ ] Lighthouse passes its limits on every page: `pnpm lighthouse`
+- [x] Lighthouse passes its limits on every page: `pnpm lighthouse`
 - [x] A jump to any section or project lands under the header at once, before and after the page is idle, and a reload keeps its place: browser tests
 - [x] The form prints what is typed, stores nothing and sends nothing: `tests/document-form.spec.ts`
-- [ ] Nothing private is in the built site, the PDFs, their metadata, the JSON Resume, the pictures, the diff or the pull request: a scan of each, and `pnpm scan:history`
+- [x] Nothing private is in the built site, the PDFs, their metadata, the JSON Resume, the pictures, the diff or the pull request: a scan of each, and `pnpm scan:history`
 - [x] No test of behaviour that still exists was dropped: each removed or changed case is named with why
-- [ ] The repository's gate passes, and CI on the pull request
+- [x] The repository's gate passes, and CI on the pull request
 - [ ] After the merge, the live site serves it: `scripts/check-live.sh`
 
 # Out of scope
