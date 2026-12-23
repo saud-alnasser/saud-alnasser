@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { at, pages } from './pages';
+import { at, pages, laidOut } from './pages';
 
 // The site's motion, held to the spec's range. Every other suite reads a
 // settled page, because the shared options ask for reduced motion
@@ -231,7 +231,9 @@ test.describe('with motion allowed', () => {
 
 // A section link glides: the page is between where it was and the section
 // part of the way through, and settled on the section by 400ms. Sampled every
-// frame from the press, in the page, so the samples are the page's own.
+// frame, in the page, and timed by the frames' own clock from the first one
+// after the press, which is where the glide starts: a busy machine may be
+// long in reaching it.
 const glide = (page: Page, id: string) =>
   page.evaluate(
     (id) =>
@@ -239,9 +241,10 @@ const glide = (page: Page, id: string) =>
         const link = document.querySelector<HTMLElement>(`body > header > div > nav a[data-section-link="${id}"]`)!;
         const samples: { t: number; y: number }[] = [];
         const start = window.scrollY;
-        const from = performance.now();
-        const step = () => {
-          const t = performance.now() - from;
+        let from: number | null = null;
+        const step = (now: number) => {
+          from ??= now;
+          const t = now - from;
           samples.push({ t, y: window.scrollY });
           if (t < 500) requestAnimationFrame(step);
           else resolve({ start, samples });
@@ -258,6 +261,7 @@ test.describe('the glide to a section', () => {
   test('passes between its start and its end, and settles by 400ms', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto(at('/en/'));
+    await laidOut(page);
     await settled(page);
     const { start, samples } = await glide(page, 'education');
     const end = samples.at(-1)!.y;
