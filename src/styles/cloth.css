@@ -110,13 +110,14 @@ html:lang(ar) .display {
   margin-block-start: 1.5rem;
   align-items: center;
 }
-/* Arabic's four never fit one line of a phone. Two even rows, so none hops
-   from one to the other as its face arrives. */
+/* Arabic's four never fit one line of a phone. Two rows, the second column at
+   a place of its own, so nothing hops or slides as the face arrives. */
 @media (width < 30rem) {
   html:lang(ar) .actions {
     display: grid;
-    grid-template-columns: max-content max-content;
-    justify-content: start;
+    grid-template-columns: 10.5rem minmax(0, max-content);
+    column-gap: 0.75rem;
+    justify-items: start;
   }
 }
 .action {

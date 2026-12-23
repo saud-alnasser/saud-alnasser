@@ -75,9 +75,9 @@ as text on the documents.
   has the name on the CV and resume pages, which broke in two beside the QR code. The phone
   cases of `loading.spec.ts` place letters between pixels, as phones do; Linux at a desktop's
   density does not.
-- The runner also has no Arabic in its stand-in face, as Android has not, which showed a link of
-  the Arabic home page hopping between two rows as its face arrived (0.076). It has two even rows
-  on a phone now: 0.011, and at most 0.035 on any Arabic page with no Arabic in the stand-in.
+- The runner also has no Arabic in its stand-in face, as Android has not. On the Arabic home page
+  a link hopped between two rows, or slid along its row, as its face arrived (up to 0.076). On a
+  phone it has two rows and a second column at a fixed place now: 0.031 at most.
 - Review round 2 found that the bar's height, set as a custom property on the root, restyled the
   whole page a second time on every pick. It is set on the root itself now.
 - Review round 1 found three Important faults, all fixed with a test each: the cloth said a

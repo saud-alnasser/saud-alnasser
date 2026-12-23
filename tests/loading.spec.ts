@@ -64,7 +64,7 @@ for (const { width, height } of [{ width: 1440, height: 900 }, { width: 390, hei
           const shifts: { value: number; moved: string[] }[] = ((window as unknown as { shifts: unknown }).shifts = [] as never);
           new PerformanceObserver((list) => {
             for (const { value, sources } of list.getEntries() as Shift[]) {
-              const moved = sources.map(({ node, previousRect: was, currentRect: is }) => `${node?.textContent?.trim().slice(0, 24)}: ${was.y}+${was.height} to ${is.y}+${is.height}`);
+              const moved = sources.map(({ node, previousRect: was, currentRect: is }) => `${node?.textContent?.trim().slice(0, 24)}: ${[was.x, was.y, was.width, was.height].map(Math.round)} to ${[is.x, is.y, is.width, is.height].map(Math.round)}`);
               shifts.push({ value, moved });
             }
           }).observe({ type: 'layout-shift', buffered: true });
