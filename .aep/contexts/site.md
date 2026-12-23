@@ -61,7 +61,7 @@ and `[[efforts/35-the-owners-review/spec]]`.
   jumps in the fallback face, and the bundled faces then move the page. Safari on
   iOS has no scroll anchoring to make up for it, so `aim()` in
   `src/layouts/Base.astro` goes to the section again once they are in, unless the
-  reader moved or the browser restored their place. A test that reads a place
+  reader moved, the link quotes a text, or the browser restored their place. A test that reads a place
   waits for both first: `open`, `faces` and `jumped` in `tests/pages.ts`.
 - **Under reduced motion nothing moves at all**, and Playwright defaults to it.
 

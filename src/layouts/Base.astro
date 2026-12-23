@@ -177,13 +177,34 @@ const link =
         // the page laid out in the fallback, and the faces then change the
         // height of everything above the section. A browser with scroll
         // anchoring makes up for that; Safari on iOS has none, and the heading
-        // ended under the header. Once the reader has moved, or where the
-        // browser restores a place they had, the page is left alone.
+        // ended under the header.
+        //
+        // Only where the last scroll left the section in its place, so not
+        // when the reader has gone elsewhere, by whatever means, nor when the
+        // link quotes a text and the browser went to that. And not once they
+        // have pressed or typed, nor where the browser restores a place.
+        //
+        // A scroll is heard a frame late, and the faces may have moved the
+        // section in that frame. So after the browser's jump, and after each
+        // aim here, it is in its place while it is less than half a screen
+        // off, and after any other scroll only where it stands exactly.
         function aim() {
           if (location.hash.length < 2 || !document.fonts || !document.fonts.addEventListener) return;
           var visit = performance.getEntriesByType('navigation')[0];
-          if (visit && visit.type !== 'navigate') return;
+          if (visit && (visit.type !== 'navigate' || visit.name.indexOf(':~:') !== -1)) return;
           var moved = false;
+          var inPlace = false;
+          var jumping = true;
+          function look() {
+            var target = moved ? null : named();
+            if (!target) return;
+            var line = parseFloat(getComputedStyle(root).scrollPaddingTop) + parseFloat(getComputedStyle(target).scrollMarginTop);
+            var ideal = window.scrollY + target.getBoundingClientRect().top - (line || 0);
+            var end = root.scrollHeight - window.innerHeight;
+            inPlace = Math.abs(Math.max(0, Math.min(end, ideal)) - window.scrollY) <= (jumping ? window.innerHeight / 2 : 2);
+            jumping = false;
+          }
+          window.addEventListener('scroll', look, { passive: true });
           ['wheel', 'pointerdown', 'keydown', 'click', 'hashchange'].forEach(function (type) {
             window.addEventListener(
               type,
@@ -194,8 +215,10 @@ const link =
             );
           });
           document.fonts.addEventListener('loadingdone', function () {
-            var target = moved ? null : named();
-            if (target) target.scrollIntoView();
+            var target = moved || !inPlace ? null : named();
+            if (!target) return;
+            jumping = true;
+            target.scrollIntoView();
           });
         }
         aim();

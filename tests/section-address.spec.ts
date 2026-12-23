@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { sections } from '../src/lib/sections';
-import { at, atFoot, belowHeader, faces, jumped, locales } from './pages';
+import { at, atFoot, belowHeader, jumped, locales } from './pages';
 
 // An address that names a section, opened where nothing is cached and the
 // connection is slow: the page is laid out in the fallback, the browser jumps
@@ -90,6 +90,24 @@ for (const { width, height } of [
     }
   });
 }
+
+// The page hears of the browser's jump a frame late. Where the faces come in
+// that frame, the section has already been moved by the time it looks, which
+// is not the reader's doing. The move is made here, just before it looks.
+test('a section moved in the frame of the jump itself is still aimed at', async ({ page }) => {
+  await withoutAnchoring(page);
+  await page.addInitScript(() => {
+    const move = () => document.querySelector('main')!.style.setProperty('padding-top', '120px');
+    window.addEventListener('scroll', move, { once: true });
+  });
+  const letGo = await hold(page);
+  await page.goto(`${at('/ar/')}#education`, { waitUntil: 'load' });
+  await expect(page.locator('main')).toHaveCSS('padding-top', '120px');
+  await letGo();
+  const gap = await belowHeader(page, 'education');
+  expect(gap).toBeGreaterThanOrEqual(0);
+  expect(gap).toBeLessThanOrEqual(24);
+});
 
 test.describe('a reader who has moved is left where they are', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
