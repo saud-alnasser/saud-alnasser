@@ -1,0 +1,35 @@
+---
+// A narrow strip over a document's page, woven from the threads of the
+// projects that document lists. It belongs to the page and not to the
+// document: it is outside the article and it never prints, so the paper and
+// the PDF carry one graphic, the QR code, as they always have.
+import { motifHeight, motifPath, motifWidth, stitchHeight } from '../lib/motifs';
+import { weave } from '../lib/threads';
+
+interface Props {
+  resume?: boolean;
+}
+const { resume } = Astro.props;
+const { threads, projects } = await weave();
+const ids = projects.filter(({ data }) => !resume || data.resume).map(({ id }) => id);
+const used = threads.filter((thread) => thread.works.some((work) => ids.includes(work)));
+const count = used.length * Math.max(1, Math.round(72 / used.length));
+const step = motifWidth + 1;
+---
+
+<svg aria-hidden="true" class="selvedge" viewBox={`0 0 ${count * step - 1} ${motifHeight - 1}`}>
+  <defs>
+    {
+      used.map((thread) => (
+        <path
+          id={`strip-${thread.slug}`}
+          d={motifPath(thread.name, '#') + motifPath(thread.name, 'o')}
+          fill="none"
+          stroke={`var(--warp-${thread.dye})`}
+          stroke-width={stitchHeight}
+        />
+      ))
+    }
+  </defs>
+  {Array.from({ length: count }, (_, n) => <use href={`#strip-${used[n % used.length]!.slug}`} x={n * step} />)}
+</svg>

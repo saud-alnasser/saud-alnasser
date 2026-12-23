@@ -59,6 +59,11 @@ const dist = path.join(root, 'dist');
 const artifacts = path.join(root, '.artifacts');
 const locales = ['en', 'ar'];
 
+// A stand-in from the reader's own machine (src/layouts/Base.astro), drawn only
+// until the bundled face is in. A machine without it has nothing to stand in,
+// which is no fault: the runner has no Arial. A bundled face still has to load.
+const standsIn = (face) => /\bfallback\b/.test(face.family);
+
 // The fonts pdf.js substitutes for the fourteen standard ones a PDF may use
 // without embedding, as scripts/certificate-previews.mjs finds them: a
 // directory path with a forward slash at the end whatever the platform's
@@ -315,7 +320,7 @@ async function render(browser, at, locale, output) {
       await document.fonts.ready;
       return [...document.fonts].map((face) => ({ family: face.family, weight: face.weight, status: face.status }));
     });
-    const failed = fonts.filter((face) => face.status === 'error');
+    const failed = fonts.filter((face) => face.status === 'error' && !standsIn(face));
     if (failed.length > 0) {
       const names = failed.map((face) => `${face.family} ${face.weight}`).join(', ');
       throw new RenderFailure('font-not-loaded', `${route}: ${names} failed to load`);
@@ -326,14 +331,14 @@ async function render(browser, at, locale, output) {
     // white rather than leaving it transparent. It stays because a renderer
     // told not to print backgrounds is one whose output depends on that
     // staying true, and that is not a thing a document should have to know.
-    await page.pdf({ path: file, format: 'A4', printBackground: true });
+    await page.pdf({ path: file, format: 'A4', printBackground: true, tagged: true });
     if (output.pages !== null) {
       const a4 = await readFile(file);
       counts.push({ paper: 'A4', count: await pageCount(a4), free: await freeHeight(a4), over: await overflowHeight(a4) });
       // The paper the file is not written on. A document that fits A4 and not
       // Letter fits nothing a reader in either market prints it on, and the
       // buffer costs one more render.
-      const letter = await page.pdf({ format: 'Letter', printBackground: true });
+      const letter = await page.pdf({ format: 'Letter', printBackground: true, tagged: true });
       counts.push({ paper: 'Letter', count: await pageCount(letter), free: await freeHeight(letter), over: await overflowHeight(letter) });
     }
   } finally {
@@ -360,7 +365,7 @@ async function render(browser, at, locale, output) {
     }
   }
   refuseNearMiss(`${locale} published`, counts);
-  const loaded = fonts.filter((face) => face.status === 'loaded').map((face) => `${face.family} ${face.weight}`);
+  const loaded = fonts.filter((face) => face.status === 'loaded' && !standsIn(face)).map((face) => `${face.family} ${face.weight}`);
   const pages = counts.map(describe).join(', ');
   return `${path.relative(root, file)}: ${size} bytes${pages ? `, ${pages}` : ''}${loaded.length > 0 ? `, fonts ${loaded.join(', ')}` : ''}`;
 }
@@ -401,7 +406,7 @@ async function renderFurniture(browser, at, locale, output) {
     // had added.
     await page.evaluate(() => document.fonts.ready);
     title = await page.title();
-    furnished = await page.pdf({ format: 'A4', printBackground: true, displayHeaderFooter: true });
+    furnished = await page.pdf({ format: 'A4', printBackground: true, tagged: true, displayHeaderFooter: true });
   } finally {
     await page.close();
   }
@@ -529,7 +534,7 @@ async function renderFilled(browser, at, locale, output) {
       await document.fonts.ready;
       return [...document.fonts].map((face) => ({ family: face.family, weight: face.weight, status: face.status }));
     });
-    const failed = fonts.filter((face) => face.status === 'error');
+    const failed = fonts.filter((face) => face.status === 'error' && !standsIn(face));
     if (failed.length > 0) {
       const names = failed.map((face) => `${face.family} ${face.weight}`).join(', ');
       throw new RenderFailure('font-not-loaded', `${route}: ${names} failed to load`);
@@ -591,14 +596,14 @@ async function renderFilled(browser, at, locale, output) {
 
     await ready();
     await filled();
-    await page.pdf({ path: file, format: 'A4', printBackground: true });
+    await page.pdf({ path: file, format: 'A4', printBackground: true, tagged: true });
     const a4 = await readFile(file);
     await carriesContact(a4, path.basename(file));
     if (output.pages !== null) {
       counts.push({ paper: 'A4', count: await pageCount(a4), free: await freeHeight(a4), over: await overflowHeight(a4) });
       await ready();
       await filled();
-      const letter = await page.pdf({ format: 'Letter', printBackground: true });
+      const letter = await page.pdf({ format: 'Letter', printBackground: true, tagged: true });
       await carriesContact(letter, 'the Letter render');
       counts.push({ paper: 'Letter', count: await pageCount(letter), free: await freeHeight(letter), over: await overflowHeight(letter) });
     }

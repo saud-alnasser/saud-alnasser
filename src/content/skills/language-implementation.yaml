@@ -5,4 +5,14 @@ keywords:
   - "Interpreters"
   - "Compilers"
   - "Lexers and parsers"
+backing:
+  Interpreters:
+    by: ["projects/monkey-lang"]
+    how: "an interpreter for the Monkey language"
+  Compilers:
+    by: ["projects/pl-0"]
+    how: "a compiler for PL/0 with a P-machine code generator"
+  Lexers and parsers:
+    by: ["projects/monkey-lang", "projects/pl-0"]
+    how: "monkey-lang's lexer and its parser, built on the chumsky combinators, and pl-0's hand-written lexer and recursive descent parser"
 order: 4

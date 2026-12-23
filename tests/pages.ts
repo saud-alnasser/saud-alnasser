@@ -7,6 +7,7 @@ import { expect } from '@playwright/test';
 import { base } from '../astro.config.mjs';
 import { forwards as forwarded } from '../src/lib/forwards';
 import { joinBase } from '../src/lib/paths';
+import { sections } from '../src/lib/sections';
 
 export const locales = ['en', 'ar'] as const;
 export const routes = ['/', '/cv/', '/resume/'] as const;
@@ -15,11 +16,11 @@ export type Locale = (typeof locales)[number];
 export type Route = (typeof routes)[number];
 
 // The width of `main` at 1440 pixels, in pixels, per route: the `column`
-// each page passes to src/layouts/Base.astro, `grid` at max-w-5xl for the
-// home page laying cards in columns and `document` at max-w-3xl for the two
-// document pages.
+// each page passes to src/layouts/Base.astro, `grid` at the page's whole
+// width for the home page, whose cloth needs it, and `document` at max-w-3xl
+// for the two document pages.
 export const columns: Record<Route, number> = {
-  '/': 1024,
+  '/': 1408,
   '/cv/': 768,
   '/resume/': 768,
 };
@@ -76,26 +77,37 @@ export async function open(page: import('@playwright/test').Page, path: string) 
   await faces(page);
 }
 
+// Waits until every part of the home page is laid out, which happens once the
+// page is idle (`rest` in src/scripts/page.js). Read before it, `innerText` of a
+// part far below is empty.
+export const laidOut = (page: import('@playwright/test').Page) =>
+  expect(page.locator('html')).not.toHaveAttribute('data-parts-wait');
+
 // Waits until the browser has made its jump to an anchor, and for the faces.
 // The address changes and the page is there before the jump: read then, a
 // heading stands where it does on an unscrolled page. This only waits; what
 // the place must be is for the caller to read and judge afterwards.
-export async function jumped(page: import('@playwright/test').Page, id: string) {
+//
+// `top` is for a press on the home page itself, where the script leads the
+// first section's link to the very top. The browser's own jump never does, so
+// without it a page still at its top has not jumped.
+export async function jumped(page: import('@playwright/test').Page, id: string, { top = false } = {}) {
   await expect(async () => {
     const gap = await belowHeader(page, id);
     expect(gap).toBeGreaterThanOrEqual(0);
-    if (gap > 24) expect(await atFoot(page)).toBe(true);
+    const led = top && id === sections[0] && (await page.evaluate(() => window.scrollY)) === 0;
+    if (gap > 24 && !led) expect(await atFoot(page)).toBe(true);
   }, `the jump to #${id}`).toPass({ timeout: 5_000 });
   await faces(page);
 }
 
 // The `--background` token of each palette, as a browser reports it.
 export const background = {
-  light: 'rgb(255, 255, 255)',
-  dark: 'rgb(18, 22, 28)',
+  light: 'rgb(244, 244, 246)',
+  dark: 'rgb(20, 18, 22)',
 } as const;
 
-// The key and the control the inline script in src/layouts/Base.astro uses,
+// The key and the control the page's script (src/scripts/page.js) uses,
 // and the language menu it dismisses.
 export const storageKey = 'theme';
 export const control = '[data-theme-toggle]';

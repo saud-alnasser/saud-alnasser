@@ -3,7 +3,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineCollection, z } from 'astro:content';
 import { file, glob } from 'astro/loaders';
-import { isShown } from './lib/shown';
 
 // The content contract. Every page and every CV output reads the collections
 // declared here, and the build refuses an entry that does not fit. src/content/README.md
@@ -115,16 +114,8 @@ const projects = defineCollection({
       status: z.enum(projectStatuses),
       resume,
       order: z.number().int().optional(),
-      // The one project the home page puts forward, as a wider card ahead of
-      // the others. Absent means no. Only a project that is shown may carry
-      // it, and src/lib/shown.ts refuses two.
-      featured: z.boolean().optional(),
     })
-    .strict()
-    .refine((project) => !project.featured || isShown(project), {
-      message: 'only a shown project can be featured: one marked featured must be completed and not hidden',
-      path: ['featured'],
-    }),
+    .strict(),
 });
 
 const experience = defineCollection({
@@ -206,6 +197,16 @@ const skills = defineCollection({
     .object({
       name: localized,
       keywords: z.array(z.string().min(1)),
+      // The entries that back a keyword no project names and no course covers,
+      // each as `<collection>/<file name>`, and how. tests/skills.test.mjs
+      // holds every keyword to it, and the cloth on the home page is woven
+      // from it.
+      backing: z
+        .record(
+          z.string(),
+          z.object({ by: z.array(z.string().regex(/^(projects|experience|certificates)\/[\w-]+$/)).min(1), how: z.string().min(1) }).strict(),
+        )
+        .optional(),
       level: localized.optional(),
       order: z.number().int().optional(),
     })

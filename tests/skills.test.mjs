@@ -10,12 +10,12 @@
 //   keyword is;
 // - the CV's self-study entry names it as a topic, which scripts/check-dist.mjs
 //   already holds to a course that taught it;
-// - a line in `backing` below names the shown entries whose work plainly used
-//   it, and says how. This is for what no card names and no course title
+// - its group's `backing` names the shown entries whose work plainly used it,
+//   and says how. This is for what no project names and no course title
 //   covers: a practice, or a technique a project is built from.
 //
-// The table is here rather than in the content because the content contract
-// is fixed, and because this test is the only thing that reads it. A line
+// The table is in the content because the home page's cloth is woven from it
+// too: a skill's thread runs through the projects its line names. A line
 // that points at a hidden project, at a file that does not exist, at a
 // course, or at a keyword no group lists fails too, so the table cannot
 // outlive what it vouches for. A line may name a shown project, an
@@ -23,7 +23,7 @@
 // keyword only through a self-study topic, as the README says.
 //
 // A project naming the same technology twice fails here as well: each name
-// is a badge, so a repeat would draw the badge twice.
+// is a thread, so a repeat would claim it twice.
 
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -38,23 +38,12 @@ const content = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..',
 const read = (...file) => parseYaml(readFileSync(path.join(content, ...file), 'utf8'));
 const files = (collection) => readdirSync(path.join(content, collection)).filter((file) => file.endsWith('.yaml'));
 
-// Each keyword no card names and no topic covers, against the entries that
-// back it, each as `<collection>/<file name without .yaml>`, and how.
-export const backing = {
-  'GitHub Actions': { by: ['projects/rentable'], how: 'its integration, release, and cache workflows run on GitHub Actions' },
-  CSS: { by: ['projects/rentable'], how: 'its interface is styled with Tailwind CSS, and GitHub counts the repository as partly CSS' },
-  Interpreters: { by: ['projects/monkey-lang'], how: 'an interpreter for the Monkey language' },
-  Compilers: { by: ['projects/pl-0'], how: 'a compiler for PL/0 with a P-machine code generator' },
-  'Lexers and parsers': {
-    by: ['projects/monkey-lang', 'projects/pl-0'],
-    how: "monkey-lang's lexer and its parser, built on the chumsky combinators, and pl-0's hand-written lexer and recursive descent parser",
-  },
-};
-
 const projects = files('projects').map((file) => ({ id: file.replace(/\.yaml$/, ''), data: read('projects', file) }));
 const shownProjects = projects.filter((project) => isShown(project.data));
 const named = new Set(shownProjects.flatMap((project) => project.data.technologies));
 const topics = read('self-study.yaml').selfStudy.topics.map((topic) => topic.en.toLowerCase());
+const groups = files('skills').map((file) => ({ file, ...read('skills', file) }));
+const backing = Object.assign({}, ...groups.map((group) => group.backing ?? {}));
 const keywords = files('skills').flatMap((file) => read('skills', file).keywords.map((keyword) => ({ keyword, file })));
 
 // How a keyword is backed, or undefined where nothing backs it.
@@ -67,7 +56,7 @@ function witness(keyword) {
 
 test('every skill keyword is backed by a shown project, a self-study topic, or a line in the table', () => {
   for (const { keyword, file } of keywords) {
-    assert.ok(witness(keyword), `"${keyword}" in skills/${file} is backed by no shown project, no self-study topic, and no line in tests/skills.test.mjs`);
+    assert.ok(witness(keyword), `"${keyword}" in skills/${file} is backed by no shown project, no self-study topic, and no line in its group's backing`);
   }
 });
 
@@ -98,6 +87,10 @@ test('every line of the table is for a keyword a group lists, and one nothing el
   const listed = new Set(keywords.map(({ keyword }) => keyword));
   for (const keyword of Object.keys(backing)) {
     assert.ok(listed.has(keyword), `"${keyword}" has a line in the table and no skill group lists it`);
+    assert.ok(
+      groups.every((group) => !group.backing?.[keyword] || group.keywords.includes(keyword)),
+      `"${keyword}" has its line in a group that does not list it`,
+    );
     assert.ok(!named.has(keyword) && !topics.includes(keyword.toLowerCase()), `"${keyword}" is already backed without its line`);
   }
 });

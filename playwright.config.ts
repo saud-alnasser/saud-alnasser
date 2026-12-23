@@ -21,7 +21,7 @@ const port = 4173;
 
 export default defineConfig({
   testDir: './tests',
-  // The browser tests only; tests/technologies.test.mjs is a Node test that
+  // The browser tests only; tests/skills.test.mjs and its like are Node tests that
   // `pnpm test:content` runs.
   testMatch: '**/*.spec.ts',
   fullyParallel: true,

@@ -2,6 +2,7 @@
 import { getEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import CvDocument from '../../components/CvDocument.astro';
+import Selvedge from '../../components/Selvedge.astro';
 import DocumentDownload from '../../components/DocumentDownload.astro';
 import DocumentForm from '../../components/DocumentForm.astro';
 import { fill, locales, strings, type Locale } from '../../lib/i18n';
@@ -40,6 +41,8 @@ const pdf = withBase(`/cv.${locale}.pdf`);
   column="document"
 >
   <DocumentDownload locale={locale} pdf={pdf} document={t.cv.title} />
+
+  <Selvedge />
 
   <CvDocument locale={locale} variant="cv" />
 

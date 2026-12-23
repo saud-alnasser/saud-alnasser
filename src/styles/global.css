@@ -3,6 +3,8 @@
    word in them that happens to name a utility would otherwise be emitted as a
    rule nothing uses, outside any motion query. */
 @import "tailwindcss" source("..");
+@import "./cloth.css";
+@import "./document.css";
 
 /*
  * The two bundled faces, under public/fonts/ with their licences beside them,
@@ -32,40 +34,8 @@
  * `unicode-range` keeps each face to its own blocks, so a page with no Arabic
  * text never requests the Arabic files.
  */
-@font-face {
-  font-family: "Source Sans 3";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/SourceSans3-Regular.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Source Sans 3";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("/fonts/SourceSans3-Bold.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Noto Naskh Arabic";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/NotoNaskhArabic-Regular.woff2") format("woff2");
-  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
-}
-
-@font-face {
-  font-family: "Noto Naskh Arabic";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("/fonts/NotoNaskhArabic-Bold.woff2") format("woff2");
-  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
-}
-
+/* Kufam draws both scripts as one design, after the first Kufic inscriptions,
+   and carries every name and heading. */
 /*
  * The palette, in shadcn's variable names so its components could be adopted
  * later without restyling.
@@ -78,19 +48,19 @@
 :root {
   color-scheme: light;
 
-  --background: light-dark(#ffffff, #12161c);
-  --foreground: light-dark(#1c2128, #e4e7eb);
-  --muted: light-dark(#f1f3f5, #1b2129);
-  --muted-foreground: light-dark(#596270, #9aa4b1);
-  --border: light-dark(#d8dde3, #2a3340);
+  --background: light-dark(#f4f4f6, #141216);
+  --foreground: light-dark(#1b1620, #ebe8ee);
+  --muted: light-dark(#e9e8ec, #211d25);
+  --muted-foreground: light-dark(#5f5866, #a49dab);
+  --border: light-dark(#d3d0d8, #38323e);
   /* A card's surface: a step off the page in both palettes, bounded by the
      border. Every text token above keeps AA on it: the muted text reaches
      5.89:1 and 6.63:1, the accent 6.95:1 and 9.78:1. */
-  --card: light-dark(#f8fafc, #181e27);
-  --primary: light-dark(#155e75, #7dd3e0);
-  --primary-foreground: light-dark(#ffffff, #12161c);
+  --card: light-dark(#fbfbfc, #1b181f);
+  --primary: light-dark(#1b1620, #ebe8ee);
+  --primary-foreground: light-dark(#f4f4f6, #141216);
   --ring: var(--primary);
-  --radius: 0.375rem;
+  --radius: 0.125rem;
 
   /* Depth: a card at rest sits a hair off the page, and a card being pointed
      at or focused, or one the page raises on purpose, sits higher. The dark
@@ -99,8 +69,6 @@
   --shadow-raised:
     0 1px 2px light-dark(rgb(28 33 40 / 0.06), rgb(0 0 0 / 0.3)),
     0 8px 24px -8px light-dark(rgb(28 33 40 / 0.16), rgb(0 0 0 / 0.55));
-  /* The accent at low alpha, for the soft light behind the first screen. */
-  --glow: light-dark(rgb(21 94 117 / 0.1), rgb(125 211 224 / 0.08));
 
   /* Motion: two curves and three lengths, and nothing on the site moves on
      any other. Material 3's standard curve for a change of state, and its
@@ -140,6 +108,8 @@
   :root,
   :root[data-theme="dark"] {
     color-scheme: light;
+    /* Paper is its own ground. */
+    --background: #ffffff;
   }
 }
 
@@ -170,7 +140,7 @@
      cannot cover: a face that fails to load leaves a readable page rather than
      a blank one, and the render step refuses a PDF taken in that state. */
   --font-sans:
-    "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Arabic", sans-serif;
+    "Source Sans 3", "Source Sans 3 fallback", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Arabic", sans-serif;
 
   /* An entrance: something settling into place as the page arrives. Used
      only under motion-safe: or the no-preference query below. */
@@ -225,67 +195,40 @@
 
   /* The page arriving: each child of `main` enters a step after the one
      before, 60ms apart, and the steps stop at the sixth so the last child is
-     settled within 650ms however long the page. The home page's first screen
-     is one block, `data-hero`, which does not move itself: its children
-     step in the same way in its place. The heading, the lead, a section, and
+     settled within 650ms however long the page. The heading, the lead, a section, and
      a document rise without fading, for the reason on enter-rise: any of
      them may hold the page's largest text, and which one does moves with the
      language and the width. */
-  :is(main, [data-hero]) > * {
+  main > * {
     --i: 5;
     animation: --theme(--animate-enter);
     animation-delay: calc(var(--i) * 60ms);
   }
-  :is(main, [data-hero]) > :nth-child(1) {
+  main > :nth-child(1) {
     --i: 0;
   }
-  :is(main, [data-hero]) > :nth-child(2) {
+  main > :nth-child(2) {
     --i: 1;
   }
-  :is(main, [data-hero]) > :nth-child(3) {
+  main > :nth-child(3) {
     --i: 2;
   }
-  :is(main, [data-hero]) > :nth-child(4) {
+  main > :nth-child(4) {
     --i: 3;
   }
-  :is(main, [data-hero]) > :nth-child(5) {
+  main > :nth-child(5) {
     --i: 4;
   }
-  /* The light comes last in the block, after the name, and still arrives
-     with the first step. */
-  [data-hero] > [data-glow] {
-    --i: 0;
-  }
-  :is(main, [data-hero]) > :is(h1, section, article, [data-hero-summary]) {
+  main > :is(h1, section, article) {
     animation-name: enter-rise;
-  }
-  main > [data-hero] {
-    animation: none;
   }
   /* A page opened at an anchor, as the header's links open the home page
      from a document and the old addresses forward to it, arrives without
      the entrance: the browser scrolls to the anchor while the page is still
      arriving, and a section held low by it would leave its heading under
      the header once it settled. */
-  :root:has(:target) :is(main, [data-hero]) > * {
+  html:not([data-home-page]):has(:target) main > * {
     animation: none;
-  }
-
-  /* A section heading or a grid's card below the first screen rises into
-     place once, the first time it scrolls in. The hidden state applies only
-     under `data-reveal` on the root, which the inline script sets in the same
-     function that starts the observer ending it, and only once it has marked
-     everything already on screen as revealed; so without the script, without
-     the observer, or under reduced motion, nothing here matches and nothing
-     is hidden. */
-  html[data-reveal] [data-reveal] {
-    transition:
-      opacity var(--duration-long) var(--ease-enter),
-      translate var(--duration-long) var(--ease-enter);
-  }
-  html[data-reveal] [data-reveal]:not([data-revealed]) {
-    opacity: 0;
-    translate: 0 0.75rem;
   }
 
   /* A page to the next crossfades where the browser does it natively, with
@@ -376,7 +319,11 @@
   /* An Arabic document takes the bundled face for its Arabic text; the
      unicode-range above leaves everything else to the stack. */
   html:lang(ar) {
-    font-family: "Noto Naskh Arabic", var(--font-sans);
+    font-family: "Noto Naskh Arabic", "Naskh fallback", var(--font-sans);
+  }
+  /* A document's page is set in the document's own Arabic. */
+  html:lang(ar):not([data-home-page]) {
+    font-family: "Source Sans 3", "Source Sans 3 fallback", "Kufam", "Kufam fallback", system-ui, sans-serif;
   }
 
   /* Keyboard focus is always visible, in the accent, on every control. */
@@ -410,18 +357,6 @@
 
 :root[data-theme="dark"] .theme-when-dark {
   display: inline;
-}
-
-/*
- * The light behind the home page's first screen: the accent at low alpha,
- * strongest at its centre and gone at every edge of its box, so no edge of it
- * ever shows, it needs no mirroring for Arabic, and it never reaches past the
- * column. It is
- * decoration only; the text over it keeps its contrast against the lightest
- * and the darkest point of it (tests/contrast.spec.ts).
- */
-[data-glow] {
-  background: radial-gradient(closest-side, var(--glow), transparent);
 }
 
 /*
@@ -484,36 +419,13 @@ details[open] > summary .fold-chevron {
 }
 
 /*
- * The CV page, after the white and blue minimalist corporate template, redesigned
- * as one pair with the resume: black text on white, one column of real text, and
- * the accent carrying the hierarchy: the name's rule, a section heading and the
- * rule under it, a link, a bullet's marker. Nothing inside the document declares
- * a background colour any more, which is why none of it needs
- * `print-color-adjust` and why the printed document no longer depends on the
- * reader's background-graphics setting (tests/theme.spec.ts asserts exactly
- * that). Everything else the page needs is a utility on the page itself; what is
- * here is what a utility cannot say.
+ * The document pages, the CV and the resume as one pair: black text, one column
+ * of real text, and one dark blue on the section headings
+ * (src/styles/document.css). Nothing inside the document declares a background
+ * colour, so none of it needs `print-color-adjust` and what prints does not
+ * depend on the reader's background-graphics setting (tests/theme.spec.ts
+ * asserts exactly that). What follows is how they print.
  */
-
-/* A long address in a project's links, or one the download form puts on the
-   contact line, wraps rather than pushing the column past the paper. */
-.cv {
-  overflow-wrap: break-word;
-}
-
-/* The contact line's separator bars sit at the trailing edge of each item, so
-   the last one has nothing to separate from and is hidden. Trailing rather
-   than leading because the first two items are the slots the download form
-   fills: empty, a leading bar would be stranded at the head of the line on
-   every published document.
-
-   Those two items carry both a `flex` utility and the `hidden` attribute, and
-   the attribute wins: Tailwind's preflight declares it important. Checked on
-   2026-09-10, because a class beating a plain user agent rule is the usual
-   way round. */
-.cv-contact > li:last-child > [aria-hidden='true'] {
-  display: none;
-}
 
 /*
  * The print stylesheet: the CV page on paper, and the PDF the render step
@@ -522,7 +434,7 @@ details[open] > summary .fold-chevron {
  * set, so A4 and Letter both take these margins and the one column reflows.
  */
 @page {
-  margin: 16mm 18mm;
+  margin: 14mm 15mm;
 }
 
 /*
@@ -546,7 +458,7 @@ details[open] > summary .fold-chevron {
  * creeping back fails the step.
  *
  * Only a document that fits one page can do this. Padding applies at the ends
- * of a box rather than at every fragment of it, so the CV, which runs to five
+ * of a box rather than at every fragment of it, so the CV, which runs to two
  * pages, keeps the box above and keeps the furniture that comes with it.
  */
 @page resume {
@@ -556,16 +468,17 @@ details[open] > summary .fold-chevron {
 @media print {
   /* A print-friendly base size; every rem on the page scales from it. */
   html {
-    font-size: 11pt;
+    font-size: 10pt;
   }
 
   /* The chrome around the document, which on paper would be noise: the
-     navigation, the theme control, the language switch, the footer with its
-     logo credits, and the download control the page opens with. One rule, so
+     navigation, the theme control, the language switch, the footer,
+     and the download control the page opens with. One rule, so
      what prints and what does not is one decision. */
   body > header,
   body > footer,
-  .cv-actions {
+  .cv-actions,
+  .selvedge {
     display: none;
   }
 
@@ -575,14 +488,8 @@ details[open] > summary .fold-chevron {
     padding: 0;
   }
 
-  :is(main, [data-hero]) > * {
+  main > * {
     animation: none;
-  }
-
-  /* Paper shows everything, whether or not it had scrolled into view. */
-  html[data-reveal] [data-reveal]:not([data-revealed]) {
-    opacity: 1;
-    translate: none;
   }
 
   /* Links print as their text. The contact addresses are already written
@@ -602,12 +509,6 @@ details[open] > summary .fold-chevron {
     break-inside: avoid;
   }
 
-  /* The keyword columns balance across the whole block, so a page break
-     through them reads as two half-filled sets rather than one list. */
-  .cv-skills {
-    break-inside: avoid;
-  }
-
   p,
   li {
     orphans: 3;
@@ -616,82 +517,14 @@ details[open] > summary .fold-chevron {
 
   /*
    * The resume, which is the same template made short: the article carries
-   * `cv-compact` and the document prints a size smaller, in a narrower page
-   * box, with tighter headings and tighter gaps between its entries. 10pt is
-   * what the template's own sample reads at and the floor the spec sets, so
+   * `cv-compact` and the document prints in its own page box, with tighter
+   * headings and tighter gaps between its entries. 10pt is the floor, so
    * a resume that runs past its one page, or fits it by less than 10mm, is
-   * fixed in the content and never here. The root is what carries the size and the page name, because every
-   * rem on the page scales from the one and the page box is the other's, and
-   * `:has()` is what reaches it from the class the variant puts on the
-   * article. None of this touches the CV, which is the whole record and
-   * prints exactly as the redesign left it.
+   * fixed in the content and never here. The root carries the page name, and
+   * the page's own path is what reaches it. None of this touches the CV.
    */
-  :root:has(.cv-compact) {
+  html[data-page="/resume/"] {
     font-size: 10pt;
     page: resume;
-  }
-
-  /* The white space the page box above gave up, carried by the document
-     itself. It goes on the article rather than on `main` because the article
-     is the box that has to fit on one page, and padding that is part of that
-     box is padding the fit has to account for.
-
-     10mm all round is where most of the resume's shortening comes from, and
-     less than half of it is the extra height: the column is 60 CSS pixels
-     wider than the CV's, which takes wrapped lines out of every paragraph in
-     the document. It stays well inside the unprintable border a desktop
-     printer keeps, which is around 6mm at its worst edge. Unchanged from the
-     margin it replaces, so the text falls exactly where it fell before and
-     the one-page fit is measured against the same usable height. */
-  .cv-compact {
-    padding: 10mm;
-  }
-
-  /* Above a section heading, which is the gap between one section and the
-     next. Nothing extracts across it, so it closes to where the heading's own
-     rule still separates the two sections by eye; the gap below it, the one
-     extraction depends on, does not move. */
-  .cv-compact .cv-heading {
-    margin-top: calc(var(--spacing) * 3);
-    /* And the air between the heading's text and its own rule, which the CV
-       keeps at 4px. At 10pt the rule reads as the heading's underline at
-       half that, and this is the resume's half of the redesign: the band it
-       replaced spent 8px on padding the document could not see. */
-    padding-bottom: calc(var(--spacing) * 0.5);
-  }
-
-  /* The block under a heading keeps more air than the `mt-3` on it gives.
-     A parser that extracts text by layout, as `pdftotext -layout` does and
-     as scripts/check-dist.mjs did until 2026-09-23, groups two rows into one
-     extracted line when the gap between them is small enough, and at 10pt
-     the utility's gap is: the first entry's dates then extract on the
-     heading's line rather than beside the title, which is not the reading
-     order. The check now reads each baseline as its own line, so the gap is
-     kept for the parsers that do not. 16px is
-     where the grouping stops, measured on the rendered PDF; this is the first
-     step above it, and it is the one gap on the resume that does not tighten
-     any further.
-
-     Measured against the band this heading replaced, not against the rule
-     alone: the band's own `py-1` sat inside the gap, so the distance from the
-     heading's text to the block below is what the grouping reads and what
-     this keeps. */
-  .cv-compact .cv-heading + * {
-    margin-top: calc(var(--spacing) * 5);
-  }
-
-  /* Between two entries of a section, and under the name block. The gap
-     above is between a heading and the text under it, where the extraction
-     depends on it; these two are between one entry and the next, where
-     nothing groups across the break, so they close to where the entries
-     still read as separate blocks. The lists of entries are the ordered
-     ones, which is what separates them here from the certificate and skill
-     lists, whose lines sit a third of this apart already. */
-  .cv-compact section > ol > .cv-entry:not(:last-child) {
-    margin-block-end: calc(var(--spacing) * 3);
-  }
-
-  .cv-compact > header {
-    padding-bottom: calc(var(--spacing) * 3);
   }
 }

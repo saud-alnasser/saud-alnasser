@@ -1,0 +1,570 @@
+/*
+ * The cloth and the page it hangs in.
+ *
+ * Colour on this site is only ever yarn: a dye names a kind of work, and
+ * everything else is ink on ground. The cloth keeps its own colours in both
+ * themes, as a cloth does when the light in the room changes.
+ */
+:root {
+  --cloth: #1b1620;
+  --dye-madder: #dc3b45;
+  --dye-saffron: #f0b22e;
+  --dye-indigo: #6f97ea;
+  --dye-henna-leaf: #45a878;
+  --dye-wool: #ece8e1;
+  --dye-smoke: #978e9e;
+  --dye-rose: #ec9ab8;
+
+  /* The same dyes deep in the ground, where a thread passes behind. */
+  --deep-madder: color-mix(in oklab, var(--dye-madder) 24%, var(--cloth));
+  --deep-saffron: color-mix(in oklab, var(--dye-saffron) 17%, var(--cloth));
+  --deep-indigo: color-mix(in oklab, var(--dye-indigo) 24%, var(--cloth));
+  --deep-henna-leaf: color-mix(in oklab, var(--dye-henna-leaf) 24%, var(--cloth));
+  --deep-wool: color-mix(in oklab, var(--dye-wool) 13%, var(--cloth));
+  --deep-rose: color-mix(in oklab, var(--dye-rose) 24%, var(--cloth));
+
+  /* The bare threads, off the cloth, where the ground is the page. */
+  --warp-madder: light-dark(#cf323c, var(--dye-madder));
+  --warp-saffron: light-dark(#d99a12, var(--dye-saffron));
+  --warp-indigo: light-dark(#4d77cf, var(--dye-indigo));
+  --warp-henna-leaf: light-dark(#2f8c61, var(--dye-henna-leaf));
+  --warp-wool: light-dark(#a79fae, var(--dye-wool));
+  --warp-rose: light-dark(#d9759a, var(--dye-rose));
+
+  --page: 88rem;
+  --margin: clamp(1.25rem, 4vw, 3rem);
+  --font-display: "Kufam", "Kufam fallback", "Source Sans 3", system-ui, sans-serif;
+}
+
+/* A pick: one pass of the weft, and the only rule the page draws. */
+.pick {
+  background: repeating-linear-gradient(to right, var(--foreground) 0 5px, transparent 5px 8px) top left / 100% 2px no-repeat;
+}
+
+/* The bar the threads hang from. */
+.beam {
+  border-block-end: 4px solid var(--foreground);
+}
+
+.site-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.display,
+.part-name,
+.entry-name,
+.sampler-name {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+.quiet {
+  color: var(--muted-foreground);
+}
+
+.link {
+  display: inline-block;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+.link:hover {
+  text-decoration-thickness: 3px;
+}
+
+/* The first screen: the words, and the cloth hanging beside them. */
+.first {
+  display: grid;
+  gap: 3rem;
+  padding-block-start: 2.5rem;
+}
+.display {
+  /* The name on one line at every phone width, with room to spare: where it
+     only just fits, each machine's rounding decides, and it moves as its face
+     arrives. */
+  font-size: clamp(2.4rem, 12.4vw, 4.5rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+html:lang(ar) .display {
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+.first-label {
+  margin-block-start: 1.25rem;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+.first-summary {
+  margin-block-start: 1.25rem;
+  max-width: 34rem;
+  line-height: 1.65;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-block-start: 1.5rem;
+  align-items: center;
+}
+/* Arabic's four never fit one line of a phone. Two rows, the second column at
+   a place of its own, so nothing hops or slides as the face arrives. */
+@media (width < 30rem) {
+  html:lang(ar) .actions {
+    display: grid;
+    grid-template-columns: 10.5rem minmax(0, max-content);
+    column-gap: 0.75rem;
+    justify-items: start;
+  }
+}
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+.action:hover {
+  text-decoration-thickness: 3px;
+}
+.action-first {
+  padding-inline: 1.125rem;
+  background: var(--foreground);
+  color: var(--background);
+  text-decoration: none;
+  font-weight: 700;
+}
+.action-first:hover {
+  text-decoration: underline;
+}
+.first-cloth {
+  margin-block-start: 2rem;
+  max-width: 34rem;
+  padding-block-start: 1rem;
+  color: var(--muted-foreground);
+  line-height: 1.6;
+}
+
+/* On a phone the cloth comes straight after the name, before the prose. */
+@media (width < 64rem) {
+  .first {
+    gap: 0;
+  }
+  .first-words {
+    display: contents;
+  }
+  .first > .loom {
+    order: 1;
+    margin-block-start: 1.75rem;
+    border-block-start: 4px solid var(--foreground);
+  }
+  .first-cloth {
+    order: 2;
+    margin-block-start: 0.75rem;
+  }
+  .first-summary {
+    order: 3;
+    font-size: 1.125rem;
+  }
+  .actions {
+    gap: 0.5rem 1.125rem;
+  }
+  .action:not(.action-first) svg {
+    display: none;
+  }
+}
+
+.selvedge {
+  margin-block: 0 2.5rem;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.loom {
+  position: relative;
+  align-self: start;
+  margin-inline: calc(var(--margin) * -1);
+}
+.cloth {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (scripting: enabled) {
+  .cloth {
+    cursor: pointer;
+  }
+}
+.tags {
+  display: none;
+}
+.tag-own {
+  display: none;
+}
+
+@media (width >= 64rem) {
+  .first {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 58%);
+    gap: 9.5rem;
+    padding-block-start: 0;
+  }
+  .first-words {
+    padding-block-start: 3.5rem;
+  }
+  .display {
+    font-size: clamp(3rem, 4.6vw, 4.5rem);
+  }
+  .loom {
+    margin-inline: 0;
+  }
+
+  /* A band's tag, sewn to the edge of the cloth it names. */
+  .tags {
+    display: block;
+  }
+  .tag-own {
+    color: var(--muted-foreground);
+  }
+  .tag:not([hidden]) {
+    position: absolute;
+    display: flex;
+    inset-inline-end: 100%;
+    align-items: center;
+    width: 8rem;
+    justify-content: flex-end;
+    font-size: 0.875rem;
+    line-height: 1.1;
+    text-align: end;
+  }
+  .tag > * {
+    padding: 0.3rem 0.625rem;
+  }
+  .tag a:hover,
+  .tag a[data-on],
+  [data-picking] .tag-own span {
+    background: var(--foreground);
+    color: var(--background);
+  }
+}
+
+/* The single stitches of wool: down the two edges, and between two bands. */
+.edge-stitches,
+.band-stitches {
+  fill: none;
+  stroke: var(--dye-wool);
+}
+.edge-stitches {
+  stroke-width: 0.84;
+  stroke-dasharray: 0.92 0.08;
+  opacity: 0.85;
+}
+.band-stitches {
+  stroke-width: 0.92;
+  stroke-dasharray: 0.84 1.16;
+  opacity: 0.5;
+}
+
+.own {
+  visibility: hidden;
+}
+[data-picking] .own {
+  visibility: visible;
+}
+[data-picking] [data-cell]:not([data-on]) {
+  opacity: 0.13;
+}
+.shuttle {
+  opacity: 0;
+}
+
+.pointer:not([hidden]) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  display: grid;
+  padding: 0.4rem 0.7rem;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-align: center;
+  pointer-events: none;
+}
+.pointer span {
+  color: var(--muted-foreground);
+}
+
+/* The parts of the page. */
+.part {
+  margin-block-start: clamp(5rem, 10vw, 8rem);
+}
+@media screen {
+  [data-parts-wait] .part:not([data-laid]) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 60rem;
+  }
+}
+.part-name {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin-block-end: 2rem;
+}
+html:lang(ar) :is(.part-name, .entry-name) {
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+.part-lead {
+  max-width: 38rem;
+  margin-block: -1rem 2.5rem;
+  color: var(--muted-foreground);
+}
+.entry,
+.sampler > li {
+  padding-block: 2rem 2.75rem;
+  background: repeating-linear-gradient(to right, var(--foreground) 0 5px, transparent 5px 8px) top left / 100% 2px no-repeat;
+}
+.entry-name {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.entry-name + .quiet {
+  margin-block-start: 0.5rem;
+}
+.entry-body {
+  display: grid;
+  gap: 1.25rem 3rem;
+}
+@media (width >= 48rem) {
+  .entry-body,
+  details.entry-body::details-content {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+  }
+}
+.entry-summary {
+  max-width: 42rem;
+  font-size: 1.1875rem;
+  line-height: 1.6;
+}
+.lines {
+  margin-block-start: 1rem;
+  max-width: 42rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.courses {
+  columns: 15rem;
+  column-gap: 2rem;
+  line-height: 1.85;
+}
+.link > svg {
+  display: inline-block;
+  vertical-align: middle;
+}
+.course-list {
+  columns: 22rem;
+  column-gap: 3rem;
+}
+.course-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.3rem;
+  break-inside: avoid;
+}
+.course-row span:last-child {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+.course-opens:hover .course-name {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+/* The swatch. Side by side they are one strip of cloth. */
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 1rem;
+  margin-block-start: 1.75rem;
+}
+.swatches:not(.swatches-large) {
+  max-width: calc(var(--across, 12) * 4.5rem);
+}
+@media (width < 48rem) {
+  .swatches:not(.swatches-large) > li {
+    width: 25%;
+    max-width: 5.5rem;
+  }
+  .swatches > li > .swatch {
+    width: 100%;
+  }
+}
+.swatch {
+  display: grid;
+  align-content: start;
+  width: 4.5rem;
+  color: inherit;
+  text-align: center;
+}
+.swatch svg {
+  width: calc(100% + 1px);
+  max-width: none;
+}
+.swatch-name {
+  padding: 0.45rem 0.125rem 0;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+.swatch:enabled {
+  cursor: pointer;
+}
+.swatch:enabled:hover .swatch-name {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.swatch[aria-pressed="true"] .swatch-name {
+  font-weight: 700;
+}
+.swatch[aria-pressed="true"] svg {
+  box-shadow: 0 5px 0 var(--foreground);
+}
+[data-picking] .swatch[aria-pressed="false"] svg {
+  opacity: 0.3;
+}
+.swatches-large {
+  margin-block-start: 0;
+  row-gap: 1.75rem;
+}
+.swatches-large > li {
+  flex: 0 0 25%;
+  max-width: 6.5rem;
+}
+@media (width >= 48rem) {
+  .swatches-large > li {
+    flex-basis: calc(100% / 9);
+  }
+}
+.swatches-large .swatch {
+  width: 100%;
+}
+.swatches-large .swatch-name {
+  font-size: 0.9375rem;
+  padding-block-start: 0.6rem;
+}
+.swatch-reads {
+  padding-inline: 0.25rem;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+.sampler-name {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.draft {
+  max-width: 46rem;
+  margin-block-end: 1rem;
+  font-size: clamp(1.25rem, 2.4vw, 1.625rem);
+  line-height: 1.5;
+}
+html:lang(ar) .draft {
+  line-height: 1.8;
+}
+
+/* What the picked threads have in common. It stays at the foot of the window
+   and comes to rest above the footer, so it never covers the page's end. */
+.picked:not([hidden]) {
+  position: sticky;
+  bottom: 0;
+  margin-block-end: 3rem;
+  z-index: 15;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  padding: 0.75rem var(--margin);
+  background: var(--foreground);
+  color: var(--background);
+}
+.picked ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+}
+.picked li button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+@media print {
+  .picked:not([hidden]) {
+    display: none;
+  }
+}
+.picked svg {
+  width: 1.75rem;
+}
+.picked > .link {
+  margin-inline-start: auto;
+}
+.picked :focus-visible {
+  outline-color: var(--background);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The one arrival: the cloth is woven from its foot to its newest band,
+     pick by pick, with the shuttle at the edge. */
+  html[data-home-page] main > * {
+    animation: none;
+  }
+  .woven {
+    animation: weave 1.5s steps(48) 150ms both;
+  }
+  .shuttle {
+    animation: pass 1.5s steps(48) 150ms both;
+  }
+  [data-cell],
+  .swatch svg {
+    transition: opacity var(--duration-medium) var(--ease-standard);
+  }
+  [data-own] > g {
+    animation: weave var(--duration-long) steps(10);
+  }
+}
+@keyframes weave {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes pass {
+  0% {
+    opacity: 1;
+    transform: translateY(var(--fall));
+  }
+  99% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}

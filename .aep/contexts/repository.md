@@ -55,4 +55,4 @@ Each of these cost a session at least once.
 | why the CV and the resume are made as they are | `[[contexts/documents]]` |
 | the address and the base path | `astro.config.mjs`, `src/lib/paths.ts` |
 | the education timeline's order | `src/lib/timeline.ts` |
-| which technology names carry a logo, and the credits the footer owes | `src/lib/technologies.ts` |
+| a technology's motif, and what the cloth is woven from | `src/lib/motifs.ts`, `src/lib/threads.ts` |

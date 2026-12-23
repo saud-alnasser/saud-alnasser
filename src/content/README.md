@@ -97,13 +97,12 @@ One file per project.
 | `period` | `start`, optional `end` | no | when the work happened |
 | `role` | text | yes | Saud's role, such as "Sole developer" |
 | `summary` | text | yes | what the project is, in a sentence or two |
-| `technologies` | list of text | no | languages, frameworks, and tools used. Each shows on the site as a badge, with its logo where `src/lib/technologies.ts` maps the name exactly as written here, and with the site's generic code glyph otherwise. A new name is a badge with that glyph until it is mapped there, which is also where its licence is checked |
+| `technologies` | list of text | no | languages, frameworks, and tools used. Each is a thread in the home page's cloth that runs through this project, so it is spelled as every other project and skill group spells it. A new name is woven with a motif made from its letters until one is drawn for it in `src/lib/motifs.ts` |
 | `links` | `repository`, `live` | no | optional. Either key may be absent; omit `links` entirely for a project with no public link |
 | `visibility` | one of `public`, `described`, `hidden` | no | `public` shows the entry with its links; `described` shows the name and summary without links, for private work; `hidden` keeps the file but shows nothing anywhere |
 | `status` | one of `completed`, `in-progress` | no | whether the work is finished. Only a `completed` project is shown: an `in-progress` one stays in the file and appears in no output, not in the home page's projects, not in its count, not in the CV, the resume, or the JSON Resume document. A project whose state is not known is `in-progress` until it is |
 | `resume` | `true` | no | optional. Marks the project for the short resume; absent means it stays off. The CV shows every completed project whatever this says |
 | `order` | whole number | no | optional. Lower numbers sort first; entries without one sort by `period.start`, newest first |
-| `featured` | `true` or absent | no | the one project the home page puts forward, as a wider card ahead of the others; it then leaves the grid below. Absent means no. The build refuses it on a project that is `hidden` or not `completed`, naming the file, and refuses two projects carrying it, naming both. It changes nothing on the CV, the resume, or `resume.json`, and it does not reorder anything: `order` still decides where a project sits everywhere else |
 
 Whether a project appears is decided in one place, `src/lib/shown.ts`: not
 `hidden`, and `completed`. Every output reads that function, so changing one
@@ -239,7 +238,8 @@ One file per skill group.
 | Field | Type | Per language | Meaning |
 | --- | --- | --- | --- |
 | `name` | text | yes | the group, such as "Web development" |
-| `keywords` | list of text | no | the concrete items in the group. **A keyword names something a shown entry backs**: a language, framework, tool, or practice that a completed project, an experience entry, a certification on the CV, or a topic of the CV's self-study entry (`self-study.yaml`) names or plainly used. A word backed only by an entry that is `in-progress` or `hidden`, by a course whose topic the self-study entry does not name and nothing was built with since, or by a bot's configuration is not a skill, and it leaves the list rather than waiting for a screener to check it and find nothing. `pnpm test:content` holds every keyword to the rule (`tests/skills.test.mjs`): a shown project names it among its technologies, spelled the same, or it is a self-study topic, or the backing table in that test names the shown entries that plainly used it and how. The table is for what no card names and no course title covers, a practice such as "Lexers and parsers"; a keyword with none of the three fails the run by name |
+| `keywords` | list of text | no | the concrete items in the group. **A keyword names something a shown entry backs**: a language, framework, tool, or practice that a completed project, an experience entry, a certification on the CV, or a topic of the CV's self-study entry (`self-study.yaml`) names or plainly used. A word backed only by an entry that is `in-progress` or `hidden`, by a course whose topic the self-study entry does not name and nothing was built with since, or by a bot's configuration is not a skill, and it leaves the list rather than waiting for a screener to check it and find nothing. `pnpm test:content` holds every keyword to the rule (`tests/skills.test.mjs`): a shown project names it among its technologies, spelled the same, or it is a self-study topic, or this group's `backing` names the shown entries that plainly used it and how; a keyword with none of the three fails the run by name |
+| `backing` | a keyword to its `by` and `how` | no | optional. For a keyword no project names and no course title covers, a practice such as "Lexers and parsers": `by` lists the shown entries that plainly used it, each as `projects/<file name>`, `experience/<file name>` or `certificates/<file name>`, and `how` says how, for whoever checks the claim. The home page's cloth runs the keyword's thread through the projects named here |
 | `level` | text | yes | optional. How well, such as "Working knowledge" |
 | `order` | whole number | no | optional. Lower numbers sort first |
 
@@ -247,7 +247,7 @@ One file per skill group.
 
 One file per language Saud speaks. This is a fact for the two hiring
 documents: the CV and the resume print a Languages section directly after the
-key skills, one line per entry reading "name: level", and both JSON Resume
+education, one line per entry reading "name: level", and both JSON Resume
 documents carry the same in their `languages` array. The home page, the
 skills section, and the README do not read it, as they do not read the
 nationality. Arabic and English are the two entries; the Saudi forms these

@@ -12,4 +12,8 @@ keywords:
   - "Docker"
   - "Vite"
   - "Vitest"
+backing:
+  GitHub Actions:
+    by: ["projects/rentable"]
+    how: "its integration, release, and cache workflows run on GitHub Actions"
 order: 5

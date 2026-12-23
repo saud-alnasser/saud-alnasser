@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { at, pageList, pages } from './pages';
+import { at, columns, pageList, pages } from './pages';
 
 // The layout on a phone, on a desktop, and under reduced motion: no
 // horizontal scrolling at 360 pixels on any page, the content column at the
@@ -22,11 +22,11 @@ test.describe('at 360 pixels wide', () => {
 test.describe('at 1440 pixels wide', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  // Each route declares its column in tests/pages.ts: 64rem for the pages
-  // that lay cards in a grid, 48rem for the CV, which reads as a document.
+  // Each route declares its column in tests/pages.ts: the page's whole width
+  // for the home page, 48rem for a document, which reads as one column.
   // The content fills it, centred, rather than hugging one side or shrinking.
-  // The header spans the page, and its row is 64rem on every page, centred
-  // the same way, since the whole row needs more than 48rem.
+  // The header spans the page, and its row is the page's width on every page,
+  // centred the same way.
   for (const { path, width } of pageList) {
     test(`${path} fills a ${width} pixel column`, async ({ page: browser }) => {
       await browser.goto(path);
@@ -39,7 +39,7 @@ test.describe('at 1440 pixels wide', () => {
       const header = await browser.locator('body > header').boundingBox();
       expect(Math.round(header!.width), `header width on ${path}`).toBe(1440);
       const row = await browser.locator('body > header > div').boundingBox();
-      expect(Math.round(row!.width), `header row width on ${path}`).toBe(1024);
+      expect(Math.round(row!.width), `header row width on ${path}`).toBe(columns['/']);
       expect(Math.abs(row!.x - (1440 - row!.x - row!.width)), `header row centred on ${path}`).toBeLessThanOrEqual(1);
     });
   }
@@ -48,7 +48,7 @@ test.describe('at 1440 pixels wide', () => {
 test.describe('with reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
 
-  // Every page, because the entrance runs on every page's main and a card
+  // Every page, because the entrance runs on every page's main and the home
   // page carries transitions of its own.
   for (const path of pages) {
     test(`nothing animates on ${path}`, async ({ page }) => {
@@ -127,7 +127,7 @@ test.describe('the header at 360 pixels', () => {
       const name = (await page.locator('body > header > div > a').boundingBox())!;
       const controls = (await page.locator('body > header > div > ul').boundingBox())!;
       const button = (await page.locator('[data-site-menu] > summary').boundingBox())!;
-      const padding = 24;
+      const padding = 20;
       expect(Math.abs(controls.y + controls.height / 2 - (name.y + name.height / 2)), 'level with the name').toBeLessThanOrEqual(6);
       if (locale === 'ar') {
         expect(Math.abs(controls.x - (row.x + padding)), 'at the left end').toBeLessThanOrEqual(1);

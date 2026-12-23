@@ -11,7 +11,7 @@ Everything the site publishes is under
 
 | Path | What |
 | --- | --- |
-| `/en/`, `/ar/` | the site, in each language: one page holding about, experience, projects, education, and skills |
+| `/en/`, `/ar/` | the site, in each language: one page holding the cloth, then projects, experience, education, skills, and how the site was made |
 | `/en/work/`, `/ar/work/`, `/en/education/`, `/ar/education/` | the addresses the work and education pages had, each a page with no script that refreshes to its section of the home page (`src/lib/forwards.ts`); not in the sitemap |
 | `/en/cv/`, `/ar/cv/` | the CV page, printable: everything the site shows |
 | `/cv.en.pdf`, `/cv.ar.pdf` | the CV as a PDF, rendered at build time |
@@ -30,7 +30,7 @@ pnpm build        # writes dist/
 pnpm render:pdf   # writes the four document PDFs to dist/ and four filled ones to .artifacts/; fails if a resume runs past one page or fits it by less than 10mm (needs Playwright's Chromium)
 pnpm check:dist   # the checks CI runs over dist/
 pnpm test         # the Playwright tests, against a static server of dist/
-pnpm test:content # the Node tests of the technology marks' licences, the home timeline's order, and every skill keyword's backing, then adds a temporary project, course, certification, and language, rebuilds, and checks each shows everywhere it should and nowhere else; then tries the featured mark on a hidden project, on a second project, and on none
+pnpm test:content # the Node tests of the home timeline's order and every skill keyword's backing, then adds a temporary project, course, certification, and language, rebuilds, and checks each shows everywhere it should and nowhere else
 pnpm lighthouse   # Lighthouse on the home, CV, and resume pages, mobile profile
 pnpm check:live <address>  # asks a served site for its pages and downloads; the deploy job runs it last
 pnpm readme       # rewrites the profile block of README.md from src/content/ and the config
@@ -43,6 +43,33 @@ and it loads nothing from another origin: `pnpm check:dist` fails a built page
 or stylesheet that asks anywhere but the site itself for a font, a stylesheet,
 a script, an image, or anything else it loads, naming the file and the address. A link a visitor
 follows is not a request the page makes, and is not checked.
+
+## The cloth
+
+The home page opens with the record woven as one cloth. Each thread down it is
+a technology and each band across it a project; where the two meet the thread
+comes to the front and shows its motif. Picking threads, at their ends, in a
+project or among the skills, answers which work holds all of them.
+
+Every thread is worked out at build time from the content, in
+`src/lib/threads.ts`: a thread runs through a project that names the technology,
+through one that its skill group's `backing` names, and through the self-study
+where a course taught it. A project or a technology added to the content is
+woven in with nothing else to change. A technology with no motif of its own in
+`src/lib/motifs.ts` gets one made from its name until somebody draws it.
+
+`tests/cloth.spec.ts` works the answers out from the content by itself, never
+from `src/lib/threads.ts`, and holds the page to them for every thread and
+every pair.
+
+| To change | Look at |
+| --- | --- |
+| a motif, or what it is said to be of | `src/lib/motifs.ts` |
+| a group's dye, or where a technology no group lists goes | `src/lib/threads.ts` |
+| the cloth's own words, in both languages | `src/lib/woven.ts` |
+| how picking works | `src/scripts/loom.js` |
+| how it looks | `src/styles/cloth.css` |
+| how the page loads: the parts that wait, the faces' stand-ins | `rest` in `src/scripts/page.js`, `src/layouts/Base.astro` |
 
 ## Contact details, and the documents that carry them
 
@@ -66,9 +93,9 @@ is sent.
 generated CV still carries the browser's header and footer.** That difference is
 the mechanism rather than an oversight. Chrome draws the print header and footer
 inside the paper margin, so a page box with no margin leaves it nowhere to draw:
-the resume's box is `margin: 0` and its article carries the same 10mm as padding
+the resume's box is `margin: 0` and its article carries the margin as padding
 instead. The CV cannot do that, because CSS padding applies at the ends of a box
-and not at every fragment of it, and the CV runs to five pages, each of which
+and not at every fragment of it, and the CV runs to two pages, each of which
 needs its margin. `scripts/render-pdf.mjs` takes one further render of every
 document with the header and footer switched on and refuses a resume that shows
 any of it, using the CV, which must still show all of it, as the control.
@@ -86,8 +113,8 @@ too. Everywhere else a click on the download control downloads the published
 PDF, which is what the icon says and what every reader of the site gets. The form asks for an email address and a phone number that the
 site publishes nowhere, so the one person who has anything to type into it is
 the person whose details they are, and the marked address is what that person
-bookmarks. The token is written once in `scripts/form-marker.mjs`, and once
-more in the inline script in `src/layouts/Base.astro`, which cannot import it.
+bookmarks. The token is written once, in `scripts/form-marker.mjs`, and the page's
+script, `src/scripts/page.js`, reads it from there.
 
 It is a marker and not a lock. The dialog's markup and that script ship to
 every reader and the token is in the source of a public repository: what the

@@ -3,6 +3,7 @@ paths:
   - src/components/CvDocument.astro
   - src/components/DocumentForm.astro
   - src/components/QrCode.astro
+  - src/styles/document.css
   - src/content/profile.yaml
   - scripts/render-pdf.mjs
   - scripts/check-dist.mjs
@@ -18,8 +19,9 @@ other way was turned down. Dates are when Saud decided. The full record is in
 `[[efforts/7-document-downloads-and-contact-details/spec]]`,
 `[[efforts/11-private-download-form/spec]]`,
 `[[efforts/13-one-page-resume-and-clean-generation/spec]]`,
-`[[efforts/27-the-linkedin-address-as-the-code/spec]]` and
-`[[efforts/29-credentials-as-one-self-study-line/spec]]`.
+`[[efforts/27-the-linkedin-address-as-the-code/spec]]`,
+`[[efforts/29-credentials-as-one-self-study-line/spec]]` and
+`[[efforts/53-the-woven-portfolio/spec]]`.
 
 ## Decisions that still bind
 
@@ -29,7 +31,13 @@ other way was turned down. Dates are when Saud decided. The full record is in
   fitted here by 16 pixels and took two pages on the runner. A longer
   `resumeSummary` breaks this first: measure with `pnpm render:pdf`.
 - **The print fonts are bundled**, after system fonts made the runner and this
-  machine differ by about 40mm. Source Sans 3 won for being narrow and small.
+  machine differ by about 40mm. Source Sans 3 won for being narrow and small;
+  the name alone is in Kufam, as is all the Arabic, whose bold text a parser
+  reads from Kufam and could not from Noto Naskh.
+- **Skills come first on both** (2026-12-23), and the resume follows them with
+  the projects: they are the words an application is matched on.
+- **Black, one dark blue and a hairline** (2026-12-23), after Saud found the
+  dyed version too much for employers here.
 - **One component, two variants.** `CvDocument.astro` renders both, so their
   layouts cannot drift. The two summaries are separate required fields: a
   fallback would silently put the CV's paragraph on the resume.
@@ -37,9 +45,9 @@ other way was turned down. Dates are when Saud decided. The full record is in
   none tried shaped Arabic.
 - **A period is years only, with a plain hyphen**: resume parsers read
   `2022-2026` as a range, and it keeps its direction in Arabic.
-- **A parser may misread the resume's project dates** in `pdftotext -layout`.
-  Saud accepted this on 2026-09-10; moving them would make the two documents
-  differ.
+- **A period follows its title on the same line**, on both documents. Set at the
+  far edge it reads as a second column, and `pdftotext -layout` parted a
+  project from its dates.
 
 **Contact details and profiles.**
 

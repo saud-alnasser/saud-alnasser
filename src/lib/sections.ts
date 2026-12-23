@@ -5,7 +5,7 @@
 // page's markup, and every reader follows. Like forwards.ts, this file has no
 // runtime import: the scripts load it with Node stripping the types.
 
-export const sections = ['about', 'experience', 'projects', 'education', 'skills'] as const;
+export const sections = ['about', 'projects', 'experience', 'education', 'skills'] as const;
 
 // One of them, as the forwards name the section each old address leads to.
 export type Section = (typeof sections)[number];

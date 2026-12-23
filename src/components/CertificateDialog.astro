@@ -1,6 +1,6 @@
 ---
 // The one dialog a page of certificates holds. It is empty until a card is
-// clicked: the inline script in the base layout fills the image, the caption,
+// clicked: the page's script (src/scripts/page.js) fills the image, the caption,
 // and the link from the card's data attributes and opens it with
 // showModal(), so none of the previews is requested with the page.
 //
@@ -37,12 +37,12 @@ const t = strings[locale];
       </button>
     </div>
 
-    <!--
+    {/*
       No src and no size until the script sets them from the card, so a
       closed dialog holds no image at all and the page loads none. The preview
       is scaled to fit rather than scrolled, so the dialog never becomes a
       scrolling region a keyboard cannot reach.
-    -->
+    */}
     <div class="p-4 sm:p-5">
       <img
         data-certificate-image
@@ -54,6 +54,7 @@ const t = strings[locale];
     <p class="border-t border-border p-4 text-sm sm:p-5">
       <a
         data-certificate-link
+        href="#courses"
         target="_blank"
         rel="noopener"
         class="inline-flex items-center gap-1.5 text-primary underline underline-offset-4 hover:decoration-2"

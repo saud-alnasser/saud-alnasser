@@ -16,7 +16,6 @@
 // inbound link to the courses always had.
 
 import type { CollectionEntry } from 'astro:content';
-import Card from './Card.astro';
 import Icon from './Icon.astro';
 import { documentAttributes } from '../lib/certificates';
 import { fill, formatDate, formatPeriod, plural, strings, type Locale } from '../lib/i18n';
@@ -49,37 +48,37 @@ const items = courses.map((entry) => {
     Tag: opens ? ('a' as const) : ('div' as const),
   };
 });
-const row = 'flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 rounded-md px-2 py-1.5';
+const row = 'course-row';
 ---
 
-<Card as="details" id="courses" data-courses-node>
+<details id="courses" data-courses-node class="entry-body">
   <summary class="group cursor-pointer list-none select-none">
+    <h3 class="entry-name">{t.education.onlineCourses.name}</h3>
     {
       period && (
-        <p class="text-sm text-muted-foreground tabular-nums" data-period>
-          {formatPeriod(locale, period)}
+        <p class="quiet">
+          <span data-period>{formatPeriod(locale, period)}</span>
         </p>
       )
     }
-    <h3 class="mt-1 text-lg font-semibold tracking-tight">{t.education.onlineCourses.name}</h3>
-    <p class="mt-1">{count}</p>
-    <p class="mt-2 flex items-center gap-1.5 text-sm text-primary">
+    <p class="quiet">{count}</p>
+    <p class="link">
       <span class="fold-when-closed">{t.education.onlineCourses.show}</span>
       <span class="fold-when-open">{t.education.onlineCourses.hide}</span>
       <Icon name="chevron-down" class="fold-chevron size-4 motion-safe:transition-transform" />
     </p>
   </summary>
-  <ol data-course-list class="-mx-2 mt-4 border-t border-border pt-3">
+  <ol data-course-list class="course-list">
     {
       items.map((item) => (
         <li>
           <item.Tag
             href={item.opens?.['data-document']}
             data-entry="course"
-            class:list={[row, item.opens && 'hover:bg-background hover:text-primary motion-safe:transition-colors']}
+            class:list={[row, item.opens && 'course-opens']}
             {...item.opens}
           >
-            <span data-certificate-name class="font-medium">
+            <span data-certificate-name class="course-name">
               {item.name}
             </span>
             <span class="text-sm text-muted-foreground tabular-nums">
@@ -91,4 +90,4 @@ const row = 'flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 rou
       ))
     }
   </ol>
-</Card>
+</details>

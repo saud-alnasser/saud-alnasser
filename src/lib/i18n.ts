@@ -64,25 +64,7 @@ const en = {
     dark: 'Dark theme',
     light: 'Light theme',
   },
-  // A card's fold: the control that shows or hides a list too long for the
-  // card. {count} is the number and {noun} the form of the list's noun that
-  // goes with it, from `nouns`.
-  fold: {
-    show: 'Show {count} {noun}',
-    hide: 'Hide {count} {noun}',
-    nouns: {
-      courses: { one: 'course', other: 'courses' } as PluralForms,
-      highlights: { one: 'highlight', other: 'highlights' } as PluralForms,
-    },
-  },
-  // The foot of every page: the credits a logo's licence asks for, folded
-  // behind one control, one line per mark with its licence and its source.
   footer: {
-    credits: 'Logo credits',
-    // What a CC BY licence asks to be told: every mark here is changed from
-    // its original, drawn in the text colour rather than its own.
-    adapted: 'Each mark is drawn in the text colour rather than its own.',
-    source: 'source',
     // The footer's own line: the copyright with the name filled in, then a
     // list, labelled `links`, of the profiles and a link to the repository
     // the site is built from.
@@ -102,25 +84,7 @@ const en = {
   },
   home: {
     contact: 'Contact',
-    // The row of stat tiles on the first screen: its heading, read only by a
-    // screen reader, each tile's label, and the one line a screen reader hears
-    // for a tile in place of the number that counts up.
-    glance: 'At a glance',
-    tiles: {
-      projects: 'Projects',
-      certificates: 'Courses and certifications',
-      technologies: 'Technologies',
-      languages: 'Languages',
-      spoken: '{count} {label}',
-    },
     location: 'Location',
-    // The noun the filter's announcement counts the projects in, in the
-    // form the number takes.
-    counts: {
-      nouns: {
-        projects: { one: 'project', other: 'projects' } as PluralForms,
-      },
-    },
   },
   sections: {
     projects: 'Projects',
@@ -132,16 +96,6 @@ const en = {
     repository: 'Repository',
     live: 'Live site',
     technologies: 'Technologies',
-    // The label over the one project the home page puts forward.
-    featured: 'Featured',
-  },
-  // The chips above the project grid: the group's accessible name, the chip
-  // that restores every project, and the line the page announces after each
-  // press, with the project noun from `home.counts.nouns`.
-  filter: {
-    label: 'Filter projects by technology',
-    all: 'All',
-    status: 'Showing {count} {noun}',
   },
   experience: {
     training: 'Practical training',
@@ -262,20 +216,7 @@ const ar: Strings = {
     dark: 'الوضع الداكن',
     light: 'الوضع الفاتح',
   },
-  fold: {
-    show: 'عرض {count} {noun}',
-    hide: 'إخفاء {count} {noun}',
-    // The counted noun in the form Arabic gives each range: one, two, three
-    // to ten, eleven to ninety-nine, and the rest.
-    nouns: {
-      courses: { one: 'مقرر', two: 'مقرران', few: 'مقررات', many: 'مقرراً', other: 'مقرر' },
-      highlights: { one: 'مهمة', two: 'مهمتان', few: 'مهام', many: 'مهمة', other: 'مهمة' },
-    },
-  },
   footer: {
-    credits: 'حقوق الشعارات',
-    adapted: 'كل شعار مرسوم بلون النص لا بألوانه الأصلية.',
-    source: 'المصدر',
     copyright: '© {year} {name}',
     sourceCode: 'الشيفرة المصدرية',
     links: 'روابط أخرى',
@@ -288,22 +229,7 @@ const ar: Strings = {
   },
   home: {
     contact: 'التواصل',
-    glance: 'لمحة سريعة',
-    tiles: {
-      projects: 'المشاريع',
-      certificates: 'الدورات والشهادات',
-      technologies: 'التقنيات',
-      languages: 'اللغات',
-      spoken: '{label}: {count}',
-    },
     location: 'الموقع الجغرافي',
-    counts: {
-      // The forms Arabic gives each range: one, two, three to ten, eleven to
-      // ninety-nine, and the rest.
-      nouns: {
-        projects: { one: 'مشروع', two: 'مشروعان', few: 'مشاريع', many: 'مشروعاً', other: 'مشروع' },
-      },
-    },
   },
   sections: {
     projects: 'المشاريع',
@@ -315,14 +241,6 @@ const ar: Strings = {
     repository: 'المستودع',
     live: 'الموقع المنشور',
     technologies: 'التقنيات',
-    featured: 'مشروع مميز',
-  },
-  filter: {
-    label: 'تصفية المشاريع حسب التقنية',
-    all: 'الكل',
-    // Said as a label and its number, which reads correctly at every count,
-    // where a verb and a counted noun would need the noun in the accusative.
-    status: 'المشاريع المعروضة: {count}',
   },
   experience: {
     training: 'تدريب عملي',

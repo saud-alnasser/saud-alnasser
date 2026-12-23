@@ -55,6 +55,7 @@ export default defineConfig({
   site,
   base,
   output: 'static',
+  devToolbar: { enabled: false },
 
   // Every page lives under `/en/` or `/ar/`, so the two languages are symmetrical.
   i18n: {
