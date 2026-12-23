@@ -35,10 +35,6 @@ export const icons = {
     kind: 'stroke',
     body: '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>',
   },
-  mail: {
-    kind: 'stroke',
-    body: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
-  },
   file: {
     kind: 'stroke',
     body: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
@@ -66,14 +62,6 @@ export const icons = {
   check: {
     kind: 'stroke',
     body: '<path d="M20 6 9 17l-5-5"/>',
-  },
-  briefcase: {
-    kind: 'stroke',
-    body: '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
-  },
-  'graduation-cap': {
-    kind: 'stroke',
-    body: '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
   },
   'book-open': {
     kind: 'stroke',
@@ -107,12 +95,6 @@ export const icons = {
     kind: 'stroke',
     body: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
   },
-  // What a technology badge or filter chip draws for a name with no mark
-  // (src/lib/technologies.ts): generic by design, so it names no product.
-  code: {
-    kind: 'stroke',
-    body: '<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>',
-  },
   star: {
     kind: 'stroke',
     body: '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>',
@@ -124,6 +106,11 @@ export const icons = {
   linkedin: {
     kind: 'fill',
     body: '<path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>',
+  },
+  // The link to the source this site is built from.
+  code: {
+    kind: 'stroke',
+    body: '<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>',
   },
 } as const satisfies Record<string, { kind: 'stroke' | 'fill'; body: string }>;
 

@@ -206,6 +206,16 @@ const skills = defineCollection({
     .object({
       name: localized,
       keywords: z.array(z.string().min(1)),
+      // The entries that back a keyword no project names and no course covers,
+      // each as `<collection>/<file name>`, and how. tests/skills.test.mjs
+      // holds every keyword to it, and the cloth on the home page is woven
+      // from it.
+      backing: z
+        .record(
+          z.string(),
+          z.object({ by: z.array(z.string().regex(/^(projects|experience|certificates)\/[\w-]+$/)).min(1), how: z.string().min(1) }).strict(),
+        )
+        .optional(),
       level: localized.optional(),
       order: z.number().int().optional(),
     })

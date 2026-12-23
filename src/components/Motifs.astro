@@ -1,0 +1,40 @@
+---
+// Every motif the page draws, once. The cloth places a motif where a thread
+// meets a band; a swatch is one rectangle filled with the piece of cloth that
+// thread weaves on its own.
+import { motifHeight, motifPath, motifWidth, stitchHeight } from '../lib/motifs';
+import type { Thread } from '../lib/threads';
+
+interface Props {
+  threads: Thread[];
+}
+const { threads } = Astro.props;
+const step = motifWidth + 1;
+---
+
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+  <defs>
+    {/* The weave itself: a sliver of ground down each side of a thread, and one
+        across it where the next pass covers it. */}
+    <pattern id="ground" width="2" height="1" patternUnits="userSpaceOnUse">
+      <path d="M0 0h1v.2h-1zM1 .5h1v.2h-1zM0 0h.12v1h-.12zM.9 0h.22v1h-.22zM1.9 0h.1v1h-.1z" fill="var(--cloth)"></path>
+    </pattern>
+    {
+      threads.map((thread) => (
+        <g id={`motif-${thread.slug}`} fill="none" stroke-width={stitchHeight}>
+          <path d={motifPath(thread.name, '#')} stroke={`var(--dye-${thread.dye})`} />
+          <path d={motifPath(thread.name, 'o')} stroke={thread.dye === 'wool' ? 'var(--dye-smoke)' : 'var(--dye-wool)'} />
+        </g>
+      ))
+    }
+    {
+      threads.map((thread) => (
+        <pattern id={`piece-${thread.slug}`} x="1" y=".5" width={step} height={motifHeight} patternUnits="userSpaceOnUse">
+          <rect width={step} height={motifHeight} fill={`var(--deep-${thread.dye})`} />
+          <rect width={step} height={motifHeight} fill="url(#ground)" />
+          <use href={`#motif-${thread.slug}`} />
+        </pattern>
+      ))
+    }
+  </defs>
+</svg>

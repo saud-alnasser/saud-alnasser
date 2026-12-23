@@ -326,14 +326,14 @@ async function render(browser, at, locale, output) {
     // white rather than leaving it transparent. It stays because a renderer
     // told not to print backgrounds is one whose output depends on that
     // staying true, and that is not a thing a document should have to know.
-    await page.pdf({ path: file, format: 'A4', printBackground: true });
+    await page.pdf({ path: file, format: 'A4', printBackground: true, tagged: true });
     if (output.pages !== null) {
       const a4 = await readFile(file);
       counts.push({ paper: 'A4', count: await pageCount(a4), free: await freeHeight(a4), over: await overflowHeight(a4) });
       // The paper the file is not written on. A document that fits A4 and not
       // Letter fits nothing a reader in either market prints it on, and the
       // buffer costs one more render.
-      const letter = await page.pdf({ format: 'Letter', printBackground: true });
+      const letter = await page.pdf({ format: 'Letter', printBackground: true, tagged: true });
       counts.push({ paper: 'Letter', count: await pageCount(letter), free: await freeHeight(letter), over: await overflowHeight(letter) });
     }
   } finally {
@@ -401,7 +401,7 @@ async function renderFurniture(browser, at, locale, output) {
     // had added.
     await page.evaluate(() => document.fonts.ready);
     title = await page.title();
-    furnished = await page.pdf({ format: 'A4', printBackground: true, displayHeaderFooter: true });
+    furnished = await page.pdf({ format: 'A4', printBackground: true, tagged: true, displayHeaderFooter: true });
   } finally {
     await page.close();
   }
@@ -591,14 +591,14 @@ async function renderFilled(browser, at, locale, output) {
 
     await ready();
     await filled();
-    await page.pdf({ path: file, format: 'A4', printBackground: true });
+    await page.pdf({ path: file, format: 'A4', printBackground: true, tagged: true });
     const a4 = await readFile(file);
     await carriesContact(a4, path.basename(file));
     if (output.pages !== null) {
       counts.push({ paper: 'A4', count: await pageCount(a4), free: await freeHeight(a4), over: await overflowHeight(a4) });
       await ready();
       await filled();
-      const letter = await page.pdf({ format: 'Letter', printBackground: true });
+      const letter = await page.pdf({ format: 'Letter', printBackground: true, tagged: true });
       await carriesContact(letter, 'the Letter render');
       counts.push({ paper: 'Letter', count: await pageCount(letter), free: await freeHeight(letter), over: await overflowHeight(letter) });
     }

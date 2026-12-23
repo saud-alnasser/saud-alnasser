@@ -1,0 +1,145 @@
+---
+// The record as one cloth. Down it run the threads, one for each technology,
+// gathered by dye; across it run the bands, one for each project, over the
+// self-study everything started from. A motif shows where the two meet, and
+// where they do not the thread passes behind and shows as a single stitch.
+//
+// The threads hang from the bar under the header, and the open length above
+// the newest band is where the visitor's own band is woven.
+import type { CollectionEntry } from 'astro:content';
+import type { Locale } from '../lib/i18n';
+import { motifHeight, motifWidth } from '../lib/motifs';
+import { anchor, selfStudy, tagName, type Thread } from '../lib/threads';
+import { woven } from '../lib/woven';
+
+interface Props {
+  locale: Locale;
+  threads: Thread[];
+  projects: CollectionEntry<'projects'>[];
+}
+const { locale, threads, projects } = Astro.props;
+const t = woven[locale];
+const rtl = locale === 'ar';
+
+const edge = 3;
+const open = 38;
+const fringe = 17;
+
+// Where each thread runs, with a stitch of ground between two dyes.
+let at = edge;
+const columns = threads.map((thread, index) => {
+  if (index > 0 && threads[index - 1]!.dye !== thread.dye) at += 1;
+  const x = at;
+  at += motifWidth;
+  return { ...thread, x };
+});
+const width = at + edge;
+const place = (x: number) => (rtl ? width - x - motifWidth : x);
+
+// A band is as tall as it is rich: one repeat of its motifs, two from three
+// threads, three from ten.
+const repeats = (count: number) => (count >= 10 ? 3 : count >= 3 ? 2 : 1);
+let y = open;
+const bands = [
+  ...projects.map((project) => ({
+    id: project.id,
+    href: anchor(project.id),
+    tag: tagName(project.data.name),
+    on: columns.filter((column) => column.works.includes(project.id)),
+  })),
+  { id: selfStudy.id, href: selfStudy.href, tag: t.selfStudy, on: columns.filter((column) => column.study) },
+].map((band) => {
+  const times = repeats(band.on.length);
+  const top = y + 2;
+  y = top + times * motifHeight;
+  return { ...band, times, top, bottom: y };
+});
+const foot = y + 2;
+const height = foot + fringe;
+
+const own = { top: open - 2 * motifHeight, height: 2 * motifHeight };
+const percent = (value: number) => `${((value / height) * 100).toFixed(3)}%`;
+// Uneven, and the same on every build.
+const hang = (index: number) => 9 + ((index * 7) % 5) + ((index * 3) % 4);
+---
+
+<div class="loom" data-loom style={`--ratio:${width}/${height}`}>
+  {/* Each part draws a thread as one shape, and a thread's shapes carry its
+      name, so picking it touches those and nothing else. A row or an edge of
+      single stitches is one dashed line. */}
+  <svg class="cloth" data-cloth aria-hidden="true" viewBox={`0 0 ${width} ${height}`}>
+    {/* The bare threads, from the bar down to where the weaving has reached. */}
+    <g fill="none" stroke-width=".4">
+      {
+        columns.map((column) => (
+          <path data-cell={column.slug} d={[1.5, 4.5, 7.5].map((x) => `M${place(column.x) + x} 0V${foot}`).join('')} stroke={`var(--warp-${column.dye})`} />
+        ))
+      }
+    </g>
+
+    {/* The visitor's band. A picked thread's two motifs are added here. */}
+    <g class="own">
+      <rect x="0" y={own.top - 1} width={width} height={own.height + 1} fill="var(--cloth)" />
+      <path class="edge-stitches" d={[1.5, width - 1.5].map((x) => `M${x} ${own.top - 1}V${open}`).join('')} />
+      <g data-own data-top={own.top} data-step={motifHeight}></g>
+    </g>
+
+    <g class="woven">
+      <rect x="0" y={open} width={width} height={foot - open} fill="var(--cloth)" />
+      {/* Behind the figures each thread stays in its own colour, deep in the
+          ground, so the cloth is striped by the kinds of work it holds. */}
+      {
+        columns.map((column) => (
+          <rect data-cell={column.slug} data-column x={place(column.x)} y={open} width={motifWidth} height={foot - open} fill={`var(--deep-${column.dye})`} />
+        ))
+      }
+      <rect x={edge} y={open} width={width - 2 * edge} height={foot - open} fill="url(#ground)" />
+      {/* The selvedges, which keep the edges from fraying, and a line of wool
+          between two bands. */}
+      <path class="edge-stitches" d={[1.5, width - 1.5].map((x) => `M${x} ${open}V${foot}`).join('')} />
+      <path class="band-stitches" d={[...bands.map((band) => band.top - 2), foot - 1].map((row) => `M${edge + 0.08} ${row + 0.72}H${width - edge}`).join('')} />
+      {
+        columns.map((column) => (
+          <g data-cell={column.slug}>
+            {bands
+              .filter((band) => band.on.includes(column))
+              .flatMap((band) => Array.from({ length: band.times }, (_, n) => <use href={`#motif-${column.slug}`} x={place(column.x)} y={band.top + n * motifHeight} />))}
+          </g>
+        ))
+      }
+    </g>
+
+    {/* The ends, knotted and uneven. */}
+    <g fill="none" stroke-linecap="round">
+      {
+        columns.map((column, index) => (
+          <path
+            data-cell={column.slug}
+            d={
+              [1.5, 4.5, 7.5].map((x, n) => `M${place(column.x) + x} ${foot}v${hang(index * 3 + n) - 0.5}`).join('') +
+              [3.5, 4.1].map((y) => `M${place(column.x) + 1} ${foot + y}h7`).join('')
+            }
+            stroke={`var(--warp-${column.dye})`}
+          />
+        ))
+      }
+    </g>
+    <rect class="shuttle" x="0" y={open - 1} width={width} height="1.2" fill="var(--foreground)" style={`--fall:${foot - open}px`} />
+  </svg>
+
+  <p class="tag tag-own" data-needs-script style={`top:${percent(own.top - 1)};height:${percent(own.height)}`} hidden>
+    <span>{t.yours}</span>
+  </p>
+  <ul class="tags" aria-label={t.bands}>
+    {
+      bands.map((band) => (
+        <li class="tag" style={`top:${percent(band.top)};height:${percent(band.bottom - band.top)}`}>
+          <a href={band.href} data-tag={band.id}>
+            <bdi>{band.tag}</bdi>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="pointer" data-pointer aria-hidden="true" hidden><b></b><span></span></p>
+</div>

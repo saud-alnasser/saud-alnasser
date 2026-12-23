@@ -14,6 +14,7 @@ import { codedProfile, profileIcon } from '../lib/networks';
 import { isCertification, isCourse, isShown, onResume } from '../lib/shown';
 import { educationTimeline, type TimelineItem } from '../lib/timeline';
 import QrCode from './QrCode.astro';
+import Whole from './Whole.astro';
 
 // The document both of the site's document pages are: the CV, which holds
 // everything the site shows, and the short resume, which holds what an
@@ -21,34 +22,30 @@ import QrCode from './QrCode.astro';
 // header, the summary, the experience, the education, and the skills are
 // written once and the two cannot drift in layout.
 //
-// The layout is the white and blue minimalist corporate template Saud chose,
-// redesigned as one pair: the name centred in capitals over a rule in the
-// accent, the contact details on one centred line, every section heading set
-// in the accent over a hairline rule, and each entry's title with its dates
-// on one line. It is followed only as far as a resume parser allows, which is
-// what it is for: one column in reading order, real text everywhere, standard
-// section headings, the contact details in the flow of the document, and no
-// table, image, text box, or positioned header or footer. The document order
-// below is the order scripts/check-dist.mjs extracts from both PDFs. The
-// print rules, and the compact rules the resume prints at, live in
-// src/styles/global.css.
+// The layout is a typed record and nothing else: black text, one dark blue on
+// the section headings, and a hairline after each. The cloth's colours stay on
+// the home page. An employer reads this one beside others that are plain, and
+// a coloured line under a word reads as a spelling mark.
 //
-// What each variant holds, in the order it prints it:
+// For a parser it is one column of real text in reading order under standard
+// headings. A period follows its title on the same line rather than sitting at
+// the far edge: a parser that reads a page as blocks takes a far edge for a
+// second column, and filed the degree's years under the section after it.
 //
 //   cv                                    resume
 //   ------------------------------------  ------------------------------------
 //   name, label, contact line             the same
 //   summary, from `summary`               its own, from `resumeSummary`
-//   experience, every entry with bullets  the same
-//   education, with the course list,      education, without the course list
-//     and the online courses as one         and without the self-study entry
-//     self-study entry in the timeline's
-//     place for them
-//   skills, the keywords in columns       skills, one line per group
-//   languages, one line each              the same
-//   certifications, kind: certification   projects, the ones marked resume,
-//   projects, every shown project           without technologies or links
-//                                         certifications, the ones marked
+//   skills, one line per group            the same
+//   experience                            projects, the ones marked resume,
+//   education, with courses and             with technologies, without links
+//     self-study                          experience
+//   languages                             education, the institutions alone
+//   certifications                        languages
+//   projects, every shown one, whole      certifications, the ones marked
+//
+// The resume leads with the work, because that is what a reader of one page is
+// deciding on. The CV keeps the person on its first page and the work after.
 //
 // A section prints only where it holds something, so the resume shows no
 // certifications heading until an entry is marked, and the CV drops its own
@@ -123,45 +120,16 @@ const through = (count: number) =>
   fill(t.cv.selfStudy.through, { count: String(count), noun: plural(locale, count, t.education.onlineCourses.noun), providers });
 const topics = selfStudy.data.topics.map((topic, index) => selfStudyText(`topics[${index}]`, topic)).join(t.listSeparator);
 
-// The sections after the skills and the languages, in the order this variant
-// prints them, which is the order scripts/check-dist.mjs and
-// tests/resume.spec.ts read. The CV is the record, so its certifications come
-// before its projects; the resume leads with the work and carries a
-// certification only where an entry is marked for it. A course completion
-// has no section on either: the CV reads the courses as the self-study entry
-// above, and marking a course for the resume marks nothing, because the
-// resume prints no course, which src/content/README.md says beside the
-// marker.
-type ProjectSection = { id: 'projects'; entries: typeof shownProjects };
-type CertificateSection = { id: 'certifications'; heading: string; entries: typeof certificates };
+const certifications = certificates.filter(
+  (entry) => isCertification(entry.data) && (!resume || onResume(entry.data)),
+);
 
-// Both rows render only when they hold something, so the resume shows no
-// certifications heading until an entry is marked, and the CV none while no
-// certification exists.
-const tail: (ProjectSection | CertificateSection)[] = resume
-  ? [
-      { id: 'projects', entries: projects },
-      {
-        id: 'certifications',
-        heading: t.cv.certifications,
-        entries: certificates.filter((entry) => isCertification(entry.data) && onResume(entry.data)),
-      },
-    ]
-  : [
-      {
-        id: 'certifications',
-        heading: t.cv.certifications,
-        entries: certificates.filter((entry) => isCertification(entry.data)),
-      },
-      { id: 'projects', entries: projects },
-    ];
-
-// The template's key-skills block on the CV is the keywords themselves, laid
-// in columns, which is also what a parser reads for. They keep their groups'
-// order, and each appears once: two groups can name the same keyword, as SQL
-// is both a language and a database skill. The resume has no room for the
-// columns and prints one line per group instead.
-const keywords = [...new Set(skills.flatMap((entry) => entry.data.keywords))];
+// The sections after the summary, in the order this variant prints them,
+// which is the order scripts/check-dist.mjs reads. A section with nothing in
+// it does not print.
+const order = resume
+  ? (['skills', 'projects', 'experience', 'education', 'languages', 'certifications'] as const)
+  : (['skills', 'experience', 'education', 'languages', 'certifications', 'projects'] as const);
 
 // The LinkedIn address is the header's QR code, and it is the one profile
 // either document carries. The code was GitHub's from 2026-09-11, with every
@@ -174,73 +142,34 @@ const keywords = [...new Set(skills.flatMap((entry) => entry.data.keywords))];
 // is the same function the dist check and the browser case ask.
 const coded = codedProfile(profile.data.profiles);
 
-const link = 'text-primary underline underline-offset-4 hover:decoration-2';
-// A section heading: the accent over a hairline rule that runs the width of
-// the column. It replaced a full-width tinted band, which was the template's
-// one background colour and the only thing on either document that needed
-// `print-color-adjust: exact`. A rule is a border rather than a background,
-// so it prints whatever the reader's dialog is set to and the document stops
-// depending on that setting at all (tests/theme.spec.ts says so).
-//
-// Tracking stays at 0.025em here and on the name, because a parser that
-// extracts text by layout, as `pdftotext -layout` does, turns wider tracking
-// into spaces between the letters; the dist check read the PDFs that way
-// until 2026-09-23, and a screener's parser still may. `.cv-heading` carries
-// no style of its own; it is what the compact print rules in global.css key
-// the gaps above and below a heading on.
-const heading =
-  'cv-heading mt-8 border-b border-primary/40 pb-1 font-semibold uppercase tracking-[0.025em] text-primary';
-// An entry's first line: the title at the start, the dates at the far edge.
-// Logical properties throughout, so Arabic mirrors it with no second rule.
-const row = 'flex flex-wrap items-baseline justify-between gap-x-4';
-// A period is the quietest thing on an entry's line, so it reads as the
-// title's date rather than competing with it for the same weight.
-const period = 'tabular-nums text-muted-foreground';
-const muted = 'text-sm text-muted-foreground';
 ---
 
 <article class:list={['cv', resume && 'cv-compact']}>
-  {/* The name block, which is the one place in the document with a hierarchy:
-      the name, then the label under it, then the contact line smaller again,
-      over a rule heavier than a section heading's and in the same accent. It
-      is the document's strongest line and it now reads like it.
-
-      The QR code sits at the trailing edge and the spacer before the text
-      balances it, so the name stays centred on the paper rather than centred
-      in what is left over. The spacer is empty and hidden from assistive
-      technology; it is a box, not a fact. Logical properties throughout, so
-      Arabic mirrors the whole row with no second rule.
-
-      The row is flex rather than positioned: a fixed or absolute element
-      carrying content inside the document is what a resume parser most often
-      scrambles, so tests/resume.spec.ts refuses one outright. */}
-  <header class="cv-entry flex items-center gap-x-6 border-b-2 border-primary pb-5">
-    <div aria-hidden="true" class="w-[80px] shrink-0"></div>
-    <div class="min-w-0 flex-1 text-center">
-      <h1 class="text-3xl font-semibold uppercase tracking-[0.025em]">{name}</h1>
-      <p class="mt-1 text-muted-foreground">{label}</p>
-      {/* One line, in the flow of the document. The bars separate the items for
-          a reader and are hidden from a screen reader, which has the list.
-          Every item carries its bar at the trailing edge and the last one's is
-          hidden in global.css, because the first two items are empty until a
-          reader fills them and a leading bar would be stranded the rest of the
-          time. An optional item added at the end would break that; the front is
-          where they belong.
-
-          The two slots are what the download form writes into. The published
-          document renders them hidden and empty, which is the whole of how this
-          site publishes no contact detail; docs/development.md says why. */}
+  {/* The name starts where the reading starts, and the code sits at the other
+      edge. The row is flex rather than positioned: a fixed or absolute element
+      is what a resume parser most often scrambles, and tests/resume.spec.ts
+      refuses one. */}
+  <header class="cv-head cv-entry">
+    <div class="min-w-0 flex-1">
+      <h1 class="cv-name">{name}</h1>
+      <p class="cv-label">{label}</p>
+      {/* One line, in the flow of the document. The two slots are what the
+          download form writes into. The published document renders them hidden
+          and empty, which is the whole of how this site publishes no contact
+          detail; docs/development.md says why. Every item carries its bar at
+          the trailing edge and the last one's is hidden in the stylesheet,
+          because the first two are empty until a reader fills them. */}
       <ul
         aria-label={t.home.contact}
         data-cv-contact
-        class="cv-contact mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm"
+        class="cv-contact flex flex-wrap items-center gap-x-2 gap-y-1"
       >
         <li data-contact-slot="email" hidden class="flex items-center gap-x-2">
-          <span></span>
+          <span dir="ltr"></span>
           <span aria-hidden="true" class="text-muted-foreground">|</span>
         </li>
         <li data-contact-slot="phone" hidden class="flex items-center gap-x-2">
-          <span></span>
+          <span dir="ltr"></span>
           <span aria-hidden="true" class="text-muted-foreground">|</span>
         </li>
         <li class="flex items-center gap-x-2">
@@ -261,252 +190,161 @@ const muted = 'text-sm text-muted-foreground';
   </header>
 
   <section aria-labelledby="cv-summary" data-cv-section="summary">
-    <h2 id="cv-summary" class={heading}>{t.cv.summary}</h2>
-    <p class="mt-3 leading-6">{summary}</p>
-  </section>
-
-  <section aria-labelledby="cv-experience" data-cv-section="experience">
-    <h2 id="cv-experience" class={heading}>{t.cv.experience}</h2>
-    <ol class="mt-3 space-y-5">
-      {
-        experience.map((entry) => {
-          const { data } = entry;
-          const text = localized(locale, 'experience', entry.id);
-          return (
-            <li class="cv-entry">
-              <div class={row}>
-                <h3 class="font-semibold">
-                  {text('position', data.position)}
-                  {data.kind === 'training' && ` (${t.experience.training})`}
-                </h3>
-                <p class={period} data-period>{formatPeriod(locale, data.period)}</p>
-              </div>
-              <p class={muted}>
-                <span class="text-foreground">{text('organisation', data.organisation)}</span>
-                {t.listSeparator}
-                {text('location', data.location)}
-              </p>
-              <p class="mt-2 leading-6">{text('summary', data.summary)}</p>
-              {data.highlights.length > 0 && (
-                <ul aria-label={t.experience.highlights} class="mt-2 list-disc space-y-1 ps-5 leading-6 marker:text-primary">
-                  {data.highlights.map((highlight, index) => (
-                    <li>{text(`highlights[${index}]`, highlight)}</li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          );
-        })
-      }
-    </ol>
-  </section>
-
-  <section aria-labelledby="cv-education" data-cv-section="education">
-    <h2 id="cv-education" class={heading}>{t.nav.education}</h2>
-    <ol class="mt-3 space-y-5">
-      {
-        timeline.map((item) => {
-          if (item.kind === 'courses') {
-            // The online courses as one entry in the shape of an
-            // institution's: the title with the years at the far edge, the
-            // count and the providers where the institution's name goes, and
-            // the topics in the place and style of the course list. The CV
-            // alone prints it; `timeline` holds no node on the resume.
-            return (
-              <li class="cv-entry" data-self-study>
-                <div class={row}>
-                  <h3 class="font-semibold">{t.cv.selfStudy.title}</h3>
-                  {item.period && (
-                    <p class={period} data-period>
-                      {formatPeriod(locale, item.period)}
-                    </p>
-                  )}
-                </div>
-                <p class="text-sm">{through(item.count)}</p>
-                <p class={`mt-2 leading-6 ${muted}`}>
-                  <span class="text-foreground">{t.cv.selfStudy.topics}: </span>
-                  {topics}
-                </p>
-              </li>
-            );
-          }
-          const { entry } = item;
-          const { data } = entry;
-          const text = localized(locale, 'education', entry.id);
-          return (
-            <li class="cv-entry">
-              <div class={row}>
-                <h3 class="font-semibold">
-                  {text('studyType', data.studyType)}
-                  {t.listSeparator}
-                  {text('area', data.area)}
-                </h3>
-                <p class={period} data-period>{formatPeriod(locale, data.period)}</p>
-              </div>
-              <p class="text-sm">{text('institution', data.institution)}</p>
-              {/* Only the statuses the period does not already say; see
-                  src/components/Education.astro. */}
-              {data.status !== 'completed' && (
-                <p class={muted} data-status={data.status}>
-                  {t.education.status[data.status]}
-                </p>
-              )}
-              {/* The course list is the record's, not the application's: it is
-                  the longest block on the page and the first thing the resume
-                  does without. */}
-              {!resume && data.courses && data.courses.length > 0 && (
-                <p class={`mt-2 leading-6 ${muted}`}>
-                  <span class="text-foreground">{t.education.courses}: </span>
-                  {data.courses.map((course, index) => text(`courses[${index}]`, course)).join(t.listSeparator)}
-                </p>
-              )}
-            </li>
-          );
-        })
-      }
-    </ol>
+    <h2 id="cv-summary" class="cv-heading">{t.cv.summary}</h2>
+    <p><Whole text={summary} /></p>
   </section>
 
   {
-    skills.length > 0 && (
-      <section aria-labelledby="cv-skills" data-cv-section="skills">
-        <h2 id="cv-skills" class={heading}>
-          {t.cv.skills}
-        </h2>
-        {resume ? (
-          // One line per group: the group's name and its keywords, which
-          // reads in a third of the height the columns take and still hands
-          // a parser every keyword whole.
-          <ul class="mt-3 space-y-1 text-sm leading-6">
-            {skills.map((entry) => {
-              const text = localized(locale, 'skills', entry.id);
-              return (
-                <li class="cv-entry">
-                  <span class="font-medium">{text('name', entry.data.name)}</span>
-                  {': '}
-                  <span class="text-muted-foreground">{entry.data.keywords.join(t.listSeparator)}</span>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          // Columns, not a grid of cells: each keyword stays whole, so
-          // extraction keeps it whatever order the columns come out in.
-          <ul class="cv-skills mt-3 columns-2 list-inside list-disc gap-x-8 text-sm leading-6 marker:text-primary sm:columns-3">
-            {keywords.map((keyword) => (
-              <li class="break-inside-avoid">{keyword}</li>
-            ))}
-          </ul>
-        )}
-      </section>
-    )
-  }
-
-  {/* One line per language, "name: level", in the resume's skills-line
-      markup on both variants: the section a Saudi screener and the national
-      employment platform look for, placed directly after the key skills on
-      the CV and the resume alike. It sits outside `tail` because its place
-      does not differ by variant. The English line ends with the test score
-      and its year, built by levelLine so the JSON document carries the
-      same string. */}
-  {
-    languages.length > 0 && (
-      <section aria-labelledby="cv-languages" data-cv-section="languages">
-        <h2 id="cv-languages" class={heading}>
-          {t.cv.languages}
-        </h2>
-        <ul class="mt-3 space-y-1 text-sm leading-6">
-          {languages.map((entry) => {
-            const text = localized(locale, 'languages', entry.id);
-            return (
-              <li class="cv-entry">
-                <span class="font-medium">{text('name', entry.data.name)}</span>
-                {': '}
-                <span class="text-muted-foreground">
-                  {levelLine(text('level', entry.data.level), entry.data.test, t.listSeparator)}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-    )
-  }
-
-  {
-    tail.map(
-      (section) =>
-        section.entries.length > 0 &&
-        (section.id === 'projects' ? (
-          <section aria-labelledby="cv-projects" data-cv-section="projects">
-            <h2 id="cv-projects" class={heading}>
-              {t.sections.projects}
-            </h2>
-            <ol class="mt-3 space-y-5">
-              {section.entries.map((entry) => {
-                const { data } = entry;
-                const text = localized(locale, 'projects', entry.id);
-                // As on the home page: only a public project shows its links,
-                // and here they are written out so they survive paper.
-                const links = data.visibility === 'public' ? (data.links ?? {}) : {};
-                const urls = [links.repository, links.live].filter((url): url is string => Boolean(url));
+    order.map((id) => (
+      <>
+        {id === 'skills' && skills.length > 0 && (
+          <section aria-labelledby="cv-skills" data-cv-section="skills">
+            <h2 id="cv-skills" class="cv-heading">{t.cv.skills}</h2>
+            <ul class="cv-skills">
+              {skills.map((entry) => {
+                const text = localized(locale, 'skills', entry.id);
                 return (
                   <li class="cv-entry">
-                    <div class={row}>
-                      <h3 class="font-semibold">{data.name}</h3>
-                      <p class={period} data-period>{formatPeriod(locale, data.period)}</p>
+                    <span class="cv-strong">{text('name', entry.data.name)}</span>
+                    {': '}
+                    <span>{entry.data.keywords.join(t.listSeparator)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
+        {id === 'experience' && (
+          <section aria-labelledby="cv-experience" data-cv-section="experience">
+            <h2 id="cv-experience" class="cv-heading">{t.cv.experience}</h2>
+            <ol>
+              {experience.map((entry) => {
+                const { data } = entry;
+                const text = localized(locale, 'experience', entry.id);
+                return (
+                  <li class="cv-entry">
+                    <div>
+                      <h3 class="cv-title">
+                        <bdi>
+                          {text('position', data.position)}
+                          {data.kind === 'training' && ` (${t.experience.training})`}
+                        </bdi>
+                      </h3>{' '}
+                      <p class="cv-period" data-period>{formatPeriod(locale, data.period)}</p>
                     </div>
-                    <p class={muted}>{text('role', data.role)}</p>
-                    <p class="mt-2 leading-6">{text('summary', data.summary)}</p>
-                    {/* The technologies and the repository are the record's,
-                        not the application's: two lines an entry, over the
-                        entries the content marks for the resume, which is a
-                        third of the page budget. Every technology is already
-                        in the key skills above, and the repository is on the
-                        home page and in resume.json. Both are on the CV,
-                        whole. */}
-                    {!resume && (
-                      <>
-                        <p class={`leading-6 ${muted}`}>
-                          <span class="text-foreground">{t.project.technologies}: </span>
-                          {data.technologies.join(t.listSeparator)}
-                        </p>
-                        {urls.length > 0 && (
-                          <p class="text-sm">
-                            {urls.map((url, index) => (
-                              <>
-                                {index > 0 && t.listSeparator}
-                                <a href={url} class={link}>
-                                  {url}
-                                </a>
-                              </>
-                            ))}
-                          </p>
-                        )}
-                      </>
+                    <p class="cv-meta">
+                      <span>{text('organisation', data.organisation)}</span>
+                      {t.listSeparator}
+                      {text('location', data.location)}
+                    </p>
+                    <p><Whole text={text('summary', data.summary)} /></p>
+                    {data.highlights.length > 0 && (
+                      <ul aria-label={t.experience.highlights} class="cv-points">
+                        {data.highlights.map((highlight, index) => (
+                          <li><Whole text={text(`highlights[${index}]`, highlight)} /></li>
+                        ))}
+                      </ul>
                     )}
                   </li>
                 );
               })}
             </ol>
           </section>
-        ) : (
-          // The certifications, one line each, which is what a reader scans
-          // and what a parser reads: every one on the CV, and on the resume
-          // whichever entries carry the marker.
-          <section aria-labelledby={`cv-${section.id}`} data-cv-section={section.id}>
-            <h2 id={`cv-${section.id}`} class={heading}>
-              {section.heading}
-            </h2>
-            <ul class="mt-3 space-y-1 text-sm leading-6">
-              {section.entries.map((entry) => {
+        )}
+
+        {id === 'education' && (
+          <section aria-labelledby="cv-education" data-cv-section="education">
+            <h2 id="cv-education" class="cv-heading">{t.nav.education}</h2>
+            <ol>
+              {timeline.map((item) => {
+                if (item.kind === 'courses') {
+                  return (
+                    <li class="cv-entry" data-self-study>
+                      <div>
+                        <h3 class="cv-title"><bdi>{t.cv.selfStudy.title}</bdi></h3>{' '}
+                        {item.period && (
+                          <p class="cv-period" data-period>
+                            {formatPeriod(locale, item.period)}
+                          </p>
+                        )}
+                      </div>
+                      <p class="cv-meta">{through(item.count)}</p>
+                      <p class="cv-list">
+                        <span>{t.cv.selfStudy.topics}: </span>
+                        {topics}
+                      </p>
+                    </li>
+                  );
+                }
+                const { entry } = item;
+                const { data } = entry;
+                const text = localized(locale, 'education', entry.id);
+                return (
+                  <li class="cv-entry">
+                    <div>
+                      <h3 class="cv-title">
+                        <bdi>
+                          {text('studyType', data.studyType)}
+                          {t.listSeparator}
+                          {text('area', data.area)}
+                        </bdi>
+                      </h3>{' '}
+                      <p class="cv-period" data-period>{formatPeriod(locale, data.period)}</p>
+                    </div>
+                    <p class="cv-meta">{text('institution', data.institution)}</p>
+                    {/* Only the statuses the period does not already say; see
+                        src/components/Education.astro. */}
+                    {data.status !== 'completed' && (
+                      <p class="cv-meta" data-status={data.status}>
+                        {t.education.status[data.status]}
+                      </p>
+                    )}
+                    {!resume && data.courses && data.courses.length > 0 && (
+                      <p class="cv-list">
+                        <span>{t.education.courses}: </span>
+                        {data.courses.map((course, index) => text(`courses[${index}]`, course)).join(t.listSeparator)}
+                      </p>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        )}
+
+        {id === 'languages' && languages.length > 0 && (
+          <section aria-labelledby="cv-languages" data-cv-section="languages">
+            <h2 id="cv-languages" class="cv-heading">{t.cv.languages}</h2>
+            {/* The English line ends with the test score and its year, built by
+                levelLine so the JSON document carries the same string. */}
+            <ul>
+              {languages.map((entry) => {
+                const text = localized(locale, 'languages', entry.id);
+                return (
+                  <li class="cv-entry">
+                    <span class="cv-strong">{text('name', entry.data.name)}</span>
+                    {': '}
+                    <span>{levelLine(text('level', entry.data.level), entry.data.test, t.listSeparator)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
+        {id === 'certifications' && certifications.length > 0 && (
+          <section aria-labelledby="cv-certifications" data-cv-section="certifications">
+            <h2 id="cv-certifications" class="cv-heading">{t.cv.certifications}</h2>
+            <ul>
+              {certifications.map((entry) => {
                 const { data } = entry;
                 const text = localized(locale, 'certificates', entry.id);
                 return (
                   <li class="cv-entry">
-                    <span class="font-medium">{text('name', data.name)}</span>
+                    <span class="cv-strong">{text('name', data.name)}</span>
                     {t.listSeparator}
-                    <span class="text-muted-foreground">
+                    <span>
                       {data.issuer}
                       {data.date && `${t.listSeparator}${formatDate(locale, data.date)}`}
                     </span>
@@ -515,7 +353,46 @@ const muted = 'text-sm text-muted-foreground';
               })}
             </ul>
           </section>
-        )),
-    )
+        )}
+
+        {id === 'projects' && projects.length > 0 && (
+          <section aria-labelledby="cv-projects" data-cv-section="projects">
+            <h2 id="cv-projects" class="cv-heading">{t.sections.projects}</h2>
+            <ol>
+              {projects.map((entry) => {
+                const { data } = entry;
+                const text = localized(locale, 'projects', entry.id);
+                // As on the home page: only a public project shows its links,
+                // and here they are written out so they survive paper.
+                const links = !resume && data.visibility === 'public' ? (data.links ?? {}) : {};
+                const urls = [links.repository, links.live].filter((url): url is string => Boolean(url));
+                return (
+                  <li class="cv-entry">
+                    <div>
+                      <h3 class="cv-title"><bdi>{data.name}</bdi></h3>{' '}
+                      <p class="cv-period" data-period>{formatPeriod(locale, data.period)}</p>
+                    </div>
+                    <p class="cv-meta">
+                      {text('role', data.role)}
+                      {urls.map((url) => (
+                        <>
+                          {t.listSeparator}
+                          <a href={url}><bdi>{url}</bdi></a>
+                        </>
+                      ))}
+                    </p>
+                    <p><Whole text={text('summary', data.summary)} /></p>
+                    <p class="cv-list">
+                      <span>{t.project.technologies}: </span>
+                      {data.technologies.join(t.listSeparator)}
+                    </p>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        )}
+      </>
+    ))
   }
 </article>

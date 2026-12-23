@@ -11,4 +11,8 @@ keywords:
   - "Node.js"
   - "HTML"
   - "CSS"
+backing:
+  CSS:
+    by: ["projects/rentable"]
+    how: "its interface is styled with Tailwind CSS, and GitHub counts the repository as partly CSS"
 order: 2
