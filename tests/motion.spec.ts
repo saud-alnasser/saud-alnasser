@@ -276,6 +276,9 @@ test.describe('the glide to a section', () => {
     expect(end, 'the page moved').toBeGreaterThan(start);
     expect(samples.some(({ y }) => y > start && y < end), 'a frame between the start and the end').toBe(true);
     for (const { t, y } of samples.filter(({ t }) => t >= 400)) expect(y, `scrollY at ${Math.round(t)}ms`).toBe(end);
+    // The heading rises into place once the observer reports, which on a busy
+    // machine is after the last sample, and the gap is read from it.
+    await inView(page, page.locator('#education'));
     const gap = await page.evaluate(() => document.getElementById('education')!.getBoundingClientRect().top - document.querySelector('body > header')!.getBoundingClientRect().bottom);
     expect(gap).toBeGreaterThanOrEqual(0);
     expect(gap).toBeLessThanOrEqual(24);
