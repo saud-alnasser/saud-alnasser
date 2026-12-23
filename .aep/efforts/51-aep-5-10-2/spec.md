@@ -20,8 +20,8 @@ way AEP does it (2026-12-23). AEP 5.10.2 writes them, and came out the same day.
 - What this repository ships does not change.
 
 # Checks
-- [ ] AEP's files are 5.10.2's, and `aep check` passes
-- [ ] `aep upgrade` lists nothing new
+- [x] AEP's files are 5.10.2's, and `aep check` passes: 118 artifacts, 0 failures, 0 warnings
+- [x] `aep upgrade` lists nothing new: it says nothing is left from an older release
 - [ ] The repository's own gate passes
 
 # Out of scope
