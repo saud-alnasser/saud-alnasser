@@ -72,7 +72,8 @@ as text on the documents.
   alone, with no text in it. The motion test names it as the one exception.
 
 - GitHub's runner found the name fitting its line on a 390 pixel phone by 0.7 of a pixel, so
-  rounding decided whether it broke. It has room at every phone width now, with a test. The phone
+  rounding decided whether it broke. It has room at every phone width now, with a test, and so has the name on the
+  CV and resume pages, which broke in two beside the QR code. The phone
   cases of `loading.spec.ts` place letters between pixels, as phones do; Linux at a desktop's
   density does not.
 - Review round 2 found that the bar's height, set as a custom property on the root, restyled the
@@ -108,7 +109,8 @@ middle one:
 | `/en/resume/` | 54 to 87 KB | 684 to 856 ms | 99 (91-129) to 0 ms | 0 to 0.004 |
 | `/ar/resume/` | 159 to 142 KB | 824 to 892 ms | 165 (146-171) to 0 (0-2) ms | 0.008 to 0.015 |
 
-**The redesign costs weight**: three of the four pages send more than before. A press shows on
+**The redesign costs weight**: three of the four pages send more than before, so the outcome's
+"loads less" holds against the prototype and not against the site it replaces. A press shows on
 the screen after about 77 ms on that phone, where the old filter took about 35 (48 presses each,
 54 to 141 against 11 to 57); its own script and layout take 7 to 10 ms, which is what the check
 above counts. An earlier table here named the cloth's first version `main` by mistake; the

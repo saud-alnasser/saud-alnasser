@@ -22,7 +22,9 @@
 }
 .cv-name {
   font-family: var(--font-display);
-  font-size: 2.5rem;
+  /* One line beside the code on a phone too; full size from there up and on
+     paper. */
+  font-size: clamp(1.45rem, calc((100vw - 9rem) * 0.135), 2.5rem);
   font-weight: 700;
   line-height: 1;
   /* Never tracked wider: past 0.025em a parser reads spaces between letters. */

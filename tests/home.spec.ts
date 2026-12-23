@@ -283,10 +283,10 @@ for (const locale of locales) {
 
   // The words and the cloth stand side by side on a desktop, the words where
   // the language reads from.
-  test(`the name on /${locale}/ is one line on every phone, with room to spare`, async ({ page }) => {
+  for (const path of [`/${locale}/`, `/${locale}/cv/`, `/${locale}/resume/`]) test(`the name on ${path} is one line on every phone, with room to spare`, async ({ page }) => {
+    await open(page, at(path));
     for (const width of [320, 360, 375, 390, 412, 430]) {
       await page.setViewportSize({ width, height: 844 });
-      await open(page, at(`/${locale}/`));
       const { needs, has } = await page.locator('h1').evaluate((heading) => {
         const has = heading.clientWidth;
         const line = heading.cloneNode(true) as HTMLElement;
