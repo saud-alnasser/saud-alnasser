@@ -29,7 +29,7 @@ resume landed right, since the faces are cached by then.
 - No limit in a test is loosened.
 
 # Checks
-- [x] A test opens each section's address with scroll anchoring off and the faces held back until after the jump, in both languages and at both sizes, finds the heading where it should stand, and fails without the change: `tests/section-address.spec.ts`, 20 addresses in both colour schemes; the 9 addresses that end off failed 54 times in 54 without it, by up to 89 px above the line, and all pass with it, three times over
+- [x] A test opens each section's address with scroll anchoring off and the faces held back until after the jump, in both languages and at both sizes, finds the heading where it should stand, and fails without the change: `tests/section-address.spec.ts`, 20 addresses in both colour schemes; the 9 addresses that end off failed 54 times in 54 without it, the heading up to 89 px behind the header, and all pass with it, three times over
 - [x] A test shows that a reader who scrolled before the faces came, and one who reloads further down, stay where they are: the wheel, the keyboard and a reload each have one, and each fails with its guard taken out
 - [x] `tests/navigation.spec.ts` passes with the faces held back 150 ms and 400 ms, where it failed before: at 300 ms 20 of its runs failed; now none does at 150 ms (2 rounds) or 400 ms (4 rounds, in which one page did not open because Windows had run out of sockets)
 - [x] Every other test that reads a position or a size before the page settled is found and waits too: the whole suite with the faces held back 300 ms failed in two files only, `tests/navigation.spec.ts` and `tests/education.spec.ts`; both wait now, and `tests/forwards.spec.ts`, which reads the same place, does as well
