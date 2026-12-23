@@ -120,6 +120,43 @@ test.describe('a reader who has moved is left where they are', () => {
     });
   }
 
+  // A tap on the status bar of a phone, or a screen reader, scrolls the page
+  // with no press, key or wheel for it to hear.
+  test('with no input the page can hear, before the faces arrive', async ({ page }) => {
+    await withoutAnchoring(page);
+    const letGo = await hold(page);
+    await page.goto(`${at('/ar/')}#education`, { waitUntil: 'commit' });
+    await jumpedInFallback(page, 'education');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await letGo();
+    expect(await scrollY(page)).toBe(0);
+  });
+
+  // A press counts by itself: the reader may be selecting text or opening
+  // something where they are.
+  test('by a press that scrolls nothing', async ({ page }) => {
+    await withoutAnchoring(page);
+    const letGo = await hold(page);
+    await page.goto(`${at('/ar/')}#education`, { waitUntil: 'commit' });
+    await jumpedInFallback(page, 'education');
+    const chosen = await scrollY(page);
+    await page.mouse.click(5, 600);
+    await letGo();
+    expect(await scrollY(page)).toBe(chosen);
+  });
+
+  // A link to highlighted text can name a section as well. The browser goes to
+  // the text, and hides that part of the address from the page.
+  test('at the text a link quotes, not at the section it also names', async ({ page }) => {
+    const quoted = page.locator('main').getByText('Mudaraj').first();
+    const letGo = await hold(page);
+    await page.goto(`${at('/en/')}#education:~:text=Mudaraj`);
+    await expect(quoted).toBeInViewport();
+    await letGo();
+    await expect(quoted).toBeInViewport();
+    await expect(page.locator('#education')).not.toBeInViewport();
+  });
+
   // On a reload the browser restores the reader's place, not the anchor's.
   test('on a reload further up the page', async ({ page }) => {
     await withoutAnchoring(page);
