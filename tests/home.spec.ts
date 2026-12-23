@@ -9,7 +9,7 @@ import { repository } from '../src/lib/paths';
 import { motifs } from '../src/lib/motifs';
 import { sections as sectionIds } from '../src/lib/sections';
 import { woven } from '../src/lib/woven';
-import { open, at, locales, type Locale } from './pages';
+import { at, laidOut, locales, open, type Locale } from './pages';
 
 // The home page, which holds the whole portfolio: the first screen with the
 // contact actions and the cloth, then Projects, Experience, Education,
@@ -88,6 +88,7 @@ for (const locale of locales) {
   test.describe(`the home page in ${locale}`, () => {
     test('reads as the first screen, then each section in turn', async ({ page }) => {
       await page.goto(at(`/${locale}/`));
+      await laidOut(page);
 
       await expect(page.locator('main h1')).toHaveText(profile.name[locale]);
       await expect(page.locator('.first-label')).toContainText(profile.label[locale]);
@@ -106,6 +107,7 @@ for (const locale of locales) {
       // docs/development.md says why, and what a reader who wants one does
       // instead.
       await page.goto(at(`/${locale}/`));
+      await laidOut(page);
       const text = await page.locator('body').innerText();
       expect(text, `the email address anywhere on /${locale}/`).not.toContain(profile.email);
       await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
@@ -132,6 +134,7 @@ for (const locale of locales) {
 
     test('offers the contact actions with icons and names', async ({ page }) => {
       await page.goto(at(`/${locale}/`));
+      await laidOut(page);
       const actions = page.locator('[data-contact-actions] a');
       await expect(actions).toHaveCount(2 + profile.profiles.length);
 
@@ -181,6 +184,7 @@ for (const locale of locales) {
 
     test('shows every skill group with its threads, each named and drawn', async ({ page }) => {
       await page.goto(at(`/${locale}/`));
+      await laidOut(page);
       const cards = page.locator('[data-skill-card]');
       await expect(cards).toHaveCount(skillEntries.length);
 
@@ -207,6 +211,7 @@ for (const locale of locales) {
     // was made with.
     test('says how it was made, and leads to the project it was made with', async ({ page }) => {
       await page.goto(at(`/${locale}/`));
+      await laidOut(page);
       const part = page.locator('section[aria-labelledby="draft"]');
       await expect(part.locator('h2')).toHaveText(woven[locale].draft);
       await expect(part).toContainText(woven[locale].draftText);
@@ -219,6 +224,7 @@ for (const locale of locales) {
     // finds by `data-section`.
     test('holds the five sections in order, each labelled by its heading', async ({ page }) => {
       await page.goto(at(`/${locale}/`));
+      await laidOut(page);
       const found = await page.locator('main [data-section]').evaluateAll((nodes) =>
         nodes.map((node) => ({
           id: node.id,
@@ -240,6 +246,7 @@ for (const locale of locales) {
 
     test('keeps every entry id an address can name', async ({ page }) => {
       await page.goto(at(`/${locale}/`));
+      await laidOut(page);
       for (const id of entryIds) await expect(page.locator(`main [id="${id}"]`), `#${id}`).toHaveCount(1);
     });
   });

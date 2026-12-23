@@ -77,6 +77,12 @@ export async function open(page: import('@playwright/test').Page, path: string) 
   await faces(page);
 }
 
+// Waits until every part of the home page is laid out, which happens once the
+// page is idle (`rest` in src/scripts/page.js). Read before it, `innerText` of a
+// part far below is empty.
+export const laidOut = (page: import('@playwright/test').Page) =>
+  expect(page.locator('html')).not.toHaveAttribute('data-parts-wait');
+
 // Waits until the browser has made its jump to an anchor, and for the faces.
 // The address changes and the page is there before the jump: read then, a
 // heading stands where it does on an unscrolled page. This only waits; what
