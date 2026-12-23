@@ -71,6 +71,11 @@ as text on the documents.
 - The opening weave runs 1.5 seconds, past the 400ms the site keeps to: once, on the cloth
   alone, with no text in it. The motion test names it as the one exception.
 
+- Review round 1 found three Important faults, all fixed with a test each: the cloth said a
+  technology was in no project where the record only knows that none lists it; the swatches
+  could be focused and pressed with no script; and a screen reader could miss the first answer.
+  Its Nits are fixed too, the skill groups' keywords back in the content's order among them.
+
 **Tests removed or changed, and why.** Behaviour that still exists kept its case.
 
 | File | What changed |

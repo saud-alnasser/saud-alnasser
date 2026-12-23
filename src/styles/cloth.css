@@ -182,7 +182,11 @@ html:lang(ar) .display {
   display: block;
   width: 100%;
   height: auto;
-  cursor: pointer;
+}
+@media (scripting: enabled) {
+  .cloth {
+    cursor: pointer;
+  }
 }
 .tags {
   display: none;
