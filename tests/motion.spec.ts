@@ -287,6 +287,7 @@ test.describe('the glide to a section', () => {
   test('is one step under reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(at('/en/'));
+    await settled(page);
     const { start, samples } = await glide(page, 'education');
     const end = samples.at(-1)!.y;
     expect(end).toBeGreaterThan(start);
