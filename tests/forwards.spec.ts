@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { at, belowHeader, forwards } from './pages';
+import { at, belowHeader, forwards, jumped } from './pages';
 
 // The addresses that were pages before the portfolio became one page: each,
 // followed bare or with one of the anchors it used to carry, ends on the home
@@ -25,6 +25,7 @@ test.describe('the old addresses with JavaScript disabled', () => {
         await page.waitForURL(`**${at(`/${locale}/`)}#${section}`);
         await expect(page.locator('html')).toHaveAttribute('lang', locale);
         await expect(page.locator(`main #${section}`)).toBeInViewport();
+        await jumped(page, section);
         await page.waitForTimeout(700);
         const gap = await belowHeader(page, section);
         expect(gap, `#${section} below the header`).toBeGreaterThanOrEqual(0);

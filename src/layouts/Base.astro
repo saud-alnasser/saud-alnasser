@@ -122,8 +122,9 @@ const link =
     <meta property="og:locale:alternate" content={localeInfo(other).ogLocale} />
     <!--
       The only script on the site. It applies a stored theme before first
-      paint, so the page never flashes the other palette, wires the theme
-      control once the document is parsed, closes the language menu and the
+      paint, so the page never flashes the other palette, aims at the
+      section the address names again once the bundled faces are in, wires the
+      theme control once the document is parsed, closes the language menu and the
       phone menu on Escape and on a click outside them, glides the home page
       to a section when a header link is pressed and marks the section being
       read, rises the headings and cards below the first screen into place as
@@ -159,6 +160,45 @@ const link =
         if (root.hasAttribute('data-home-page') && !below && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
           root.setAttribute('data-name-follows', '');
         }
+
+        // What the address names on this page, if anything. Read from the
+        // address, since `:target` may not match yet when the script runs; an
+        // anchor that is not a valid escape names nothing.
+        function named() {
+          try {
+            return location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+          } catch (error) {
+            return null;
+          }
+        }
+
+        // Aims at the section the address names again once the bundled faces
+        // are in. On a slow connection the browser has already jumped, with
+        // the page laid out in the fallback, and the faces then change the
+        // height of everything above the section. A browser with scroll
+        // anchoring makes up for that; Safari on iOS has none, and the heading
+        // ended under the header. Once the reader has moved, or where the
+        // browser restores a place they had, the page is left alone.
+        function aim() {
+          if (location.hash.length < 2 || !document.fonts || !document.fonts.addEventListener) return;
+          var visit = performance.getEntriesByType('navigation')[0];
+          if (visit && visit.type !== 'navigate') return;
+          var moved = false;
+          ['wheel', 'pointerdown', 'keydown', 'click', 'hashchange'].forEach(function (type) {
+            window.addEventListener(
+              type,
+              function () {
+                moved = true;
+              },
+              { passive: true },
+            );
+          });
+          document.fonts.addEventListener('loadingdone', function () {
+            var target = moved ? null : named();
+            if (target) target.scrollIntoView();
+          });
+        }
+        aim();
 
         function current() {
           return (
@@ -605,13 +645,7 @@ const link =
           if (typeof IntersectionObserver !== 'function') return;
           // Opened at an anchor, the page is already where the reader asked
           // to be, and a heading held low there would land under the header.
-          // Read from the address, since `:target` may not match yet here;
-          // an anchor that is not a valid escape names nothing.
-          var anchor = null;
-          try {
-            anchor = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
-          } catch (error) {}
-          if (anchor) return;
+          if (named()) return;
           if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
           var marked = document.querySelectorAll('[data-reveal]');
           if (!marked.length) return;

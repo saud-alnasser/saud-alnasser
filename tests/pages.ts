@@ -59,8 +59,16 @@ export const atFoot = (page: import('@playwright/test').Page) =>
   page.evaluate(() => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2);
 
 // Waits for the bundled faces. One that arrives late lays the page out again,
-// which moves a place already read or already scrolled to.
-export const faces = (page: import('@playwright/test').Page) => page.evaluate(async () => void (await document.fonts.ready));
+// which moves a place already read or already scrolled to. The browser asks for
+// a face only once it lays out text drawn in it, so the layout is read first:
+// before it, `ready` holds with nothing asked for.
+export const faces = (page: import('@playwright/test').Page) =>
+  page.evaluate(async () => {
+    do {
+      document.body.getBoundingClientRect();
+      await document.fonts.ready;
+    } while (document.fonts.status === 'loading');
+  });
 
 // Opens a page and waits for its faces.
 export async function open(page: import('@playwright/test').Page, path: string) {
