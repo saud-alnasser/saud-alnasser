@@ -57,6 +57,11 @@ and `[[efforts/35-the-owners-review/spec]]`.
   so content can never stay hidden.
 - **Fonts are preloaded.** Without it the Arabic pages shifted by 0.337 and
   scored 81; with it every page scored 99 or 100.
+- **A test that reads a place waits for the jump and the fonts first**: `open`,
+  `faces` and `jumped` in `tests/pages.ts`. The site does nothing about late
+  fonts itself. A script for Safari was built and dropped, since Safari never
+  fires `loadingdone` and has scroll anchoring from 27:
+  `[[efforts/52-section-address-late-fonts/spec]]`.
 - **Under reduced motion nothing moves at all**, and Playwright defaults to it.
 
 **Marks.**

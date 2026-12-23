@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { strings } from '../src/lib/i18n';
 import { sections } from '../src/lib/sections';
-import { at, belowHeader, locales, pages } from './pages';
+import { at, atFoot, belowHeader, jumped, locales, open, pages } from './pages';
 
 // The header as the way around the one page: it stays on screen however far
 // the page is scrolled, it names the home page's five sections on every page,
@@ -23,13 +23,11 @@ const sizes = [
 
 const toFoot = (page: Page) => page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
 
-const atFoot = (page: Page) =>
-  page.evaluate(() => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2);
-
 // Where a section link leaves its heading: just below the header, or, when
 // the page ends before the heading can come up that far, anywhere below the
 // header with the page at its foot.
 async function arrived(page: Page, id: string) {
+  await jumped(page, id);
   const gap = await belowHeader(page, id);
   expect(gap, `#${id} below the header`).toBeGreaterThanOrEqual(0);
   if (gap > 24) expect(await atFoot(page), `#${id} lower than just below the header only at the foot`).toBe(true);
@@ -54,7 +52,7 @@ for (const { width, height, phone } of sizes) {
 
     for (const path of pages) {
       test(`${path} keeps the header in view at its foot`, async ({ page }) => {
-        await page.goto(path);
+        await open(page, path);
         await toFoot(page);
         expect(await page.evaluate(() => window.scrollY), `${path} scrolls`).toBeGreaterThan(0);
         const header = (await page.locator('body > header').boundingBox())!;
@@ -69,7 +67,7 @@ for (const { width, height, phone } of sizes) {
       for (const id of sections) {
         for (const from of ['top', 'foot'] as const) {
           test(`${home} brings #${id} up under the header from the ${from}`, async ({ page }) => {
-            await page.goto(home);
+            await open(page, home);
             if (from === 'foot') await toFoot(page);
             const before = await page.evaluate(() => window.scrollY);
             await (await sectionLink(page, phone, id)).click();
@@ -86,7 +84,7 @@ for (const { width, height, phone } of sizes) {
       // sections, and the document's own link is the current page.
       for (const document of ['cv', 'resume'] as const) {
         test(`/${locale}/${document}/ leads to each section of the home page`, async ({ page }) => {
-          await page.goto(at(`/${locale}/${document}/`));
+          await open(page, at(`/${locale}/${document}/`));
           for (const id of sections) {
             await expect(await sectionLink(page, phone, id)).toHaveAttribute('href', `${home}#${id}`);
           }
@@ -104,7 +102,7 @@ for (const { width, height, phone } of sizes) {
 test('names the five sections in each language, in order', async ({ page }) => {
   for (const locale of locales) {
     const t = strings[locale];
-    await page.goto(at(`/${locale}/`));
+    await open(page, at(`/${locale}/`));
     await expect(page.locator('body > header > div > nav a[data-section-link]')).toHaveText(sections.map((id) => t.nav[id]));
   }
 });
@@ -128,7 +126,7 @@ for (const { width, height, phone } of sizes) {
       for (const id of sections) {
         for (const from of ['top', 'foot'] as const) {
           test(`${home} takes #${id} up under the header from the ${from} and marks it`, async ({ page }) => {
-            await page.goto(home);
+            await open(page, home);
             if (from === 'foot') await toFoot(page);
             const before = await page.evaluate(() => window.scrollY);
             await (await sectionLink(page, phone, id)).click();
@@ -145,7 +143,7 @@ for (const { width, height, phone } of sizes) {
       }
 
       test(`${home} marks each section as it is scrolled to by hand, and Skills at the foot`, async ({ page }) => {
-        await page.goto(home);
+        await open(page, home);
         await expect.poll(() => current(page)).toEqual(['bar:about', 'menu:about']);
         for (const id of sections) {
           await page.evaluate((id) => {
@@ -164,7 +162,7 @@ for (const { width, height, phone } of sizes) {
 
 test.describe('what the script leaves to the browser', () => {
   test('a modified press on a section link', async ({ page }) => {
-    await page.goto(at('/en/'));
+    await open(page, at('/en/'));
     await page.evaluate(() => {
       document.addEventListener('click', (event) => {
         (window as unknown as { prevented: boolean }).prevented = event.defaultPrevented;
@@ -177,9 +175,10 @@ test.describe('what the script leaves to the browser', () => {
   });
 
   test('a press on a section link on a document page', async ({ page }) => {
-    await page.goto(at('/en/cv/'));
+    await open(page, at('/en/cv/'));
     await page.locator('body > header > div > nav a[data-section-link="projects"]').click();
     await expect(page).toHaveURL(`${at('/en/')}#projects`);
+    await jumped(page, 'projects');
     const gap = await belowHeader(page, 'projects');
     expect(gap).toBeGreaterThanOrEqual(0);
     expect(gap).toBeLessThanOrEqual(24);
@@ -192,7 +191,7 @@ test.describe('what the script leaves to the browser', () => {
 // which shows over the header by design; with fewer cards than presses it
 // gets there before the presses run out.
 test('keeps every element focused by Shift+Tab from the foot clear of the header', async ({ page }) => {
-  await page.goto(at('/en/'));
+  await open(page, at('/en/'));
   await page.locator('footer summary').focus();
   for (let press = 0; press < 60; press += 1) {
     await page.keyboard.press('Shift+Tab');
@@ -220,7 +219,7 @@ for (const { width, height, phone } of sizes) {
 
     for (const id of sections) {
       test(`/en/cv/ opens #${id} of the home page below the header`, async ({ page }) => {
-        await page.goto(at('/en/cv/'));
+        await open(page, at('/en/cv/'));
         await (await sectionLink(page, phone, id)).click();
         await expect(page).toHaveURL(`${at('/en/')}#${id}`);
         await page.waitForTimeout(700);
@@ -235,7 +234,7 @@ for (const { width, height, phone } of sizes) {
 test('a malformed anchor leaves the page working', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto(`${at('/en/')}#%`);
+  await open(page, `${at('/en/')}#%`);
   await expect(page.locator('[data-filter]')).toBeVisible();
   await page.locator('[data-theme-toggle]').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', /light|dark/);
@@ -272,7 +271,7 @@ for (const { width, height } of sizes) {
       test(`${home} hides the name at the top, shows it past the heading, and hides it again on return`, async ({
         page,
       }) => {
-        await page.goto(home);
+        await open(page, home);
         await expect.poll(() => nameState(page)).toEqual(hidden);
 
         // Nothing at the top reaches it by Tab: the first stops pass it by.
@@ -293,7 +292,7 @@ for (const { width, height } of sizes) {
     }
 
     test(`${at('/en/cv/')} shows the name at the top`, async ({ page }) => {
-      await page.goto(at('/en/cv/'));
+      await open(page, at('/en/cv/'));
       await expect.poll(() => nameState(page)).toEqual(shown);
     });
   });
@@ -303,7 +302,7 @@ test.describe('the header name where the script does not take it over', () => {
   test.describe('under reduced motion', () => {
     test.use({ reducedMotion: 'reduce' });
     test(`${at('/en/')} shows the name at the top`, async ({ page }) => {
-      await page.goto(at('/en/'));
+      await open(page, at('/en/'));
       expect(await nameState(page)).toEqual(shown);
     });
   });
@@ -311,7 +310,7 @@ test.describe('the header name where the script does not take it over', () => {
   test.describe('with JavaScript disabled', () => {
     test.use({ javaScriptEnabled: false, reducedMotion: 'no-preference' });
     test(`${at('/en/')} shows the name at the top`, async ({ page }) => {
-      await page.goto(at('/en/'));
+      await open(page, at('/en/'));
       const style = await page.locator(homeName).evaluate((element) => getComputedStyle(element).visibility);
       expect(style).toBe('visible');
     });
@@ -333,20 +332,20 @@ test.describe('the header name before the page has finished loading, with motion
         }
       });
     });
-    await page.goto(at('/en/'));
+    await open(page, at('/en/'));
     expect(await page.evaluate(() => (window as unknown as { followsAtParse: boolean }).followsAtParse)).toBe(true);
     await expect.poll(() => nameState(page)).toEqual(hidden);
   });
 
   test(`${at('/en/cv/')} marks nothing, since it has no first screen to follow`, async ({ page }) => {
-    await page.goto(at('/en/cv/'));
+    await open(page, at('/en/cv/'));
     await expect(page.locator('html')).not.toHaveAttribute('data-name-follows');
   });
 
   // A reader who has tabbed to the name and then scrolls back to the top
   // keeps it, and keeps focus on it.
   test(`${at('/en/')} keeps the name while it holds focus`, async ({ page }) => {
-    await page.goto(at('/en/'));
+    await open(page, at('/en/'));
     await page.locator('h2#experience').evaluate((element) => element.scrollIntoView());
     await expect.poll(() => nameState(page)).toEqual(shown);
     await page.locator(homeName).focus();
@@ -372,7 +371,7 @@ test.describe('the header name on a page opened at a section, with motion allowe
         }
       });
     });
-    await page.goto(`${at('/en/')}#projects`);
+    await open(page, `${at('/en/')}#projects`);
     expect(await page.evaluate(() => (window as unknown as { followsAtParse: boolean }).followsAtParse)).toBe(false);
     await expect.poll(() => nameState(page)).toEqual(shown);
     await expect(page.locator('html')).toHaveAttribute('data-name-follows', '');

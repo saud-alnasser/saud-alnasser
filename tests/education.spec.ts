@@ -5,7 +5,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { parse as parseYaml } from 'yaml';
 import { lowContrastPairs } from './contrast';
-import { at, locales } from './pages';
+import { at, jumped, locales } from './pages';
 import { fill, formatPeriod, plural, strings, type Locale } from '../src/lib/i18n';
 import { byDateAscending, byDateDescending, byStartAscending } from '../src/lib/order';
 import { isCertification, isCourse } from '../src/lib/shown';
@@ -163,6 +163,7 @@ for (const locale of locales) {
     // lands on the node, clear of the header and on screen.
     test('lands an address ending in #courses on the node, below the header', async ({ page }) => {
       await page.goto(`${url}#courses`);
+      await jumped(page, 'courses');
       await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
       const found = await page.locator(node).evaluate((element) => ({
         top: element.getBoundingClientRect().top,

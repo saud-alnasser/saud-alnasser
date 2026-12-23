@@ -3,6 +3,7 @@
 // palette values they assert on, taken from src/styles/global.css so a
 // failure names the colour that was expected.
 
+import { expect } from '@playwright/test';
 import { base } from '../astro.config.mjs';
 import { forwards as forwarded } from '../src/lib/forwards';
 import { joinBase } from '../src/lib/paths';
@@ -52,6 +53,41 @@ export const belowHeader = (page: import('@playwright/test').Page, id: string) =
     const header = document.querySelector('body > header')!.getBoundingClientRect();
     return document.getElementById(id)!.getBoundingClientRect().top - header.bottom;
   }, id);
+
+// Whether the page is scrolled as far as it goes.
+export const atFoot = (page: import('@playwright/test').Page) =>
+  page.evaluate(() => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2);
+
+// Waits for the bundled faces. One that arrives late lays the page out again,
+// which moves a place already read or already scrolled to. The browser asks for
+// a face only once it lays out text drawn in it, so the layout is read first:
+// before it, `ready` holds with nothing asked for.
+export const faces = (page: import('@playwright/test').Page) =>
+  page.evaluate(async () => {
+    do {
+      document.body.getBoundingClientRect();
+      await document.fonts.ready;
+    } while (document.fonts.status === 'loading');
+  });
+
+// Opens a page and waits for its faces.
+export async function open(page: import('@playwright/test').Page, path: string) {
+  await page.goto(path);
+  await faces(page);
+}
+
+// Waits until the browser has made its jump to an anchor, and for the faces.
+// The address changes and the page is there before the jump: read then, a
+// heading stands where it does on an unscrolled page. This only waits; what
+// the place must be is for the caller to read and judge afterwards.
+export async function jumped(page: import('@playwright/test').Page, id: string) {
+  await expect(async () => {
+    const gap = await belowHeader(page, id);
+    expect(gap).toBeGreaterThanOrEqual(0);
+    if (gap > 24) expect(await atFoot(page)).toBe(true);
+  }, `the jump to #${id}`).toPass({ timeout: 5_000 });
+  await faces(page);
+}
 
 // The `--background` token of each palette, as a browser reports it.
 export const background = {
