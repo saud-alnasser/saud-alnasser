@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: implemented
 title: Browser tests wait for the page
 effort: medium
 time: "1h (a small script change, its tests, one review round and two gate runs), then 2h (both review rounds found real cases the first fix missed, and its check was replaced)"
@@ -8,6 +8,7 @@ grants: own
 reviewed: 08ea48128f88dd40e2220a5b453cabab6d6d6c26
 rounds: 2
 review: "3 readings, the last outside the two rounds: it found that the site script did nothing in Safari, so the script and its tests were taken out; the test fixes stand, with no limit loosened"
+took: 1h 43m
 ---
 
 # Outcome
