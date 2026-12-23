@@ -110,6 +110,15 @@ html:lang(ar) .display {
   margin-block-start: 1.5rem;
   align-items: center;
 }
+/* Arabic's four never fit one line of a phone. Two even rows, so none hops
+   from one to the other as its face arrives. */
+@media (width < 30rem) {
+  html:lang(ar) .actions {
+    display: grid;
+    grid-template-columns: max-content max-content;
+    justify-content: start;
+  }
+}
 .action {
   display: inline-flex;
   align-items: center;
