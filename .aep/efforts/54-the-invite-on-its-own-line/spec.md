@@ -7,6 +7,8 @@ time: "30m (one style rule and its test; most of it is waiting for CI)"
 merge: auto             # the human's usual answer for this project, written by aep open
 bypass: allowed          # the human's usual answer for this project, written by aep open
 product: effort           # the human's usual answer for this project, written by aep open
+reviewed: 299be7ffd4a746c3d4795333c1280c6be3abc380
+rounds: 1
 ---
 
 # Outcome
