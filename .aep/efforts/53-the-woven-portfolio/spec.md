@@ -50,7 +50,10 @@ The prototype's record says what was tried, mended and measured.
 - [x] Nothing private is in the built site, the PDFs, their metadata, the JSON Resume, the pictures, the diff or the pull request: a scan of each, and `pnpm scan:history`
 - [x] No test of behaviour that still exists was dropped: each removed or changed case is named with why
 - [x] The repository's gate passes, and CI on the pull request
-- [ ] After the merge, the live site serves it: `scripts/check-live.sh`
+
+**After the merge**, not a check, since only a merge can show it: the live site serves this build,
+asked with `scripts/check-live.sh` (the deploy runs it too), and both home pages, the form and
+the four PDFs are looked at there.
 
 # Out of scope
 New content, the README, an address of its own for the site, writing the LinkedIn address
