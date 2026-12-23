@@ -23,7 +23,7 @@ way AEP does it (2026-12-23). AEP 5.10.2 writes them, and came out the same day.
 - [x] AEP's files are 5.10.2's, and `aep check` passes: 118 artifacts, 0 failures, 0 warnings
 - [x] `aep upgrade` lists nothing new: it says nothing is left from an older release
 - [x] The test of the glide to a section no longer depends on how busy the machine is: with the page's observer held back 900 ms the old test reads 27 px and fails, as it did in this effort's first gate run, and the new one passes, in both colour schemes
-- [ ] The repository's own gate passes
+- [x] The repository's own gate passes: on this machine, 2026-12-23, in 99 s: the history scan, the type check, the build and all 1,084 browser tests, after a first run that failed on the one test above
 
 # Out of scope
 Anything outside `.aep/`, but for the one test the gate stopped on.
