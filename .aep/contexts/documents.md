@@ -3,6 +3,7 @@ paths:
   - src/components/CvDocument.astro
   - src/components/DocumentForm.astro
   - src/components/QrCode.astro
+  - src/styles/document.css
   - src/content/profile.yaml
   - scripts/render-pdf.mjs
   - scripts/check-dist.mjs
@@ -44,9 +45,9 @@ other way was turned down. Dates are when Saud decided. The full record is in
   none tried shaped Arabic.
 - **A period is years only, with a plain hyphen**: resume parsers read
   `2022-2026` as a range, and it keeps its direction in Arabic.
-- **A parser may misread the resume's project dates** in `pdftotext -layout`.
-  Saud accepted this on 2026-09-10; moving them would make the two documents
-  differ.
+- **A period follows its title on the same line**, on both documents. Set at the
+  far edge it reads as a second column, and `pdftotext -layout` parted a
+  project from its dates.
 
 **Contact details and profiles.**
 

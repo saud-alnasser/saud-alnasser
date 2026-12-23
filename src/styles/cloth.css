@@ -499,9 +499,6 @@ html:lang(ar) .draft {
   cursor: pointer;
   font-weight: 700;
 }
-[data-picking] {
-  scroll-padding-bottom: calc(var(--picked-height, 7rem) + 1rem);
-}
 @media print {
   .picked:not([hidden]) {
     display: none;

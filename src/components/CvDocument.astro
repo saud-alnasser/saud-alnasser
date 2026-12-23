@@ -58,8 +58,8 @@ import Whole from './Whole.astro';
 interface Props {
   locale: Locale;
   // Which document this is. The resume adds `cv-compact` to the article,
-  // which is what the tighter print size, the 10mm page box, and the tighter
-  // gaps between entries are keyed on.
+  // which is what its own page box and the tighter gaps between entries are
+  // keyed on.
   variant: 'cv' | 'resume';
 }
 

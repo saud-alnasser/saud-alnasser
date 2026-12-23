@@ -420,7 +420,7 @@ details[open] > summary .fold-chevron {
 
 /*
  * The document pages, the CV and the resume as one pair: black text, one column
- * of real text, and one dark blue on the section headings and the links
+ * of real text, and one dark blue on the section headings
  * (src/styles/document.css). Nothing inside the document declares a background
  * colour, so none of it needs `print-color-adjust` and what prints does not
  * depend on the reader's background-graphics setting (tests/theme.spec.ts

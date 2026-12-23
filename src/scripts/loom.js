@@ -167,8 +167,12 @@ cloth.addEventListener('pointerleave', () => {
   pointer.hidden = true;
 });
 
-// A jump and the focus stop clear of the bar, whatever its height.
-new ResizeObserver(() => root.style.setProperty('--picked-height', `${bar.offsetHeight}px`)).observe(bar);
+// A jump and the focus stop clear of the bar, whatever its height. It is set on
+// the root itself, not through a custom property: that would inherit, and
+// restyle the whole page a second time on every pick.
+new ResizeObserver(() => {
+  root.style.scrollPaddingBottom = bar.hidden ? '' : `calc(${bar.offsetHeight}px + 1rem)`;
+}).observe(bar);
 
 for (const buttons of swatches.values()) for (const button of buttons) button.disabled = false;
 for (const element of document.querySelectorAll('[data-needs-script]')) element.hidden = false;

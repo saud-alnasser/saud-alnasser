@@ -50,9 +50,13 @@ for (const { width, height } of [{ width: 1440, height: 900 }, { width: 390, hei
     for (const path of pages) {
       test(`${path} holds still as its faces arrive`, async ({ page }) => {
         await page.addInitScript(() => {
-          const shifts = ((window as unknown as { shifts: number[] }).shifts = []);
+          type Shift = PerformanceEntry & { value: number; sources: { node: Node | null; previousRect: DOMRect; currentRect: DOMRect }[] };
+          const shifts: { value: number; moved: string[] }[] = ((window as unknown as { shifts: unknown }).shifts = [] as never);
           new PerformanceObserver((list) => {
-            for (const entry of list.getEntries()) (shifts as number[]).push((entry as PerformanceEntry & { value: number }).value);
+            for (const { value, sources } of list.getEntries() as Shift[]) {
+              const moved = sources.map(({ node, previousRect: was, currentRect: is }) => `${node?.textContent?.trim().slice(0, 24)}: ${was.y}+${was.height} to ${is.y}+${is.height}`);
+              shifts.push({ value, moved });
+            }
           }).observe({ type: 'layout-shift', buffered: true });
         });
         // Every face held back until the page has been painted without it.
@@ -68,8 +72,14 @@ for (const { width, height } of [{ width: 1440, height: 900 }, { width: 390, hei
         release();
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(200);
-        const shift = await page.evaluate(() => (window as unknown as { shifts: number[] }).shifts.reduce((sum, value) => sum + value, 0));
-        expect(shift, `how far ${path} moves`).toBeLessThanOrEqual(0.05);
+        // What moved, and which stand-ins this machine has: a failure on
+        // another machine cannot be looked at, so it has to say.
+        const { shifts, standIns } = await page.evaluate(() => ({
+          shifts: (window as unknown as { shifts: { value: number; moved: string[] }[] }).shifts,
+          standIns: [...document.fonts].filter((face) => face.family.includes('fallback')).map((face) => `${face.family} ${face.weight} ${face.status}`),
+        }));
+        const shift = shifts.reduce((sum, { value }) => sum + value, 0);
+        expect(shift, `how far ${path} moves: ${JSON.stringify({ shifts, standIns })}`).toBeLessThanOrEqual(0.05);
       });
     }
   });

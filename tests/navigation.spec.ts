@@ -26,15 +26,15 @@ const toFoot = (page: Page) => page.evaluate(() => window.scrollTo(0, document.d
 // Where a section link leaves its heading: just below the header, or, when
 // the page ends before the heading can come up that far, anywhere below the
 // header with the page at its foot.
-async function arrived(page: Page, id: string) {
-  await jumped(page, id);
+async function arrived(page: Page, id: string, { top = false } = {}) {
+  await jumped(page, id, { top });
   const gap = await belowHeader(page, id);
   expect(gap, `#${id} below the header`).toBeGreaterThanOrEqual(0);
   if (gap <= 24) return;
   // The first section is the page's first screen, so the script's glide leads
   // to the very top, the heading where the page opens with it; the browser's
   // own jump leaves it just below the header, as any other.
-  if (id === sections[0]) expect(await page.evaluate(() => window.scrollY), `#${id} is the top of the page`).toBe(0);
+  if (top && id === sections[0]) expect(await page.evaluate(() => window.scrollY), `#${id} is the top of the page`).toBe(0);
   else expect(await atFoot(page), `#${id} lower than just below the header only at the foot`).toBe(true);
 }
 
@@ -78,7 +78,7 @@ for (const { width, height, phone } of sizes) {
             const before = await page.evaluate(() => window.scrollY);
             await (await sectionLink(page, phone, id)).click();
             await expect(page).toHaveURL(new RegExp(`#${id}$`));
-            await arrived(page, id);
+            await arrived(page, id, { top: true });
             if (moves(id, from)) {
               expect(await page.evaluate(() => window.scrollY), `the page moved to #${id}`).not.toBe(before);
             }
@@ -138,7 +138,7 @@ for (const { width, height, phone } of sizes) {
             await (await sectionLink(page, phone, id)).click();
             await expect(page).toHaveURL(`${home}#${id}`);
             await expect(page.locator(`#${id}`)).toBeFocused();
-            await arrived(page, id);
+            await arrived(page, id, { top: true });
             if (moves(id, from)) {
               expect(await page.evaluate(() => window.scrollY), `the page moved to #${id}`).not.toBe(before);
             }

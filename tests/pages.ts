@@ -81,12 +81,16 @@ export async function open(page: import('@playwright/test').Page, path: string) 
 // The address changes and the page is there before the jump: read then, a
 // heading stands where it does on an unscrolled page. This only waits; what
 // the place must be is for the caller to read and judge afterwards.
-export async function jumped(page: import('@playwright/test').Page, id: string) {
+//
+// `top` is for a press on the home page itself, where the script leads the
+// first section's link to the very top. The browser's own jump never does, so
+// without it a page still at its top has not jumped.
+export async function jumped(page: import('@playwright/test').Page, id: string, { top = false } = {}) {
   await expect(async () => {
     const gap = await belowHeader(page, id);
     expect(gap).toBeGreaterThanOrEqual(0);
-    // The first section's link may lead to the very top instead.
-    if (gap > 24 && !(id === sections[0] && (await page.evaluate(() => window.scrollY)) === 0)) expect(await atFoot(page)).toBe(true);
+    const led = top && id === sections[0] && (await page.evaluate(() => window.scrollY)) === 0;
+    if (gap > 24 && !led) expect(await atFoot(page)).toBe(true);
   }, `the jump to #${id}`).toPass({ timeout: 5_000 });
   await faces(page);
 }
