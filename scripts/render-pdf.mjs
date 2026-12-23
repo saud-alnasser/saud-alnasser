@@ -59,6 +59,11 @@ const dist = path.join(root, 'dist');
 const artifacts = path.join(root, '.artifacts');
 const locales = ['en', 'ar'];
 
+// A stand-in from the reader's own machine (src/layouts/Base.astro), drawn only
+// until the bundled face is in. A machine without it has nothing to stand in,
+// which is no fault: the runner has no Arial. A bundled face still has to load.
+const standsIn = (face) => /\bfallback\b/.test(face.family);
+
 // The fonts pdf.js substitutes for the fourteen standard ones a PDF may use
 // without embedding, as scripts/certificate-previews.mjs finds them: a
 // directory path with a forward slash at the end whatever the platform's
@@ -315,7 +320,7 @@ async function render(browser, at, locale, output) {
       await document.fonts.ready;
       return [...document.fonts].map((face) => ({ family: face.family, weight: face.weight, status: face.status }));
     });
-    const failed = fonts.filter((face) => face.status === 'error');
+    const failed = fonts.filter((face) => face.status === 'error' && !standsIn(face));
     if (failed.length > 0) {
       const names = failed.map((face) => `${face.family} ${face.weight}`).join(', ');
       throw new RenderFailure('font-not-loaded', `${route}: ${names} failed to load`);
@@ -360,7 +365,7 @@ async function render(browser, at, locale, output) {
     }
   }
   refuseNearMiss(`${locale} published`, counts);
-  const loaded = fonts.filter((face) => face.status === 'loaded').map((face) => `${face.family} ${face.weight}`);
+  const loaded = fonts.filter((face) => face.status === 'loaded' && !standsIn(face)).map((face) => `${face.family} ${face.weight}`);
   const pages = counts.map(describe).join(', ');
   return `${path.relative(root, file)}: ${size} bytes${pages ? `, ${pages}` : ''}${loaded.length > 0 ? `, fonts ${loaded.join(', ')}` : ''}`;
 }
@@ -529,7 +534,7 @@ async function renderFilled(browser, at, locale, output) {
       await document.fonts.ready;
       return [...document.fonts].map((face) => ({ family: face.family, weight: face.weight, status: face.status }));
     });
-    const failed = fonts.filter((face) => face.status === 'error');
+    const failed = fonts.filter((face) => face.status === 'error' && !standsIn(face));
     if (failed.length > 0) {
       const names = failed.map((face) => `${face.family} ${face.weight}`).join(', ');
       throw new RenderFailure('font-not-loaded', `${route}: ${names} failed to load`);

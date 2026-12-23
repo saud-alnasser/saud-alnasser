@@ -65,12 +65,14 @@ const faces = [
   // Bold Arabic is Kufam, which the page already has for its headings.
   face('Noto Naskh Arabic', 'Kufam-Arabic', '600 900', arabicRange),
   // What shows until a face arrives, at that face's width, so its arrival
-  // moves nothing: the ratios are the site's own words measured against Arial's, the display face by the name, which must break where the name will.
-  '@font-face{font-family:"Source Sans 3 fallback";src:local("Arial"),local("Roboto");size-adjust:93.3%;unicode-range:U+0-5FF,U+2000-206F}',
-  '@font-face{font-family:"Kufam fallback";font-weight:600 900;src:local("Arial Bold"),local("Arial"),local("Roboto");size-adjust:104.5%}',
-  `@font-face{font-family:"Naskh fallback";src:local("Arial"),local("Roboto");size-adjust:110%;unicode-range:${arabicRange}}`,
-  `@font-face{font-family:"Kufam fallback";font-weight:400;src:local("Arial"),local("Roboto");size-adjust:140%;unicode-range:${arabicRange}}`,
-  `@font-face{font-family:"Kufam fallback";font-weight:600 900;src:local("Arial Bold"),local("Arial"),local("Roboto");size-adjust:155%;unicode-range:${arabicRange}}`,
+  // moves nothing: the ratios are the site's own words measured against
+  // Arial's, the display face by the name, which must break where the name
+  // will. Liberation Sans is Arial's width for width on Linux.
+  '@font-face{font-family:"Source Sans 3 fallback";src:local("Arial"),local("Liberation Sans"),local("Roboto");size-adjust:93.3%;unicode-range:U+0-5FF,U+2000-206F}',
+  '@font-face{font-family:"Kufam fallback";font-weight:600 900;src:local("Arial Bold"),local("Liberation Sans Bold"),local("Arial"),local("Roboto");size-adjust:104.5%}',
+  `@font-face{font-family:"Naskh fallback";src:local("Arial"),local("Liberation Sans"),local("Roboto");size-adjust:110%;unicode-range:${arabicRange}}`,
+  `@font-face{font-family:"Kufam fallback";font-weight:400;src:local("Arial"),local("Liberation Sans"),local("Roboto");size-adjust:140%;unicode-range:${arabicRange}}`,
+  `@font-face{font-family:"Kufam fallback";font-weight:600 900;src:local("Arial Bold"),local("Liberation Sans Bold"),local("Arial"),local("Roboto");size-adjust:155%;unicode-range:${arabicRange}}`,
 ].join('');
 
 // The footer's line: the copyright in the year the site was built, which is
