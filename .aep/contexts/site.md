@@ -57,12 +57,11 @@ and `[[efforts/35-the-owners-review/spec]]`.
   so content can never stay hidden.
 - **Fonts are preloaded.** Without it the Arabic pages shifted by 0.337 and
   scored 81; with it every page scored 99 or 100.
-- **A section address is aimed at twice.** On a slow, uncached visit the browser
-  jumps in the fallback face, and the bundled faces then move the page. Safari on
-  iOS has no scroll anchoring to make up for it, so `aim()` in
-  `src/layouts/Base.astro` goes to the section again once they are in, unless the
-  reader moved, the link quotes a text, or the browser restored their place. A test that reads a place
-  waits for both first: `open`, `faces` and `jumped` in `tests/pages.ts`.
+- **A test that reads a place waits for the jump and the fonts first**: `open`,
+  `faces` and `jumped` in `tests/pages.ts`. The site does nothing about late
+  fonts itself. A script for Safari was built and dropped, since Safari never
+  fires `loadingdone` and has scroll anchoring from 27:
+  `[[efforts/52-section-address-late-fonts/spec]]`.
 - **Under reduced motion nothing moves at all**, and Playwright defaults to it.
 
 **Marks.**
