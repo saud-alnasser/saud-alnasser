@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: implemented
 title: The invite on its own line
 effort: low
 role: ui
@@ -10,6 +10,7 @@ product: effort           # the human's usual answer for this project, written b
 reviewed: 299be7ffd4a746c3d4795333c1280c6be3abc380
 review: 1 round, nothing found
 rounds: 1
+took: 15m
 ---
 
 # Outcome

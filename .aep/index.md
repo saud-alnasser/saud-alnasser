@@ -99,5 +99,4 @@ Start at [[protocol]]. One line per artifact: load it when its line applies.
 
 ## Efforts
 
-- [[efforts/54-the-invite-on-its-own-line/spec]] (accepted)
-- 28 implemented, under efforts/
+- 29 implemented, under efforts/
