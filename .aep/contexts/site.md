@@ -67,6 +67,11 @@ logos, tiles, the filter and the reveal.
 - **The parts far below wait until the page is idle**, since laying out their
   text is what blocked a phone longest. A jump lays them out first, and a page
   opened at an anchor or by a reload never waits.
+- **A test that reads a place waits for the jump and the fonts first**: `open`,
+  `faces` and `jumped` in `tests/pages.ts`. The site does nothing about late
+  fonts by script. One for Safari was built and dropped, since Safari never
+  fires `loadingdone` and has scroll anchoring from 27:
+  `[[efforts/52-section-address-late-fonts/spec]]`.
 - **Measure two builds in alternation.** Runs of one and then the other called a
   change faster that was not.
 

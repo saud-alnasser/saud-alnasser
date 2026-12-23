@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { sections } from '../src/lib/sections';
-import { at, belowHeader, locales, pages } from './pages';
+import { at, atFoot, belowHeader, locales, pages } from './pages';
 
 // How a page arrives. The parts of the home page far below the first screen
 // are laid out once the page is idle (`rest` in src/scripts/page.js), and the
@@ -29,9 +29,8 @@ for (const { width, height } of [{ width: 1440, height: 900 }, { width: 390, hei
           await expect(page).toHaveURL(`${home}#${id}`);
           await expect(page.locator('html')).not.toHaveAttribute('data-parts-wait');
           const gap = await belowHeader(page, id);
-          const foot = await page.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 2);
           expect(gap, `#${id} below the header`).toBeGreaterThanOrEqual(0);
-          if (!foot) expect(gap, `#${id} just below the header`).toBeLessThanOrEqual(24);
+          if (!(await atFoot(page))) expect(gap, `#${id} just below the header`).toBeLessThanOrEqual(24);
         }
       });
 
