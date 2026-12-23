@@ -35,7 +35,7 @@ resume landed right, since the faces are cached by then.
 - [x] A test shows that a reader who scrolled before the faces came, and one who reloads elsewhere on the page, stay where they are: the wheel, the keyboard, a press, a scroll with no input (near and far), a link that quotes a text (near and far), and a reload each have one. With the check for reloads, quoted texts, presses, scrolls or distance taken out, one at a time, at least one of them fails. The wheel and the keyboard are each caught by two checks, so they pass with either one gone
 - [x] `tests/navigation.spec.ts` passes with the faces held back 150 ms and 400 ms, where it failed before: at 300 ms 20 of its runs failed; now none does at 150 ms (2 rounds) or 400 ms (4 rounds, in which one page did not open because Windows had run out of sockets)
 - [x] Every other test that reads a position or a size before the page settled is found and waits too: the whole suite with the faces held back 300 ms failed in two files only, `tests/navigation.spec.ts` and `tests/education.spec.ts`; both wait now, and `tests/forwards.spec.ts`, which reads the same place, does as well
-- [ ] The repository's own gate passes
+- [x] The repository's own gate passes: `pnpm scan:history && pnpm check && pnpm build && pnpm test`, in 76 s, on the final version of the fix
 - [ ] human: the site looks and behaves as before on the local preview
 
 # Out of scope
