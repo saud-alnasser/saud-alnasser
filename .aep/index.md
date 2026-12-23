@@ -99,5 +99,4 @@ Start at [[protocol]]. One line per artifact: load it when its line applies.
 
 ## Efforts
 
-- [[efforts/53-the-woven-portfolio/spec]] (accepted)
-- 27 implemented, under efforts/
+- 28 implemented, under efforts/

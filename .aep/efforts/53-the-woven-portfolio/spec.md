@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: implemented
 title: The woven portfolio
 prototype: the-cloth
 effort: high
@@ -12,6 +12,7 @@ product: effort           # the human's usual answer for this project, written b
 allow: []
 reviewed: 5955d456dfaef640d37fb3c17c80aef48e89754d
 rounds: 2
+took: 1h 51m
 ---
 
 # Outcome
