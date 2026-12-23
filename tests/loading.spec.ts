@@ -49,6 +49,16 @@ for (const { width, height } of [{ width: 1440, height: 900 }, { width: 390, hei
 
     for (const path of pages) {
       test(`${path} holds still as its faces arrive`, async ({ page }) => {
+        // A phone places letters between its pixels. Linux at a desktop's
+        // density rounds each one to a whole pixel, which widens a line by
+        // several and breaks it where no phone would.
+        if (width < 768) {
+          await page.addInitScript(() => {
+            const sheet = new CSSStyleSheet();
+            sheet.replaceSync('* { text-rendering: geometricPrecision !important; }');
+            document.adoptedStyleSheets = [sheet];
+          });
+        }
         await page.addInitScript(() => {
           type Shift = PerformanceEntry & { value: number; sources: { node: Node | null; previousRect: DOMRect; currentRect: DOMRect }[] };
           const shifts: { value: number; moved: string[] }[] = ((window as unknown as { shifts: unknown }).shifts = [] as never);

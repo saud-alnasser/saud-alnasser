@@ -81,7 +81,10 @@
   padding-block-start: 2.5rem;
 }
 .display {
-  font-size: clamp(3rem, 13vw, 4.5rem);
+  /* The name on one line at every phone width, with room to spare: where it
+     only just fits, each machine's rounding decides, and it moves as its face
+     arrives. */
+  font-size: clamp(2.4rem, 12.4vw, 4.5rem);
   font-weight: 700;
   line-height: 0.98;
   letter-spacing: -0.03em;

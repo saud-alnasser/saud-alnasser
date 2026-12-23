@@ -9,7 +9,7 @@ import { repository } from '../src/lib/paths';
 import { motifs } from '../src/lib/motifs';
 import { sections as sectionIds } from '../src/lib/sections';
 import { woven } from '../src/lib/woven';
-import { at, locales, type Locale } from './pages';
+import { open, at, locales, type Locale } from './pages';
 
 // The home page, which holds the whole portfolio: the first screen with the
 // contact actions and the cloth, then Projects, Experience, Education,
@@ -283,6 +283,23 @@ for (const locale of locales) {
 
   // The words and the cloth stand side by side on a desktop, the words where
   // the language reads from.
+  test(`the name on /${locale}/ is one line on every phone, with room to spare`, async ({ page }) => {
+    for (const width of [320, 360, 375, 390, 412, 430]) {
+      await page.setViewportSize({ width, height: 844 });
+      await open(page, at(`/${locale}/`));
+      const { needs, has } = await page.locator('h1').evaluate((heading) => {
+        const has = heading.clientWidth;
+        const line = heading.cloneNode(true) as HTMLElement;
+        line.style.cssText = 'position: absolute; width: max-content; max-width: none; white-space: nowrap';
+        heading.after(line);
+        const needs = line.getBoundingClientRect().width;
+        line.remove();
+        return { needs, has };
+      });
+      expect(needs, `the name at ${width}`).toBeLessThan(has * 0.985);
+    }
+  });
+
   test(`the first screen of /${locale}/ starts with the words on the reading side`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(at(`/${locale}/`));
