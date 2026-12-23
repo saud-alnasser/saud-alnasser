@@ -7,10 +7,18 @@
 tracker: github
 # The team's: run in every new worktree before work starts.
 setup: pnpm install --frozen-lockfile
+# The team's: after each fix, by hand: one page's browser tests, under half a minute
+# with the build they need.
+quick: pnpm build && pnpm exec playwright test tests/<name>.spec.ts
 # The team's: what a finished change has to pass before it closes or lands, read
 # from main. The history scan stands first: what it finds cannot be fixed by a
-# later commit. The PDFs, Playwright and Lighthouse are left to CI.
-gate: pnpm scan:history && pnpm check && pnpm build
+# later commit. A merge publishes the site and main requires no check, so the
+# browser tests are in it, about a minute and a half in all. The PDFs, Lighthouse
+# and the content tests are left to CI.
+gate: pnpm scan:history && pnpm check && pnpm build && pnpm test
+# The team's: none: everything CI runs takes about six and a half minutes here, so
+# there is no long-when: either.
+long: ""
 # The team's: true where changes are stacked: a new effort branches from the
 # current branch, where the effort's spec or vision grants allow: [stack].
 stack: false
