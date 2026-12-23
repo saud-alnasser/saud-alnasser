@@ -307,6 +307,24 @@ for (const locale of locales) {
     }
   });
 
+  // Begun in the middle of a line, the invite would jump aside as its face
+  // arrives and the sentence before it breaks elsewhere.
+  test(`the invite on /${locale}/ starts a line of its own`, async ({ page }) => {
+    for (const width of [360, 390, 1440]) {
+      await page.setViewportSize({ width, height: 844 });
+      await open(page, at(`/${locale}/`));
+      const { edge, starts } = await page.locator('.first-cloth').evaluate((paragraph) => {
+        const words = paragraph.querySelector('span')!.firstChild!;
+        const range = document.createRange();
+        range.setStart(words, 0);
+        range.setEnd(words, 1);
+        const side = getComputedStyle(paragraph).direction === 'rtl' ? 'right' : 'left';
+        return { edge: paragraph.getBoundingClientRect()[side], starts: range.getBoundingClientRect()[side] };
+      });
+      expect(Math.abs(starts - edge), `the invite at ${width}`).toBeLessThan(3);
+    }
+  });
+
   test(`the first screen of /${locale}/ starts with the words on the reading side`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(at(`/${locale}/`));

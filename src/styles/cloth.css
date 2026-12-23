@@ -149,6 +149,11 @@ html:lang(ar) .display {
   color: var(--muted-foreground);
   line-height: 1.6;
 }
+/* The invite starts a line of its own. Begun in the middle of one, it jumps
+   aside when its face arrives and the line before it breaks elsewhere. */
+.first-cloth > :not([hidden]) {
+  display: block;
+}
 
 /* On a phone the cloth comes straight after the name, before the prose. */
 @media (width < 64rem) {
