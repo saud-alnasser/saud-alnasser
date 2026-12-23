@@ -14,11 +14,11 @@ export type Locale = (typeof locales)[number];
 export type Route = (typeof routes)[number];
 
 // The width of `main` at 1440 pixels, in pixels, per route: the `column`
-// each page passes to src/layouts/Base.astro, `grid` at max-w-5xl for the
-// home page laying cards in columns and `document` at max-w-3xl for the two
-// document pages.
+// each page passes to src/layouts/Base.astro, `grid` at the page's whole
+// width for the home page, whose cloth needs it, and `document` at max-w-3xl
+// for the two document pages.
 export const columns: Record<Route, number> = {
-  '/': 1024,
+  '/': 1408,
   '/cv/': 768,
   '/resume/': 768,
 };
@@ -55,11 +55,11 @@ export const belowHeader = (page: import('@playwright/test').Page, id: string) =
 
 // The `--background` token of each palette, as a browser reports it.
 export const background = {
-  light: 'rgb(255, 255, 255)',
-  dark: 'rgb(18, 22, 28)',
+  light: 'rgb(244, 244, 246)',
+  dark: 'rgb(20, 18, 22)',
 } as const;
 
-// The key and the control the inline script in src/layouts/Base.astro uses,
+// The key and the control the page's script (src/scripts/page.js) uses,
 // and the language menu it dismisses.
 export const storageKey = 'theme';
 export const control = '[data-theme-toggle]';

@@ -1,0 +1,77 @@
+import { expect, test } from '@playwright/test';
+import { sections } from '../src/lib/sections';
+import { at, belowHeader, locales, pages } from './pages';
+
+// How a page arrives. The parts of the home page far below the first screen
+// are laid out once the page is idle (`rest` in src/scripts/page.js), and the
+// text is drawn in a stand-in of the same width until its own face is in
+// (src/layouts/Base.astro). Both are only worth having if nobody can tell: a
+// jump made before the page is idle has to land where it would have, and
+// nothing may move when a face arrives.
+
+for (const { width, height } of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+  test.describe(`arriving at ${width} by ${height}`, () => {
+    test.use({ viewport: { width, height } });
+
+    for (const locale of locales) {
+      const home = at(`/${locale}/`);
+
+      test(`${home} lands every jump made before it is idle`, async ({ page }) => {
+        // The browser's word that it is idle never comes, so every part is
+        // still waiting when the link is pressed.
+        await page.addInitScript(() => {
+          window.requestIdleCallback = () => 0;
+        });
+        for (const id of sections.slice(1)) {
+          await page.goto(home);
+          await expect(page.locator('html')).toHaveAttribute('data-parts-wait', '');
+          await page.evaluate((id) => document.querySelector<HTMLElement>(`a[data-section-link="${id}"]`)!.click(), id);
+          await expect(page).toHaveURL(`${home}#${id}`);
+          await expect(page.locator('html')).not.toHaveAttribute('data-parts-wait');
+          const gap = await belowHeader(page, id);
+          const foot = await page.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 2);
+          expect(gap, `#${id} below the header`).toBeGreaterThanOrEqual(0);
+          if (!foot) expect(gap, `#${id} just below the header`).toBeLessThanOrEqual(24);
+        }
+      });
+
+      test(`${home} has every part laid out once it is idle, and a page opened at a section never waits`, async ({ page }) => {
+        await page.goto(home);
+        await expect(page.locator('html')).not.toHaveAttribute('data-parts-wait');
+        await page.goto('about:blank');
+        await page.addInitScript(() => {
+          window.requestIdleCallback = () => 0;
+        });
+        await page.goto(`${home}#skills`);
+        await expect(page.locator('html')).not.toHaveAttribute('data-parts-wait');
+        expect(await belowHeader(page, 'skills')).toBeGreaterThanOrEqual(0);
+      });
+    }
+
+    for (const path of pages) {
+      test(`${path} holds still as its faces arrive`, async ({ page }) => {
+        await page.addInitScript(() => {
+          const shifts = ((window as unknown as { shifts: number[] }).shifts = []);
+          new PerformanceObserver((list) => {
+            for (const entry of list.getEntries()) (shifts as number[]).push((entry as PerformanceEntry & { value: number }).value);
+          }).observe({ type: 'layout-shift', buffered: true });
+        });
+        // Every face held back until the page has been painted without it.
+        let release = () => {};
+        const painted = new Promise<void>((resolve) => (release = resolve));
+        await page.route('**/*.woff2', async (route) => {
+          await painted;
+          await route.continue();
+        });
+        await page.goto(path, { waitUntil: 'commit' });
+        await page.waitForFunction(() => performance.getEntriesByType('paint').length > 0);
+        await page.waitForTimeout(200);
+        release();
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForTimeout(200);
+        const shift = await page.evaluate(() => (window as unknown as { shifts: number[] }).shifts.reduce((sum, value) => sum + value, 0));
+        expect(shift, `how far ${path} moves`).toBeLessThanOrEqual(0.05);
+      });
+    }
+  });
+}

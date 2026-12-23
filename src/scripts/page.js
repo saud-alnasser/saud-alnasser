@@ -5,6 +5,8 @@
 // src/layouts/Base.astro. All of it is an addition: without it the menus
 // still open, a section link still jumps, a certificate and a document's
 // download are still links to their PDFs.
+import { marker } from '../../scripts/form-marker.mjs';
+
 const root = document.documentElement;
 
 function current() {
@@ -346,11 +348,9 @@ function documents() {
   }
 
   // Whether this page was opened at the address the form belongs to.
-  // The token is written here and in scripts/form-marker.mjs, which is
-  // what the render step and the tests navigate with; this script
-  // cannot import that module, so the two are held together by every
-  // test that opens the form failing where they disagree. Compared
-  // lowercased, so a fragment typed as #ME still works.
+  // The token is scripts/form-marker.mjs's, which the render step and the
+  // tests navigate with. Compared lowercased, so a fragment typed as #ME
+  // still works.
   //
   // It latches, and only ever turns on. The skip link is the first
   // focusable element in the body and points at #content, so the one
@@ -358,7 +358,7 @@ function documents() {
   // control. A gate that re-read the address at the click would be off
   // by then, and silently: the icon would simply download.
   function mine() {
-    return location.hash.toLowerCase() === '#me';
+    return location.hash.toLowerCase() === marker;
   }
   var marked = mine();
   window.addEventListener('hashchange', function () {

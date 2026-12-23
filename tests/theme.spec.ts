@@ -55,7 +55,7 @@ test('the control shows the icon of the theme it switches to', async ({ page, co
 });
 
 // Both document pages print the same way, because both are the same template
-// (src/components/CvDocument.astro); the resume adds the compact size on top.
+// (src/components/CvDocument.astro).
 for (const route of ['/en/cv/', '/en/resume/'] as const) {
   test(`printing ${route} applies the light palette with dark stored`, async ({ page }) => {
     await page.addInitScript((key) => localStorage.setItem(key, 'dark'), storageKey);
@@ -65,7 +65,7 @@ for (const route of ['/en/cv/', '/en/resume/'] as const) {
 
     await page.emulateMedia({ media: 'print' });
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe('light');
-    expect(await page.evaluate(rootBackground), 'in print the light palette applies').toBe(background.light);
+    expect(await page.evaluate(rootBackground), 'in print the page is white').toBe('rgb(255, 255, 255)');
     // The chrome around the document, and the download control above it, are
     // off the page.
     await expect(page.locator('body > header')).toBeHidden();
@@ -92,23 +92,13 @@ for (const route of ['/en/cv/', '/en/resume/'] as const) {
   });
 }
 
-test('the resume prints a size smaller than the CV, and no smaller than 10pt', async ({ page }) => {
-  // The one page the resume has is bought with the compact rules in
-  // src/styles/global.css, keyed on the class its variant puts on the
-  // article. 10pt is the floor the effort's spec sets: the content bends to
-  // one page, never the type size.
-  const rootSize = () => Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
-
-  await page.goto(at('/en/cv/'));
-  await page.emulateMedia({ media: 'print' });
-  const cv = await page.evaluate(rootSize);
-
-  await page.goto(at('/en/resume/'));
-  await page.emulateMedia({ media: 'print' });
-  await expect(page.locator('article.cv.cv-compact')).toHaveCount(1);
-  const resume = await page.evaluate(rootSize);
-
-  // 10pt and 11pt, as the CSS states them, in the pixels a browser reports.
-  expect(resume, 'the resume prints smaller than the CV').toBeLessThan(cv);
-  expect(resume, 'the resume prints at 10pt and no smaller').toBeCloseTo((10 * 96) / 72, 1);
+test('both documents print at 10pt, and no smaller', async ({ page }) => {
+  // The one page the resume has is bought with what it says and the space
+  // around it, never with the type size: 10pt is the floor.
+  for (const route of ['/en/cv/', '/en/resume/']) {
+    await page.goto(at(route));
+    await page.emulateMedia({ media: 'print' });
+    const size = await page.evaluate(() => Number.parseFloat(getComputedStyle(document.documentElement).fontSize));
+    expect(size, `${route} in the pixels a browser reports`).toBeCloseTo((10 * 96) / 72, 1);
+  }
 });

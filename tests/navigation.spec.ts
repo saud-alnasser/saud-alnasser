@@ -32,12 +32,18 @@ const atFoot = (page: Page) =>
 async function arrived(page: Page, id: string) {
   const gap = await belowHeader(page, id);
   expect(gap, `#${id} below the header`).toBeGreaterThanOrEqual(0);
-  if (gap > 24) expect(await atFoot(page), `#${id} lower than just below the header only at the foot`).toBe(true);
+  if (gap <= 24) return;
+  // The first section is the page's first screen, so the script's glide leads
+  // to the very top, the heading where the page opens with it; the browser's
+  // own jump leaves it just below the header, as any other.
+  if (id === sections[0]) expect(await page.evaluate(() => window.scrollY), `#${id} is the top of the page`).toBe(0);
+  else expect(await atFoot(page), `#${id} lower than just below the header only at the foot`).toBe(true);
 }
 
 // Whether a press on a section's link must move the page: always, except on
-// the last section's link at the foot, which is where that link leads.
-const moves = (id: string, from: 'top' | 'foot') => !(from === 'foot' && id === sections[sections.length - 1]);
+// the first section's link at the top and the last one's at the foot, which
+// is where those links lead.
+const moves = (id: string, from: 'top' | 'foot') => id !== (from === 'top' ? sections[0] : sections[sections.length - 1]);
 
 // The link to a section where the size puts it: in the header's row, or in the
 // phone menu, opened first.
@@ -193,7 +199,7 @@ test.describe('what the script leaves to the browser', () => {
 // gets there before the presses run out.
 test('keeps every element focused by Shift+Tab from the foot clear of the header', async ({ page }) => {
   await page.goto(at('/en/'));
-  await page.locator('footer summary').focus();
+  await page.locator('body > footer a').last().focus();
   for (let press = 0; press < 60; press += 1) {
     await page.keyboard.press('Shift+Tab');
     const found = await page.evaluate(() => {
@@ -236,7 +242,7 @@ test('a malformed anchor leaves the page working', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(`${at('/en/')}#%`);
-  await expect(page.locator('[data-filter]')).toBeVisible();
+  await expect(page.locator('[data-cloth]')).toBeVisible();
   await page.locator('[data-theme-toggle]').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', /light|dark/);
   expect(errors).toEqual([]);
@@ -276,7 +282,9 @@ for (const { width, height } of sizes) {
         await expect.poll(() => nameState(page)).toEqual(hidden);
 
         // Nothing at the top reaches it by Tab: the first stops pass it by.
-        await page.locator('body').click({ position: { x: 1, y: 1 } });
+        // From a fresh page, as a visitor's first Tab is, and with no click
+        // to start from: Playwright scrolls to make a click, and the name
+        // rightly shows while the page is down there.
         for (let press = 0; press < 3; press += 1) {
           await page.keyboard.press('Tab');
           expect(await page.evaluate(() => document.activeElement?.hasAttribute('data-home-name')), 'Tab reaches the hidden name').toBe(

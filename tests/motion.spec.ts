@@ -8,6 +8,12 @@ import { at, pages } from './pages';
 // nothing moves at all where it is not allowed to, and the entrance never
 // holds the page's largest text back from being painted.
 
+// The one thing that runs longer is the cloth being woven as the home page
+// opens, a single performance of a second and a half with the shuttle at its
+// edge. Nothing waits for it, and no text is in it, so it is left out of the
+// range by its two names and held to its own test.
+const weaving = ['.woven', '.shuttle'];
+
 // Waits until nothing is moving: the bundled faces in, so no late swap
 // reflows the page and scroll anchoring moves it, and every animation over.
 // An animation cancelled on the way, as a hover's colour is when the fold it
@@ -23,24 +29,14 @@ const settled = (page: Page) =>
     }
   });
 
-// Scrolls an element into view and waits until it stands still. The scroll
-// brings cards on screen, and the reveal starts moving them a moment later,
-// when the observer reports. Playwright does not press an element that is
-// moving: it scrolls it into view again, aligned another way, and the page
-// moves hundreds of pixels before the press a test meant to make. Waiting for
-// the scroll alone was not enough, because the reveal has not started yet when
-// it ends. Found on 2026-12-21, when "a fold opens and closes in place" failed
-// about one run in twenty on main, before and after the fold was pressed alike.
+// Scrolls an element into view and waits until it stands still, so a press
+// is not made on something moving: Playwright would scroll it into view again,
+// aligned another way, and the page would move before the press. The parts far
+// below are laid out once the page is idle (`rest` in src/scripts/page.js),
+// and until then the page above an element is still finding its height.
 const inView = async (page: Page, element: Locator) => {
+  await expect(page.locator('html')).not.toHaveAttribute('data-parts-wait');
   await element.scrollIntoViewIfNeeded();
-  await expect
-    .poll(() =>
-      element.evaluate((node) => {
-        const marked = node.closest('[data-reveal]');
-        return !marked || marked.hasAttribute('data-revealed');
-      }),
-    )
-    .toBe(true);
   await settled(page);
 };
 
@@ -50,7 +46,7 @@ const inView = async (page: Page, element: Locator) => {
 // carry transitions of their own. Zero is left out, because it is what an
 // element that moves on nothing computes. Delays are not durations and are
 // not read.
-function durations(): string[] {
+function durations(weaving: string[]): string[] {
   const found: string[] = [];
   const seconds = (value: string) =>
     value
@@ -63,9 +59,11 @@ function durations(): string[] {
   for (const animation of document.getAnimations()) {
     const duration = Number(animation.effect?.getComputedTiming().duration ?? 0);
     const target = (animation.effect as KeyframeEffect | null)?.target;
+    if (target?.matches(weaving.join())) continue;
     found.push(`${duration} animation on ${target ? describe(target) : '?'}`);
   }
   for (const element of document.querySelectorAll('*')) {
+    if (element.matches(weaving.join())) continue;
     const sources: [string, CSSStyleDeclaration][] = [['', getComputedStyle(element)]];
     if (element.localName === 'details') sources.push(['::details-content', getComputedStyle(element, '::details-content')]);
     if (element.localName === 'dialog') sources.push(['::backdrop', getComputedStyle(element, '::backdrop')]);
@@ -90,7 +88,7 @@ test.describe('with motion allowed', () => {
   for (const path of pages) {
     test(`every duration on ${path} is between 100 and 400ms`, async ({ page }) => {
       await page.goto(path);
-      const lines = await page.evaluate(durations);
+      const lines = await page.evaluate(durations, weaving);
       expect(lines.length, `something moves on ${path}`).toBeGreaterThan(0);
       expect(outOfRange(lines), `durations on ${path}`).toEqual([]);
     });
@@ -124,15 +122,32 @@ test.describe('with motion allowed', () => {
     });
   }
 
-  // The page entrance: each child of main enters 60ms after the one before,
-  // and the last is settled within 700ms of the first. On the home page the
-  // first screen is one block that stays still while its own children step
-  // in, so those are what is read there.
-  test('the page enters in a stagger that ends within 700ms', async ({ page }) => {
-    await page.goto(at('/en/'));
-    expect(await page.locator('main > [data-hero]').evaluate((node) => node.getAnimations().length), 'the block itself').toBe(0);
+  // The home page's arrival is the cloth woven once from its foot, and
+  // nothing else: every word is there from the first paint.
+  test('the home page opens with the cloth woven once, and nothing else moving', async ({ page }) => {
+    await page.goto(at('/en/'), { waitUntil: 'commit' });
+    const found = await page.waitForFunction((weaving) => {
+      const running = document.getAnimations().filter((animation) => !(animation instanceof CSSTransition));
+      if (running.length < 2) return null;
+      return running.map((animation) => {
+        const effect = animation.effect as KeyframeEffect;
+        const timing = effect.getComputedTiming();
+        return { cloth: effect.target!.matches(weaving.join()), ends: Number(timing.delay) + Number(timing.duration), times: timing.iterations };
+      });
+    }, weaving);
+    for (const { cloth, ends, times } of (await found.jsonValue())!) {
+      expect(cloth, 'only the cloth moves').toBe(true);
+      expect(ends, 'the last pick is in').toBeLessThanOrEqual(1700);
+      expect(times, 'it is woven once').toBe(1);
+    }
+  });
+
+  // A document page's entrance: each child of main enters 60ms after the one
+  // before, and the last is settled within 700ms of the first.
+  test('a document page enters in a stagger that ends within 700ms', async ({ page }) => {
+    await page.goto(at('/en/cv/'));
     const timings = await page.evaluate(() =>
-      [...document.querySelectorAll('main > :not([data-hero]), [data-hero] > *')].map((child) => {
+      [...document.querySelectorAll('main > *')].map((child) => {
         const [animation] = child.getAnimations();
         const timing = animation?.effect?.getComputedTiming();
         return timing ? Number(timing.delay) + Number(timing.duration) : null;
@@ -175,51 +190,24 @@ test.describe('with motion allowed', () => {
     expect(medium.endsWith('ms') ? Number.parseFloat(medium) : Number.parseFloat(medium) * 1000, '--duration-medium').toBe(250);
   });
 
-  // A card rises when it is pointed at or holds focus: the higher shadow and
-  // a 2px lift, measured against the same card at rest.
-  test('a card rises on hover and on focus', async ({ page }) => {
-    const style = (selector: string) =>
-      page.locator(selector).evaluate((node) => {
-        const computed = getComputedStyle(node);
-        return { shadow: computed.boxShadow, translate: computed.translate, transform: computed.transform };
-      });
-
-    await page.goto(at('/en/'));
-    await settled(page);
-    const project = '[data-entry="project"] >> nth=0';
-    await page.locator(project).scrollIntoViewIfNeeded();
-    const rest = await style(project);
-    await page.locator(project).hover();
-    await settled(page);
-    const hovered = await style(project);
-    expect(hovered.shadow, 'the shadow on hover').not.toBe(rest.shadow);
-    expect(rest.translate, 'at rest').toBe('none');
-    expect(hovered.translate, 'the lift on hover').toBe('0px -2px');
-
-    await page.goto(at('/en/'));
-    await settled(page);
-    const card = '[data-courses-node]';
-    const before = await style(card);
-    await page.locator(`${card} > summary`).focus();
-    await settled(page);
-    const focused = await style(card);
-    expect(focused.shadow, 'the shadow on focus').not.toBe(before.shadow);
-    expect(focused.translate, 'the lift on focus').toBe('0px -2px');
-  });
-
   // A fold and a dialog open and close in place: the address and the scroll
   // position are what they were.
   test('a fold opens and closes in place', async ({ page }) => {
     await page.goto(at('/en/'));
     await settled(page);
-    const summary = page.locator('[data-entry="experience"] details summary').first();
+    const summary = page.locator('[data-courses-node] > summary');
     await inView(page, summary);
+    // Pressed where it is, with the mouse alone: `click()` scrolls to make a
+    // press even where none is needed, and that scroll is not the page's.
+    const box = (await summary.boundingBox())!;
+    const press = () => page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     const before = await page.evaluate(() => ({ href: location.href, y: scrollY }));
-    await summary.click();
-    await expect(page.locator('[data-entry="experience"] details').first()).toHaveAttribute('open', '');
+    await press();
+    await expect(page.locator('[data-courses-node]')).toHaveAttribute('open', '');
     await settled(page);
     expect(await page.evaluate(() => ({ href: location.href, y: scrollY })), 'open').toEqual(before);
-    await summary.click();
+    await press();
+    await expect(page.locator('[data-courses-node]')).not.toHaveAttribute('open');
     await settled(page);
     expect(await page.evaluate(() => ({ href: location.href, y: scrollY })), 'closed').toEqual(before);
   });
@@ -276,8 +264,6 @@ test.describe('the glide to a section', () => {
     expect(end, 'the page moved').toBeGreaterThan(start);
     expect(samples.some(({ y }) => y > start && y < end), 'a frame between the start and the end').toBe(true);
     for (const { t, y } of samples.filter(({ t }) => t >= 400)) expect(y, `scrollY at ${Math.round(t)}ms`).toBe(end);
-    // The heading rises into place once the observer reports, which on a busy
-    // machine is after the last sample, and the gap is read from it.
     await inView(page, page.locator('#education'));
     const gap = await page.evaluate(() => document.getElementById('education')!.getBoundingClientRect().top - document.querySelector('body > header')!.getBoundingClientRect().bottom);
     expect(gap).toBeGreaterThanOrEqual(0);
@@ -302,13 +288,15 @@ test.describe('with reduced motion', () => {
     test(`nothing moves on ${path} and everything is fully shown`, async ({ page }) => {
       await page.goto(path);
       expect(await page.evaluate(() => document.getAnimations().length), `animations on ${path}`).toBe(0);
+      // The cloth's stitches are drawn at their own strengths, which is their
+      // colour and not a fade.
       const faded = await page.evaluate(() =>
-        [...document.querySelectorAll('*')]
+        [...document.querySelectorAll('*:not(svg *)')]
           .filter((element) => getComputedStyle(element).opacity !== '1')
           .map((element) => element.tagName.toLowerCase()),
       );
       expect(faded, `elements below opacity 1 on ${path}`).toEqual([]);
-      expect(await page.evaluate(durations), `durations on ${path}`).toEqual([]);
+      expect(await page.evaluate(durations, weaving), `durations on ${path}`).toEqual([]);
     });
   }
 
@@ -343,100 +331,25 @@ test.describe('with reduced motion', () => {
   });
 });
 
-// The reveal on scroll: what it hides it always shows again, and where it
-// cannot run it hides nothing at all.
-const revealPages = pages.filter((path) => /\/(en|ar)\/(work\/|education\/)?$/.test(path));
-
-test.describe('the reveal on scroll', () => {
-  test.use({ reducedMotion: 'no-preference' });
-
-  for (const path of revealPages) {
-    test(`${path} shows every revealed element once scrolled to its foot`, async ({ page }) => {
-      await page.goto(path);
-      await settled(page);
-      expect(await page.evaluate(() => document.documentElement.hasAttribute('data-reveal')), 'the reveal is on').toBe(true);
-      // What is on screen at load is never hidden; it belongs to the entrance.
-      // The root carries the attribute too, as the switch, so the elements are
-      // looked for under the body.
-      const hiddenOnScreen = await page.evaluate(() =>
-        [...document.querySelectorAll('body [data-reveal]')]
-          .filter((node) => node.getBoundingClientRect().top < innerHeight && !node.hasAttribute('data-revealed'))
-          .map((node) => node.tagName.toLowerCase()),
-      );
-      expect(hiddenOnScreen, `elements on screen left hidden on ${path}`).toEqual([]);
-      // A step at a time, so the observer sees every element pass.
-      await page.evaluate(async () => {
-        for (let y = 0; y <= document.documentElement.scrollHeight; y += innerHeight / 2) {
-          scrollTo(0, y);
-          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        }
-        scrollTo(0, document.documentElement.scrollHeight);
-      });
-      await expect
-        .poll(() =>
-          page.evaluate(() =>
-            [...document.querySelectorAll('body [data-reveal]')].filter((node) => getComputedStyle(node).opacity !== '1').length,
-          ),
-        )
-        .toBe(0);
-    });
-
-    test(`${path} hides nothing without an IntersectionObserver`, async ({ page }) => {
-      await page.addInitScript(() => {
-        delete (window as { IntersectionObserver?: unknown }).IntersectionObserver;
-      });
-      await page.goto(path);
-      await settled(page);
-      expect(await page.evaluate(() => document.documentElement.hasAttribute('data-reveal')), 'the reveal is off').toBe(false);
-      const faded = await page.evaluate(() =>
-        [...document.querySelectorAll('body [data-reveal]')].filter((node) => getComputedStyle(node).opacity !== '1').length,
-      );
-      expect(faded, `elements below opacity 1 on ${path}`).toBe(0);
-    });
-  }
-
-  // Beside it, a check that the observer has something to do: on the home
-  // page there are cards below the first screen, and they start hidden.
-  test('hides what is below the first screen until it scrolls in', async ({ page }) => {
-    await page.goto(at('/en/'));
-    const waiting = await page.evaluate(() => document.querySelectorAll('body [data-reveal]:not([data-revealed])').length);
-    expect(waiting).toBeGreaterThan(0);
-    // Marking the root starts a fade to hidden, so the end of it is waited for.
-    await expect(page.locator('body [data-reveal]:not([data-revealed])').last()).toHaveCSS('opacity', '0');
-  });
-});
-
-test.describe('the reveal with JavaScript disabled', () => {
-  test.use({ javaScriptEnabled: false, reducedMotion: 'no-preference' });
-
-  for (const path of revealPages) {
-    test(`${path} shows every revealed element`, async ({ page }) => {
-      await page.goto(path);
-      const marked = page.locator('body [data-reveal]');
-      expect(await marked.count(), `marked elements on ${path}`).toBeGreaterThan(0);
-      for (const element of await marked.all()) await expect(element).toHaveCSS('opacity', '1');
-    });
-  }
-});
-
 // The curves: every transition and animation that runs for any time moves on
 // one of the two the stylesheet names, Material 3's standard curve for a
 // change of state and its emphasized deceleration for an arrival. Read from
 // each element's computed style, pseudo-elements included, as the durations
-// are above; one list entry per transitioned or animated property.
+// are above, the weaving left out as there: it goes pick by pick, in steps.
 test.describe('the curves with motion allowed', () => {
   test.use({ reducedMotion: 'no-preference' });
 
   for (const path of pages) {
     test(`every easing on ${path} is one of the two curves`, async ({ page }) => {
       await page.goto(path);
-      const found = await page.evaluate(() => {
+      const found = await page.evaluate((weaving) => {
         const allowed = ['cubic-bezier(0.2, 0, 0, 1)', 'cubic-bezier(0.05, 0.7, 0.1, 1)'];
         const split = (value: string) => value.split(/,(?![^(]*\))/).map((part) => part.trim());
         const seconds = (value: string) => (value.endsWith('ms') ? Number.parseFloat(value) : Number.parseFloat(value) * 1000);
         const wrong: string[] = [];
         let read = 0;
         for (const element of document.querySelectorAll('*')) {
+          if (element.matches(weaving.join())) continue;
           const sources: [string, CSSStyleDeclaration][] = [['', getComputedStyle(element)]];
           if (element.localName === 'details') sources.push(['::details-content', getComputedStyle(element, '::details-content')]);
           if (element.localName === 'dialog') sources.push(['::backdrop', getComputedStyle(element, '::backdrop')]);
@@ -454,7 +367,7 @@ test.describe('the curves with motion allowed', () => {
           }
         }
         return { read, wrong: [...new Set(wrong)] };
-      });
+      }, weaving);
       expect(found.read, `something moves on ${path}`).toBeGreaterThan(0);
       expect(found.wrong, `curves on ${path}`).toEqual([]);
     });

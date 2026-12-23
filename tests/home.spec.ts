@@ -3,34 +3,30 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { parse as parseYaml } from 'yaml';
-import { fill, strings } from '../src/lib/i18n';
+import { strings } from '../src/lib/i18n';
 import { profileIcon } from '../src/lib/networks';
 import { repository } from '../src/lib/paths';
+import { motifs } from '../src/lib/motifs';
 import { sections as sectionIds } from '../src/lib/sections';
-import { isShown } from '../src/lib/shown';
-import { credits, technologyMark } from '../src/lib/technologies';
+import { woven } from '../src/lib/woven';
 import { at, locales, type Locale } from './pages';
 
 // The home page, which holds the whole portfolio: the first screen with the
-// contact actions and the tiles, then Experience, Projects, Education, and
-// Skills, each a section of its own. What the page says about the content is
+// contact actions and the cloth, then Projects, Experience, Education,
+// Skills, and how the site was made, each a section of its own. What the page says about the content is
 // checked against src/content/ itself, read here the way
 // scripts/check-dist.mjs reads it, so a count that drifts from the source
-// fails rather than being believed. The cards inside each section are the
-// work and education suites' to check (tests/work.spec.ts,
-// tests/education.spec.ts, tests/certificates.spec.ts), which run on this
-// page.
+// fails rather than being believed. The cloth is tests/cloth.spec.ts's to
+// check, and the entries inside each section are the work and education
+// suites' (tests/work.spec.ts, tests/education.spec.ts,
+// tests/certificates.spec.ts), which run on this page.
 
 const content = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'content');
 
-// The YAML files of one collection that the site shows: every file, except
-// that projects pass through the one predicate every output reads
-// (src/lib/shown.ts), as scripts/check-dist.mjs puts it.
-function visibleEntries(collection: string): string[] {
-  const dir = path.join(content, collection);
-  return readdirSync(dir)
+// The YAML files of one collection.
+function entriesOf(collection: string): string[] {
+  return readdirSync(path.join(content, collection))
     .filter((file) => file.endsWith('.yaml'))
-    .filter((file) => collection !== 'projects' || isShown(parseYaml(readFileSync(path.join(dir, file), 'utf8'))))
     .sort();
 }
 
@@ -47,17 +43,13 @@ const profile = entryData('profile.yaml').profile as {
   profiles: { network: string; username: string; url: string }[];
 };
 
-const skillEntries = visibleEntries('skills').map((file) => entryData('skills', file));
-
-// Every certificate the site shows, courses and certifications alike, which
-// is what the certificates tile counts.
-const certificates = visibleEntries('certificates');
+const skillEntries = entriesOf('skills').map((file) => entryData('skills', file));
 
 // The entries whose cards carry an id of their own, which an address can
 // still name on this page.
 const entryIds = [
-  ...visibleEntries('experience').map((file) => `experience-${file.replace(/\.yaml$/, '')}`),
-  ...visibleEntries('education').map((file) => `education-${file.replace(/\.yaml$/, '')}`),
+  ...entriesOf('experience').map((file) => `experience-${file.replace(/\.yaml$/, '')}`),
+  ...entriesOf('education').map((file) => `education-${file.replace(/\.yaml$/, '')}`),
 ];
 
 // Where each element sits in the document order of `main`, so reading order is
@@ -76,21 +68,20 @@ function positions(page: Page, selectors: string[]) {
 // follow it, each heading before what it holds.
 const reading = [
   'main h1',
-  '[data-hero-label]',
-  '[data-hero-location]',
-  '[data-hero-summary]',
+  '.first-label',
+  '.first-summary',
   '[data-contact-actions]',
-  '[data-stat-tiles]',
+  '[data-cloth]',
+  'h2#projects',
+  '[data-grid="projects"]',
   'h2#experience',
   '[data-grid="experience"]',
-  'h2#projects',
-  '[data-featured-project]',
-  '[data-grid="projects"]',
   'h2#education',
   '[data-courses-node]',
   '[data-course-list]',
   'h2#skills',
-  '[data-skill-grid]',
+  '.sampler',
+  'h2#draft',
 ];
 
 for (const locale of locales) {
@@ -99,8 +90,9 @@ for (const locale of locales) {
       await page.goto(at(`/${locale}/`));
 
       await expect(page.locator('main h1')).toHaveText(profile.name[locale]);
-      await expect(page.locator('[data-hero-label]')).toHaveText(profile.label[locale]);
-      await expect(page.locator('[data-hero-summary]')).toHaveText(profile.summary[locale]);
+      await expect(page.locator('.first-label')).toContainText(profile.label[locale]);
+      await expect(page.locator('.first-label')).toContainText(profile.location[locale]);
+      await expect(page.locator('.first-summary')).toHaveText(profile.summary[locale]);
 
       const found = await positions(page, reading);
       expect(found, `every part of ${reading.join(', ')} is on /${locale}/`).not.toContain(-1);
@@ -120,10 +112,10 @@ for (const locale of locales) {
     });
 
     // The foot of every page: the copyright in the build's year over the
-    // name, every profile with its network's mark, the source with the code
-    // glyph, and the logo credits the marks' licences ask for.
+    // name, every profile with its network's mark, and the source with the
+    // code glyph.
     for (const route of ['/', '/cv/', '/resume/']) {
-      test(`closes ${route} with the copyright, the profiles, the source, and the credits`, async ({ page }) => {
+      test(`closes ${route} with the copyright, the profiles, and the source`, async ({ page }) => {
         await page.goto(at(`/${locale}${route}`));
         const footer = page.locator('body > footer');
         await expect(footer.locator('[data-copyright]')).toHaveText(`© ${new Date().getFullYear()} ${profile.name[locale]}`);
@@ -135,10 +127,6 @@ for (const locale of locales) {
         const source = footer.locator(`a[href="${repository}"]`);
         await expect(source).toHaveText(strings[locale].footer.sourceCode);
         await expect(source.locator('svg')).toHaveAttribute('data-icon', 'code');
-        // Only the marks a shown project or a skill keyword draws are
-        // credited (tests/technologies.test.mjs holds the function to it).
-        const drawn = [...shownProjects.flatMap((entry) => entry.technologies), ...skillEntries.flatMap((entry) => entry.keywords)];
-        await expect(footer.locator('[data-logo-credits] li')).toHaveCount(credits(drawn).length);
       });
     }
 
@@ -191,33 +179,40 @@ for (const locale of locales) {
       await expect(resume).toHaveAccessibleName(strings[locale].nav.resume);
     });
 
-    test('shows every skill group as a card with its keywords', async ({ page }) => {
+    test('shows every skill group with its threads, each named and drawn', async ({ page }) => {
       await page.goto(at(`/${locale}/`));
       const cards = page.locator('[data-skill-card]');
       await expect(cards).toHaveCount(skillEntries.length);
 
       for (const entry of skillEntries) {
         const card = cards.filter({ has: page.getByRole('heading', { name: entry.name[locale], exact: true }) });
-        await expect(card, `the card for ${entry.name.en}`).toHaveCount(1);
-        // Every keyword a badge, in the content's order and spelling, with
-        // exactly one drawing: the mark where src/lib/technologies.ts has one,
-        // in the text colour, and the code glyph where it has none, both
-        // hidden from assistive technology.
-        const badges = await card.locator('[data-badge]').evaluateAll((nodes) =>
-          nodes.map((node) => {
-            const svgs = node.querySelectorAll('svg');
-            const svg = svgs[0];
-            return {
-              name: node.textContent?.trim(),
-              mark: svgs.length === 1 ? `${svg.getAttribute('aria-hidden')} ${svg.getAttribute('data-icon') ?? svg.getAttribute('fill')}` : `${svgs.length} svgs`,
-            };
-          }),
+        await expect(card, `the group ${entry.name.en}`).toHaveCount(1);
+        // Every keyword a thread in the content's spelling, in the cloth's
+        // order, with exactly one drawing, hidden from assistive technology,
+        // and under it what the drawing is of.
+        const swatches = await card.locator('[data-thread]').evaluateAll((nodes) =>
+          nodes.map((node) => ({
+            lines: (node as HTMLElement).innerText.trim().split(/\s*\n\s*/),
+            drawings: [...node.querySelectorAll('svg')].map((svg) => svg.getAttribute('aria-hidden')),
+          })),
         );
-        expect(badges, `the badges on ${entry.name.en}`).toEqual(
-          entry.keywords.map((name: string) => ({ name, mark: technologyMark(name) ? 'true currentColor' : 'true code' })),
-        );
-        if (entry.level) await expect(card).toContainText(entry.level[locale]);
+        expect(swatches.map(({ lines }) => lines[0]).sort(), `the threads of ${entry.name.en}`).toEqual([...entry.keywords].sort());
+        for (const { lines, drawings } of swatches) {
+          if (motifs[lines[0]!]) expect(lines[1], `what ${lines[0]}'s motif is of`).toBe(motifs[lines[0]!]!.reads[locale]);
+          expect(drawings).toEqual(['true']);
+        }
       }
+    });
+
+    // The last part says how the site was made, and leads to the project it
+    // was made with.
+    test('says how it was made, and leads to the project it was made with', async ({ page }) => {
+      await page.goto(at(`/${locale}/`));
+      const part = page.locator('section[aria-labelledby="draft"]');
+      await expect(part.locator('h2')).toHaveText(woven[locale].draft);
+      await expect(part).toContainText(woven[locale].draftText);
+      const href = (await part.locator('a').getAttribute('href'))!;
+      await expect(page.locator(href)).toHaveCount(1);
     });
 
     // The portfolio's five sections, in order, each a landmark labelled by
@@ -248,16 +243,6 @@ for (const locale of locales) {
       await page.goto(at(`/${locale}/`));
       for (const id of entryIds) await expect(page.locator(`main [id="${id}"]`), `#${id}`).toHaveCount(1);
     });
-
-    // What the header and the sections replace: the monogram, the timeline
-    // from study to work, and the grid of cards leading to each section.
-    test('carries no monogram, no combined timeline, and no section grid', async ({ page }) => {
-      await page.goto(at(`/${locale}/`));
-      await expect(page.locator('[data-monogram], [data-journey], [data-section-grid], [data-section-card]')).toHaveCount(0);
-      // The name is the first thing in the first screen.
-      expect(await page.locator('[data-hero]').evaluate((hero) => hero.firstElementChild?.localName)).toBe('h1');
-      await expect(page.locator('[data-hero] > h1')).toHaveAttribute('id', 'about');
-    });
   });
 }
 
@@ -270,211 +255,41 @@ test('a network with a mark takes it, and one without falls back to the link ico
   expect(profileIcon('Mastodon')).toBe('external-link');
 });
 
-// How many columns a grid lays out, from the browser rather than from the
-// classes on it.
-async function columnsOf(page: Page, selector: string): Promise<number> {
-  return page
-    .locator(selector)
-    .evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(/\s+/).filter(Boolean).length);
-}
-
-const grids = { 'the skill grid': '[data-skill-grid]' };
-
-test.describe('the card grids at 360 pixels wide', () => {
-  test.use({ viewport: { width: 360, height: 780 } });
-
-  for (const locale of locales) {
-    for (const [what, selector] of Object.entries(grids)) {
-      test(`${what} is one column on /${locale}/`, async ({ page }) => {
-        await page.goto(at(`/${locale}/`));
-        expect(await columnsOf(page, selector)).toBe(1);
-      });
-    }
-  }
-});
-
-test.describe('the card grids at 1440 pixels wide', () => {
-  test.use({ viewport: { width: 1440, height: 900 } });
-
-  for (const locale of locales) {
-    for (const [what, selector] of Object.entries(grids)) {
-      test(`${what} is two or more columns on /${locale}/`, async ({ page }) => {
-        await page.goto(at(`/${locale}/`));
-        expect(await columnsOf(page, selector)).toBeGreaterThanOrEqual(2);
-      });
-    }
-  }
-
-  test('the grids fill from the right in Arabic and from the left in English', async ({ page }) => {
-    for (const [locale, direction] of [
-      ['ar', 'right'],
-      ['en', 'left'],
-    ] as const) {
-      await page.goto(at(`/${locale}/`));
-      const cards = page.locator('[data-skill-card]');
-      const first = await cards.first().boundingBox();
-      const last = await cards.nth(1).boundingBox();
-      expect(first, `the first skill card on /${locale}/`).not.toBeNull();
-      if (direction === 'right') {
-        expect(first!.x, `the first card starts at the right on /${locale}/`).toBeGreaterThan(last!.x);
-      } else {
-        expect(first!.x, `the first card starts at the left on /${locale}/`).toBeLessThan(last!.x);
-      }
-    }
-  });
-});
-
-// The first screen. The four tiles count what the pages render, read here
-// from src/content/ through the same predicates, and the number is final in
-// the page as built, so a visitor with no script or with reduced motion reads
-// it at once. Where motion is allowed it counts up once, from nothing.
-const shownProjects = visibleEntries('projects').map((file) => entryData('projects', file) as { technologies: string[] });
-const tileCounts = {
-  projects: shownProjects.length,
-  certificates: certificates.length,
-  technologies: new Set(shownProjects.flatMap((entry) => entry.technologies)).size,
-  languages: visibleEntries('languages').length,
-};
-const tileIcons = { projects: 'folder-code', certificates: 'award', technologies: 'cpu', languages: 'languages' };
-
-type Watched = { changes: number; seen: Record<string, string[]> };
-
 for (const locale of locales) {
-  const t = strings[locale];
-
-  test.describe(`the first screen of /${locale}/`, () => {
-    test('lays the light behind the name, hidden from assistive technology', async ({ page }) => {
-      await page.goto(at(`/${locale}/`));
-      const glow = page.locator('[data-glow]');
-      await expect(glow).toHaveAttribute('aria-hidden', 'true');
-      expect(await glow.evaluate((node) => node.textContent)).toBe('');
-      await expect(page.locator('[data-hero-location] svg[data-icon="map-pin"]')).toHaveAttribute('aria-hidden', 'true');
-    });
-
-    test('counts four tiles from the content, with their icons', async ({ page }) => {
-      await page.goto(at(`/${locale}/`));
-      await expect(page.locator('[data-stat-tile]')).toHaveCount(4);
-      for (const [tile, count] of Object.entries(tileCounts)) {
-        const node = page.locator(`[data-stat-tile="${tile}"]`);
-        const label = t.home.tiles[tile as keyof typeof tileCounts];
-        await expect(node.locator('[data-count]')).toHaveAttribute('data-count', String(count));
-        await expect(node.locator('[data-count]')).toHaveAttribute('aria-hidden', 'true');
-        await expect(node.locator('.sr-only')).toHaveText(fill(t.home.tiles.spoken, { count: String(count), label }));
-        await expect(node.locator(`svg[data-icon="${tileIcons[tile as keyof typeof tileIcons]}"]`)).toHaveAttribute(
-          'aria-hidden',
-          'true',
-        );
-      }
-    });
-
-    // Every section heading, the subsections of Education among them, carries
-    // its icon, hidden where the text names the thing; the tiles' icons are
-    // asserted above.
-    test('puts an icon on every section heading', async ({ page }) => {
-      await page.goto(at(`/${locale}/`));
-      const headings = await page.locator('main :is(h2:not(.sr-only), h3#certificates)').evaluateAll((nodes) =>
-        nodes.map((node) => ({
-          text: node.textContent?.trim(),
-          icon: node.querySelector('svg[data-icon]')?.getAttribute('aria-hidden') ?? null,
-        })),
-      );
-      expect(headings.length, `headings on /${locale}/`).toBeGreaterThan(0);
-      for (const heading of headings) expect(heading.icon, `the icon on "${heading.text}" on /${locale}/`).toBe('true');
-    });
-  });
-
-  test.describe(`the first screen of /${locale}/ with JavaScript disabled`, () => {
-    test.use({ javaScriptEnabled: false });
-
-    test('shows every number at its final figure', async ({ page }) => {
-      await page.goto(at(`/${locale}/`));
-      for (const [tile, count] of Object.entries(tileCounts)) {
-        await expect(page.locator(`[data-stat-tile="${tile}"] [data-count]`)).toHaveText(String(count));
-      }
-    });
-  });
-
-  test.describe(`the first screen of /${locale}/ under reduced motion`, () => {
-    test.use({ reducedMotion: 'reduce' });
-
-    test('shows every number at its final figure at load, and never changes it', async ({ page }) => {
-      await page.addInitScript(() => {
-        const watched = window as unknown as Watched;
-        watched.changes = 0;
-        // From the end of parsing, so the parser writing the page is not
-        // mistaken for a script changing it.
-        document.addEventListener('DOMContentLoaded', () => {
-          new MutationObserver((records) => {
-            for (const record of records) {
-              const target = record.target instanceof Element ? record.target : record.target.parentElement;
-              if (target?.closest('[data-count]')) watched.changes += 1;
-            }
-          }).observe(document, { subtree: true, childList: true, characterData: true });
-        });
-      });
-      await page.goto(at(`/${locale}/`));
-      for (const [tile, count] of Object.entries(tileCounts)) {
-        await expect(page.locator(`[data-stat-tile="${tile}"] [data-count]`)).toHaveText(String(count));
-      }
-      expect(await page.evaluate(() => (window as unknown as Watched).changes)).toBe(0);
-    });
-  });
-
-  test.describe(`the first screen of /${locale}/ with motion allowed`, () => {
-    test.use({ reducedMotion: 'no-preference', viewport: { width: 1440, height: 900 } });
-
-    test('counts each number up once, from nothing to its figure', async ({ page }) => {
-      await page.addInitScript(() => {
-        const watched = window as unknown as Watched;
-        watched.seen = {};
-        new MutationObserver(() => {
-          for (const node of document.querySelectorAll('[data-stat-tile]')) {
-            const key = node.getAttribute('data-stat-tile')!;
-            const text = node.querySelector('[data-count]')!.textContent!;
-            const list = (watched.seen[key] ??= []);
-            if (list.at(-1) !== text) list.push(text);
-          }
-        }).observe(document, { subtree: true, childList: true, characterData: true });
-      });
-      await page.goto(at(`/${locale}/`));
-      for (const [tile, count] of Object.entries(tileCounts)) {
-        await expect(page.locator(`[data-stat-tile="${tile}"] [data-count]`)).toHaveText(String(count));
-      }
-      await page.waitForTimeout(500);
-      const seen = await page.evaluate(() => (window as unknown as Watched).seen);
-      for (const [tile, count] of Object.entries(tileCounts)) {
-        const values = (seen[tile] ?? []).map(Number);
-        const from = values.indexOf(0);
-        expect(from, `${tile} starts its count at nothing`).toBeGreaterThanOrEqual(0);
-        const run = values.slice(from);
-        expect(run.at(-1), `${tile} ends at its figure`).toBe(count);
-        expect(run.filter((value) => value === 0).length, `${tile} counts once`).toBe(1);
-        for (let index = 1; index < run.length; index += 1) expect(run[index]!).toBeGreaterThanOrEqual(run[index - 1]!);
-      }
-    });
-  });
-
-  // What is on the first screen at the two sizes the spec names, in both
-  // palettes (the project decides the palette): at 1440 by 900 the whole
-  // block, tiles included; on a 390 by 844 phone everything down to the
-  // contact actions.
+  // What is on the first screen at the two sizes that matter, in both palettes
+  // (the project decides the palette): on a desktop the name, the actions, and
+  // the cloth down to its first band; on a 390 by 844 phone the name, the
+  // actions, and the head of the cloth.
   const sizes = [
-    { width: 1440, height: 900, parts: ['main h1', '[data-hero-label]', '[data-hero-location]', '[data-contact-actions]', '[data-stat-tiles]'] },
-    { width: 390, height: 844, parts: ['main h1', '[data-hero-label]', '[data-hero-location]', '[data-contact-actions]'] },
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
   ];
-  for (const { width, height, parts } of sizes) {
+  for (const { width, height } of sizes) {
     test.describe(`the first screen of /${locale}/ at ${width} by ${height}`, () => {
       test.use({ viewport: { width, height } });
 
-      test('holds the block above the fold', async ({ page }) => {
+      test('holds the name and the actions, and the cloth begins on it', async ({ page }) => {
         await page.goto(at(`/${locale}/`));
         await page.evaluate(() => document.fonts.ready);
-        for (const part of parts) {
+        for (const part of ['main h1', '.first-label', '[data-contact-actions]']) {
           const box = (await page.locator(part).boundingBox())!;
           expect(box.y + box.height, `${part} ends within the first ${height} pixels`).toBeLessThanOrEqual(height);
         }
+        const cloth = (await page.locator('[data-cloth]').boundingBox())!;
+        expect(height - cloth.y, 'the cloth shows on the first screen').toBeGreaterThan(200);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       });
     });
   }
+
+  // The words and the cloth stand side by side on a desktop, the words where
+  // the language reads from.
+  test(`the first screen of /${locale}/ starts with the words on the reading side`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(at(`/${locale}/`));
+    const words = (await page.locator('.first-words').boundingBox())!;
+    const cloth = (await page.locator('[data-cloth]').boundingBox())!;
+    if (locale === 'ar') expect(words.x).toBeGreaterThan(cloth.x + cloth.width - 1);
+    else expect(words.x + words.width).toBeLessThan(cloth.x + 1);
+  });
 }

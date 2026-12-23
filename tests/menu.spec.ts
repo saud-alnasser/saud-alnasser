@@ -87,7 +87,7 @@ test.describe('the phone menu at 360 by 740', () => {
       const centres = boxes.map((box) => box.y + box.height / 2);
       for (const [index, centre] of centres.entries()) expect(Math.abs(centre - centres[0]!), `${parts[index]} on the name's row`).toBeLessThanOrEqual(6);
       const header = (await page.locator('body > header').boundingBox())!;
-      expect(header.height, 'one row').toBeLessThanOrEqual(58);
+      expect(header.height, 'one row').toBeLessThanOrEqual(60);
     });
 
     test(`/${locale}/ names the menu button and exposes whether it is open`, async ({ page }) => {

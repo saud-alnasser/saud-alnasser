@@ -68,15 +68,15 @@ const held = {
   },
 };
 
-// The order each document prints its last sections in: the CV leads with the
-// certifications it holds and ends on the projects, the resume leads with the
-// projects. A section renders only where it holds something, so the
-// expectation drops an empty one, which is what lets adding a certification
-// to the content, or marking one for the resume, move the headings here as
-// well as the cards.
-const tailOrder = {
-  cv: ['certifications', 'projects'],
-  resume: ['projects', 'certifications'],
+// The order each document prints its sections in, which is what a reader
+// looks for first: both lead with the skills an application is matched on;
+// the resume follows them with what was built, and the CV, which has the room,
+// with the work and the studies, and ends on every project. A section renders only where it holds something, so the expectation drops an
+// empty one, which is what lets adding a certification to the content, or
+// marking one for the resume, move the headings here as well as the entries.
+const order = {
+  cv: ['summary', 'skills', 'experience', 'education', 'languages', 'certifications', 'projects'],
+  resume: ['summary', 'skills', 'projects', 'experience', 'education', 'languages', 'certifications'],
 } as const;
 
 // The courses in the site's order, by date with the undated last, which the
@@ -99,16 +99,10 @@ const selfStudy = parseYaml(readFileSync(path.join(content, 'self-study.yaml'), 
   topics: { en: string; ar?: string }[];
 };
 
-// The languages sit directly after the key skills on both documents, and like
-// every section print only where the collection holds something.
-const sectionsExpected = (variant: 'cv' | 'resume') => [
-  'summary',
-  'experience',
-  'education',
-  'skills',
-  ...(languages.length > 0 ? ['languages'] : []),
-  ...tailOrder[variant].filter((id) => held[variant][id] > 0),
-];
+const sectionsExpected = (variant: 'cv' | 'resume') =>
+  order[variant].filter((id) =>
+    id === 'languages' ? languages.length > 0 : id === 'projects' || id === 'certifications' ? held[variant][id] > 0 : true,
+  );
 
 // The paragraph each document opens with, and the other place the two differ.
 // The CV prints the profile's `summary`, which the home page, the README, and
@@ -339,12 +333,12 @@ for (const locale of locales) {
         // above print resolution and is unreadable by any camera; the dist
         // check measures the printed module for that reason, and this is its
         // half on the page, where the name block it is sized against lives.
-        const [text, drawn] = await Promise.all([
-          page.locator('article.cv > header > div').nth(1).boundingBox(),
+        const [block, drawn] = await Promise.all([
+          page.locator('article.cv > header > div', { has: page.locator('h1') }).boundingBox(),
           code.boundingBox(),
         ]);
         expect(drawn!.height, `the code on ${route} is no taller than the name block`).toBeLessThanOrEqual(
-          text!.height,
+          block!.height,
         );
         // To a tenth of a pixel, as the spacer is below: a box read off the
         // page comes back through the box model in single precision, so an
@@ -353,23 +347,12 @@ for (const locale of locales) {
         expect(drawn!.height, `the code on ${route} is drawn at the size it is printed at`).toBeCloseTo(80, 1);
         expect(drawn!.width, `the code on ${route} is square`).toBeCloseTo(drawn!.height, 1);
 
-        // The spacer that balances it, measured **in print media**, which is
-        // the only medium where this can be wrong. The compact root size is
-        // declared inside `@media print`, so on screen a rem spacer and a
-        // pixel code are both 80 and agree; in print the root is 10pt, a rem
-        // spacer becomes two thirds of the code, and the name sits off the
-        // paper's centre on the resume alone. A screen-media assertion here
-        // passes identically on both sides of that, which is no assertion at
-        // all.
+        // The name begins where the page's text begins, on paper as on screen:
+        // the code is at the other end of the line and pushes nothing in.
         await page.emulateMedia({ media: 'print' });
-        const [spacer, printed] = await Promise.all([
-          page.locator('article.cv > header > div').first().boundingBox(),
-          code.boundingBox(),
-        ]);
-        expect(spacer!.width, `the spacer on ${route} matches the code it balances, on paper`).toBeCloseTo(
-          printed!.width,
-          1,
-        );
+        const [name, text] = await Promise.all([page.locator('article.cv h1').boundingBox(), page.locator('#cv-summary').boundingBox()]);
+        if (locale === 'ar') expect(name!.x + name!.width, `the name on ${route} begins at the right edge`).toBeCloseTo(text!.x + text!.width, 0);
+        else expect(name!.x, `the name on ${route} begins at the left edge`).toBeCloseTo(text!.x, 0);
         await page.emulateMedia({ media: 'screen' });
 
         // No profile on the contact line: not the one the code carries, and
@@ -527,19 +510,18 @@ for (const locale of locales) {
     const course = courseNames(locale)[0];
     if (course) await expect(page.locator('[data-cv-section="education"]')).not.toContainText(course);
 
-    // One line per group rather than the CV's keyword columns, so the count
-    // is the number of skill groups and each line names its group.
+    // One line per group, each naming its group, which is what a parser reads
+    // a skill's kind from.
     const skills = entries('skills');
     const lines = page.locator('[data-cv-section="skills"] > ul > li');
     await expect(lines).toHaveCount(skills.length);
-    await expect(page.locator('[data-cv-section="skills"] .cv-skills')).toHaveCount(0);
   });
 
-  // The shorter project entry, which is a third of what buys the one page.
-  // Asserted on both documents at once, because what matters is the
-  // difference: the resume prints the name, the period, the role, and the
-  // summary, and the CV prints those and the two lines the resume drops.
-  test(`a project entry in ${locale} keeps its technologies and repository on the CV and drops them on the resume`, async ({
+  // The project entry on both documents at once: each prints the name, the
+  // period, the role, the summary, and the technologies, which are the words an
+  // application is matched on; the CV adds the repository, which the resume
+  // drops to keep to its page.
+  test(`a project entry in ${locale} keeps its technologies on both documents and its repository on the CV alone`, async ({
     page,
   }) => {
     const t = strings[locale];
@@ -557,7 +539,7 @@ for (const locale of locales) {
     await page.goto(at(`/${locale}/resume/`));
     for (const project of marked) {
       const entry = page.locator('[data-cv-section="projects"] > ol > li', { hasText: project.name });
-      // The four lines it does print, and nothing after them.
+      // The lines it does print, and nothing after them.
       await expect(entry.locator('h3')).toHaveText(project.name);
       await expect(entry.locator('p')).toHaveText([
         formatPeriod(locale, project.period),
@@ -566,8 +548,8 @@ for (const locale of locales) {
         // expectation has to fall back with it, as `courseNames` does above.
         project.role[locale] ?? project.role.en,
         project.summary[locale] ?? project.summary.en,
+        new RegExp(`^${t.project.technologies}`),
       ]);
-      await expect(entry, `${project.name} on the resume`).not.toContainText(t.project.technologies);
       await expect(entry.locator('a'), `${project.name} on the resume`).toHaveCount(0);
     }
   });

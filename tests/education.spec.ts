@@ -73,7 +73,7 @@ const degree = education.find((entry) => entry.courses?.length)!;
 const order = educationTimeline(education, courses).map((item) => (item.kind === 'courses' ? null : item.entry));
 
 // The institutions whose entry names a document, the degree certificate: each
-// card carries one link that opens it in the page's certificate dialog, the
+// entry carries one link that opens it in the page's certificate dialog, the
 // dialog tests/certificates.spec.ts covers from the course rows. Read from
 // the content, so an institution without one is asserted to offer nothing.
 const documented = education.filter((entry) => entry.document);
@@ -92,7 +92,7 @@ for (const locale of locales) {
   const url = at(`/${locale}/`);
 
   test.describe(url, () => {
-    test('shows the university as a card with its courses folded', async ({ page }) => {
+    test('shows the university with its courses in view', async ({ page }) => {
       await page.goto(url);
       const card = page.locator(timeline).filter({ hasText: degree.institution[locale] });
       await expect(card).toHaveCount(1);
@@ -104,23 +104,9 @@ for (const locale of locales) {
       if (status === null) await expect(card.locator('[data-status]')).toHaveCount(0);
       else await expect(card.locator('[data-status]')).toHaveText(status);
 
-      const courses = degree.courses!;
-      const fold = card.locator('details');
-      const shown = { count: String(courses.length), noun: plural(locale, courses.length, t.fold.nouns.courses) };
-      await expect(fold).not.toHaveAttribute('open');
-      await expect(fold.locator('summary')).toContainText(fill(t.fold.show, shown));
-      await expect(fold.locator('li').first()).not.toBeVisible();
-
-      await fold.locator('summary').click();
-      await expect(fold).toHaveAttribute('open', '');
-      await expect(fold.locator('summary')).toContainText(fill(t.fold.hide, shown));
-      await expect(fold.locator('li'), `the ${courses.length} courses of ${degree.institution.en}`).toHaveCount(
-        courses.length,
-      );
-      await expect(fold.locator('li').first()).toBeVisible();
-      // In the page's language, not the language the content was authored in.
-      await expect(fold.locator('li').first()).toHaveText(courses[0][locale]);
-      await expect(fold.locator('li').last()).toHaveText(courses[courses.length - 1][locale]);
+      // Every course in view, in the page's language and the content's order.
+      await expect(card.locator('details')).toHaveCount(0);
+      await expect(card.locator(`ul[aria-label="${t.education.courses}"] li`)).toHaveText(degree.courses!.map((course) => course[locale]));
     });
 
     test('reads newest first, with the courses node where the timeline rule puts it', async ({ page }) => {
@@ -248,7 +234,7 @@ for (const locale of locales) {
     });
 
     if (documented.length > 0) {
-      test('opens the degree certificate in the dialog, closes back to the link, and leaves the courses folding', async ({
+      test('opens the degree certificate in the dialog, and closes back to the link', async ({
         page,
       }) => {
         await page.goto(url);
@@ -274,23 +260,15 @@ for (const locale of locales) {
         await page.keyboard.press('Escape');
         await expect(page.locator(dialog)).not.toHaveAttribute('open');
         await expect(link).toBeFocused();
-
-        // The fold beside it is untouched by the link: it still opens, and a
-        // click on its summary opens no dialog.
-        const fold = card.locator('details');
-        await fold.locator('summary').click();
-        await expect(fold).toHaveAttribute('open', '');
-        await expect(page.locator(dialog)).not.toHaveAttribute('open');
-        await expect(fold.locator('li')).toHaveCount(documented[0]!.courses?.length ?? 0);
       });
     }
 
     test('meets the contrast criterion with the courses open', async ({ page, colorScheme }) => {
-      // The contrast tests audit every page with its folds closed; the open
-      // course list is the surface they cannot see.
+      // The contrast tests audit every page with the online courses closed;
+      // the open list is the surface they cannot see.
       await page.goto(url);
       await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
-      await page.locator(`${timeline} article details summary`).click();
+      await page.locator(`${node} summary`).click();
       const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
       const found = results.violations.map((violation) => `${violation.id}: ${violation.help}`);
       expect(found, `${colorScheme} palette on ${url} with the courses open`).toEqual([]);
@@ -306,7 +284,7 @@ for (const locale of locales) {
     test('does not scroll horizontally with the courses open', async ({ page }) => {
       await page.goto(url);
       await page.evaluate(() => document.fonts.ready);
-      await page.locator(`${timeline} article details summary`).click();
+      await page.locator(`${node} summary`).click();
       const width = await page.evaluate(() => document.documentElement.scrollWidth);
       expect(width, `scrollWidth of ${url} with the courses open`).toBeLessThanOrEqual(360);
     });
@@ -318,12 +296,12 @@ for (const locale of locales) {
     // wait for it here.
     test.use({ javaScriptEnabled: false, reducedMotion: 'reduce' });
 
-    test('opens the courses fold', async ({ page }) => {
+    test('opens the online courses', async ({ page }) => {
       await page.goto(url);
-      const fold = page.locator(`${timeline} article details`);
+      const fold = page.locator(node);
       await fold.locator('summary').click();
       await expect(fold).toHaveAttribute('open', '');
-      await expect(fold.locator('li')).toHaveCount(degree.courses!.length);
+      await expect(fold.locator('li')).toHaveCount(courses.length);
       await expect(fold.locator('li').first()).toBeVisible();
     });
 
