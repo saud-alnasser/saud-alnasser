@@ -261,11 +261,9 @@ const previews = import.meta.glob('../../content/education/files/*.webp', { impo
             <li data-skill-card class="entry-body">
               <h3 class="sampler-name">{text('name', group.data.name)}</h3>
               <ul class="swatches swatches-large">
-                {threads
-                  .filter((thread) => group.data.keywords.includes(thread.name))
-                  .map((thread) => (
-                    <li><Swatch locale={locale} thread={thread} reads /></li>
-                  ))}
+                {group.data.keywords.map((name) => (
+                  <li><Swatch locale={locale} thread={threads.find((thread) => thread.name === name)!} reads /></li>
+                ))}
               </ul>
             </li>
           );

@@ -13,6 +13,7 @@ const pointer = find('[data-pointer]');
 const bar = find('[data-picked]');
 const list = find('[data-picked-threads]');
 const line = find('[data-picked-line]');
+const said = find('[data-picked-said]');
 const item = find('[data-picked-item]').content.firstElementChild;
 
 const gather = (attribute) => {
@@ -94,6 +95,7 @@ function answer() {
       line.append(link);
     });
   }
+  said.textContent = line.textContent;
 }
 
 // Focus that was in the bar moves to the next thread there, and once the bar
@@ -165,4 +167,8 @@ cloth.addEventListener('pointerleave', () => {
   pointer.hidden = true;
 });
 
+// A jump and the focus stop clear of the bar, whatever its height.
+new ResizeObserver(() => root.style.setProperty('--picked-height', `${bar.offsetHeight}px`)).observe(bar);
+
+for (const buttons of swatches.values()) for (const button of buttons) button.disabled = false;
 for (const element of document.querySelectorAll('[data-needs-script]')) element.hidden = false;

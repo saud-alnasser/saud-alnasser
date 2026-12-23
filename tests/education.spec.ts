@@ -49,7 +49,7 @@ const education = entries<EducationEntry>('education').sort(byStartAscending);
 
 // What the page says under an entry, or nothing: a completed degree is said
 // by its end date, so the line under it is shown only where the wording adds
-// something (src/components/Education.astro).
+// something (src/pages/[locale]/index.astro).
 function statusOf(locale: Locale, entry: EducationEntry): string | null {
   return entry.status === 'completed' ? null : strings[locale].education.status[entry.status];
 }

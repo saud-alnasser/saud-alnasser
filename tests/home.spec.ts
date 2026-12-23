@@ -187,8 +187,7 @@ for (const locale of locales) {
       for (const entry of skillEntries) {
         const card = cards.filter({ has: page.getByRole('heading', { name: entry.name[locale], exact: true }) });
         await expect(card, `the group ${entry.name.en}`).toHaveCount(1);
-        // Every keyword a thread in the content's spelling, in the cloth's
-        // order, with exactly one drawing, hidden from assistive technology,
+        // Every keyword a thread, in the content's order and spelling, with exactly one drawing, hidden from assistive technology,
         // and under it what the drawing is of.
         const swatches = await card.locator('[data-thread]').evaluateAll((nodes) =>
           nodes.map((node) => ({
@@ -196,7 +195,7 @@ for (const locale of locales) {
             drawings: [...node.querySelectorAll('svg')].map((svg) => svg.getAttribute('aria-hidden')),
           })),
         );
-        expect(swatches.map(({ lines }) => lines[0]).sort(), `the threads of ${entry.name.en}`).toEqual([...entry.keywords].sort());
+        expect(swatches.map(({ lines }) => lines[0]), `the threads of ${entry.name.en}`).toEqual(entry.keywords);
         for (const { lines, drawings } of swatches) {
           if (motifs[lines[0]!]) expect(lines[1], `what ${lines[0]}'s motif is of`).toBe(motifs[lines[0]!]!.reads[locale]);
           expect(drawings).toEqual(['true']);

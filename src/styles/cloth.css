@@ -399,7 +399,7 @@ html:lang(ar) :is(.part-name, .entry-name) {
   display: grid;
   align-content: start;
   width: 4.5rem;
-  cursor: pointer;
+  color: inherit;
   text-align: center;
 }
 .swatch svg {
@@ -411,7 +411,10 @@ html:lang(ar) :is(.part-name, .entry-name) {
   font-size: 0.8125rem;
   line-height: 1.2;
 }
-.swatch:hover .swatch-name {
+.swatch:enabled {
+  cursor: pointer;
+}
+.swatch:enabled:hover .swatch-name {
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
@@ -493,7 +496,7 @@ html:lang(ar) .draft {
   font-weight: 700;
 }
 [data-picking] {
-  scroll-padding-bottom: 7rem;
+  scroll-padding-bottom: calc(var(--picked-height, 7rem) + 1rem);
 }
 @media print {
   .picked:not([hidden]) {

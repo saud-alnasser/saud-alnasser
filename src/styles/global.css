@@ -69,8 +69,6 @@
   --shadow-raised:
     0 1px 2px light-dark(rgb(28 33 40 / 0.06), rgb(0 0 0 / 0.3)),
     0 8px 24px -8px light-dark(rgb(28 33 40 / 0.16), rgb(0 0 0 / 0.55));
-  /* The accent at low alpha, for the soft light behind the first screen. */
-  --glow: light-dark(rgb(21 94 117 / 0.1), rgb(125 211 224 / 0.08));
 
   /* Motion: two curves and three lengths, and nothing on the site moves on
      any other. Material 3's standard curve for a change of state, and its
@@ -421,15 +419,12 @@ details[open] > summary .fold-chevron {
 }
 
 /*
- * The CV page, after the white and blue minimalist corporate template, redesigned
- * as one pair with the resume: black text on white, one column of real text, and
- * the accent carrying the hierarchy: the name's rule, a section heading and the
- * rule under it, a link, a bullet's marker. Nothing inside the document declares
- * a background colour any more, which is why none of it needs
- * `print-color-adjust` and why the printed document no longer depends on the
- * reader's background-graphics setting (tests/theme.spec.ts asserts exactly
- * that). Everything else the page needs is a utility on the page itself; what is
- * here is what a utility cannot say.
+ * The document pages, the CV and the resume as one pair: black text, one column
+ * of real text, and one dark blue on the section headings and the links
+ * (src/styles/document.css). Nothing inside the document declares a background
+ * colour, so none of it needs `print-color-adjust` and what prints does not
+ * depend on the reader's background-graphics setting (tests/theme.spec.ts
+ * asserts exactly that). What follows is how they print.
  */
 
 /*
@@ -463,7 +458,7 @@ details[open] > summary .fold-chevron {
  * creeping back fails the step.
  *
  * Only a document that fits one page can do this. Padding applies at the ends
- * of a box rather than at every fragment of it, so the CV, which runs to five
+ * of a box rather than at every fragment of it, so the CV, which runs to two
  * pages, keeps the box above and keeps the furniture that comes with it.
  */
 @page resume {
@@ -477,8 +472,8 @@ details[open] > summary .fold-chevron {
   }
 
   /* The chrome around the document, which on paper would be noise: the
-     navigation, the theme control, the language switch, the footer with its
-     logo credits, and the download control the page opens with. One rule, so
+     navigation, the theme control, the language switch, the footer,
+     and the download control the page opens with. One rule, so
      what prints and what does not is one decision. */
   body > header,
   body > footer,
@@ -522,14 +517,11 @@ details[open] > summary .fold-chevron {
 
   /*
    * The resume, which is the same template made short: the article carries
-   * `cv-compact` and the document prints a size smaller, in a narrower page
-   * box, with tighter headings and tighter gaps between its entries. 10pt is
-   * what the template's own sample reads at and the floor the spec sets, so
+   * `cv-compact` and the document prints in its own page box, with tighter
+   * headings and tighter gaps between its entries. 10pt is the floor, so
    * a resume that runs past its one page, or fits it by less than 10mm, is
-   * fixed in the content and never here. The root is what carries the size and the page name, because every
-   * rem on the page scales from the one and the page box is the other's, and
-   * the page's own path is what reaches it. None of this touches the CV, which is the whole record and
-   * prints exactly as the redesign left it.
+   * fixed in the content and never here. The root carries the page name, and
+   * the page's own path is what reaches it. None of this touches the CV.
    */
   html[data-page="/resume/"] {
     font-size: 10pt;

@@ -1,5 +1,8 @@
 // What the cloth says in words, in both languages. The Arabic is an agent's
 // draft until Saud has read it.
+//
+// `apart` and `studied` speak of what a project lists, never of what it used:
+// the record does not say that a project went without Git.
 import type { Locale } from './i18n';
 
 const en = {
@@ -12,8 +15,8 @@ const en = {
   picked: 'Threads you picked',
   meet: 'Together in',
   runs: 'Runs through',
-  apart: 'No one project holds all of these yet.',
-  studied: 'Learned in self-study, and in no project here yet.',
+  apart: 'No one project lists all of these.',
+  studied: 'Learned in self-study. No project here lists it.',
   clear: 'Let go',
   sampler: 'A sampler is the cloth a weaver keeps to show every pattern they know. Each colour is one kind of work.',
   draft: 'The draft',
@@ -31,8 +34,8 @@ const ar: typeof en = {
   picked: 'الخيوط التي اخترتها',
   meet: 'تجتمع في',
   runs: 'يمتد في',
-  apart: 'لا يجمعها كلها مشروع واحد بعد.',
-  studied: 'من التعلم الذاتي، ولم يظهر في مشروع هنا بعد.',
+  apart: 'لا يذكرها كلها مشروع واحد.',
+  studied: 'من التعلم الذاتي، ولا يذكره مشروع هنا.',
   clear: 'إفلات',
   sampler: 'يحتفظ النسّاج بقطعة تجمع كل نقش يعرفه، وهذه هي. وكل لون نوع واحد من العمل.',
   draft: 'المخطط',

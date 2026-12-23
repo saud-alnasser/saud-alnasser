@@ -1,7 +1,8 @@
 ---
 // One technology, as the piece of cloth it weaves and its name. It is the
 // same button everywhere: pressing it picks that thread, and every place the
-// thread runs answers (src/components/Loom.astro).
+// thread runs answers (src/components/Loom.astro). Disabled until the script
+// is there to answer it.
 import type { Locale } from '../lib/i18n';
 import { motifs } from '../lib/motifs';
 import type { Thread } from '../lib/threads';
@@ -16,7 +17,7 @@ const { locale, thread, reads } = Astro.props;
 const motif = motifs[thread.name];
 ---
 
-<button type="button" class="swatch" data-thread={thread.slug} aria-pressed="false">
+<button type="button" class="swatch" data-thread={thread.slug} aria-pressed="false" disabled>
   <svg aria-hidden="true" viewBox="0 0 21 20.5"><rect width="21" height="20.5" fill={`url(#piece-${thread.slug})`}></rect></svg>
   <bdi class="swatch-name">{thread.name}</bdi>
   {reads && motif && <span class="swatch-reads">{motif.reads[locale]}</span>}

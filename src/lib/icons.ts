@@ -1,7 +1,6 @@
 // The site's icon bodies: the inner markup of one 24 by 24 SVG each, by name.
 // The site uses about twenty icons, so they are paths here rather than a
-// dependency or a request. The technology marks are a different set with
-// their own licences, and live in src/lib/technologies.ts.
+// dependency or a request.
 //
 // They live in a module rather than inside Icon.astro because two components
 // need them. Icon.astro draws any of them; QrCode.astro draws one, the mark

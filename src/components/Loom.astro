@@ -4,7 +4,8 @@
 // goes quiet elsewhere, the visitor's own band is woven at the top, and the
 // line at the foot of the window says which bands hold all of them. Nothing is
 // stored and nothing is sent. The script is src/scripts/loom.js; without it
-// none of this shows.
+// none of this shows, and the swatches stay disabled, plain names with their
+// motifs.
 import type { CollectionEntry } from 'astro:content';
 import type { Locale } from '../lib/i18n';
 import { strings } from '../lib/i18n';
@@ -42,9 +43,12 @@ const record = {
 
 <div class="picked" data-picked role="region" aria-label={t.picked} hidden>
   <ul data-picked-threads></ul>
-  <p data-picked-line role="status"></p>
+  <p data-picked-line></p>
   <button type="button" class="link" data-let-go>{t.clear}</button>
 </div>
+{/* The answer again, for a screen reader: it announces what changes in a
+    region that was already there, and the bar is not there before the first pick. */}
+<p class="sr-only" role="status" data-picked-said></p>
 <template data-picked-item>
   <li>
     <button type="button" data-thread aria-pressed="true">

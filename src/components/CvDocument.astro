@@ -294,7 +294,7 @@ const coded = codedProfile(profile.data.profiles);
                     </div>
                     <p class="cv-meta">{text('institution', data.institution)}</p>
                     {/* Only the statuses the period does not already say; see
-                        src/components/Education.astro. */}
+                        src/pages/[locale]/index.astro. */}
                     {data.status !== 'completed' && (
                       <p class="cv-meta" data-status={data.status}>
                         {t.education.status[data.status]}

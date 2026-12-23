@@ -199,6 +199,34 @@ for (const locale of locales) {
       expect(await focused()).toEqual({ thread: first, bar: false });
     });
 
+    // A screen reader announces what changes in a region it already knows, so
+    // the answer is written where one stood before the first pick.
+    test('tells a screen reader each answer, the first among them', async ({ page }) => {
+      await page.goto(url);
+      const said = page.getByRole('status');
+      await expect(said).toHaveCount(1);
+      await expect(said).toBeEmpty();
+      const before = await said.elementHandle();
+      await swatch(page, slug('Rust')).click();
+      for (const id of together([slug('Rust')])) {
+        const name = projects.find((entry) => entry.id === id)?.name ?? woven[locale].selfStudy;
+        await expect(said).toContainText(name);
+      }
+      expect(await said.evaluate((node, first) => node === first, before), 'the same region as before').toBe(true);
+      await page.keyboard.press('Escape');
+      await expect(said).toBeEmpty();
+    });
+
+    // What the record knows is what a project lists, so that is all the answer
+    // may say: most of these projects are Git repositories, and none lists Git.
+    test('never says a project went without a technology it only does not list', async ({ page }) => {
+      await page.goto(url);
+      const studied = [...bands].filter(([, held]) => held.size === 1 && held.has(selfStudy)).map(([thread]) => thread);
+      expect(studied).toContain(slug('Git'));
+      await swatch(page, slug('Git')).click();
+      await expect(page.locator('[data-picked-line]')).toHaveText(locale === 'en' ? 'Learned in self-study. No project here lists it.' : 'من التعلم الذاتي، ولا يذكره مشروع هنا.');
+    });
+
     test('keeps Escape for what is open over the page', async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(url);
@@ -242,6 +270,31 @@ for (const locale of locales) {
     });
   }
 
+  // Ten threads make the bar tall on a small phone, and what takes the focus
+  // still has to stop clear of it.
+  test.describe(`the bar on /${locale}/ at its tallest`, () => {
+    test.use({ viewport: { width: 320, height: 568 } });
+
+    test('never hides what has the focus', async ({ page }) => {
+      await page.goto(url);
+      await expect(page.locator('html')).not.toHaveAttribute('data-parts-wait');
+      await page.evaluate((slugs) => {
+        for (const one of slugs) document.querySelector<HTMLElement>(`main .sampler [data-thread="${one}"]`)!.click();
+      }, groups.flatMap((group) => group.keywords as string[]).slice(0, 10).map(slug));
+      await page.locator('#about').evaluate((node) => node.scrollIntoView());
+      for (let press = 0; press < 110; press += 1) {
+        await page.keyboard.press('Tab');
+        const found = await page.evaluate(() => {
+          const element = document.activeElement!;
+          const bar = document.querySelector('[data-picked]')!;
+          if (!element.closest('main')) return null;
+          return { name: element.textContent!.trim().slice(0, 30), top: element.getBoundingClientRect().top, bar: bar.getBoundingClientRect().top };
+        });
+        if (found) expect(found.top, `${found.name} shows above the bar`).toBeLessThan(found.bar);
+      }
+    });
+  });
+
   test.describe(`the cloth on /${locale}/ under a finger`, () => {
     test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
@@ -264,6 +317,10 @@ for (const locale of locales) {
       await page.goto(url);
       await expect(page.locator('[data-cloth]')).toBeVisible();
       for (const element of await page.locator('[data-needs-script]').all()) await expect(element).toBeHidden();
+      // Nothing in the page's content can be pressed or reached by Tab that
+      // would not answer.
+      expect(await page.locator('main [data-thread]').count()).toBeGreaterThan(bands.size);
+      await expect(page.locator('main button:enabled')).toHaveCount(0);
       await expect(page.locator('[data-picked]')).toBeHidden();
       await expect(page.locator('[data-work]')).toHaveCount(projects.length);
     });
