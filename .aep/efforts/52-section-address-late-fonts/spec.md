@@ -1,6 +1,6 @@
 ---
 status: accepted
-title: Browser tests wait for the jump and the fonts
+title: Browser tests wait for the page
 effort: medium
 time: "1h (a small script change, its tests, one review round and two gate runs), then 2h (both review rounds found real cases the first fix missed, and its check was replaced)"
 merge: human            # the human wants to be asked about this one (aep open --ask)
@@ -29,7 +29,7 @@ reading, is what is left.
 - [x] `tests/navigation.spec.ts` passes with the fonts held back 150 ms and 400 ms, where it failed before: with the site script gone, it passes with `tests/education.spec.ts` and `tests/forwards.spec.ts` 644 times in 644 at each delay (2 rounds, both colour schemes); main's versions still fail at 300 ms
 - [x] Every other test that reads a position or a size before the page settled is found and waits too: the whole suite with the fonts held back 300 ms failed in two files only, `tests/navigation.spec.ts` and `tests/education.spec.ts`; both wait now, and `tests/forwards.spec.ts`, which reads the same place, does as well
 - [x] No shipped file differs from main: `git diff origin/main -- src public astro.config.mjs package.json` is empty
-- [ ] The repository's own gate passes
+- [x] The repository's own gate passes: `pnpm scan:history && pnpm check && pnpm build && pnpm test`, in 63 s, with the site script gone
 
 # Out of scope
 The site's own behaviour, the fonts, and how the stylesheet swaps them in.
