@@ -20,8 +20,8 @@ invite began in the middle of a line in the stand-in face and at the start of on
 190 pixels aside, and a layout shift counts the farthest move over everything that moved.
 
 # Checks
-- [ ] The invite starts at the start of a line in both languages, on a phone and a desktop: a browser test
-- [ ] `/ar/` moves less than 0.05 on a phone with a stand-in that has no Arabic: the loading test on GitHub's runner, which has none
+- [x] The invite starts at the start of a line in both languages, on a phone and a desktop: `home.spec.ts` at 360, 390 and 1440 pixels
+- [ ] The Arabic home page moves less than 0.05 on a phone with a stand-in that has no Arabic: the loading test on GitHub's runner, which has none
 - [ ] The gate passes here, and every CI job on the pull request is green and read before the merge
 
 # Decisions
