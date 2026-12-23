@@ -99,5 +99,4 @@ Start at [[protocol]]. One line per artifact: load it when its line applies.
 
 ## Efforts
 
-- [[efforts/50-aep-5-10-1/spec]] (accepted)
-- 24 implemented, under efforts/
+- 25 implemented, under efforts/
