@@ -179,32 +179,37 @@ const link =
         // anchoring makes up for that; Safari on iOS has none, and the heading
         // ended under the header.
         //
-        // Only where the last scroll left the section in its place, so not
-        // when the reader has gone elsewhere, by whatever means, nor when the
-        // link quotes a text and the browser went to that. And not once they
-        // have pressed or typed, nor where the browser restores a place.
-        //
-        // A scroll is heard a frame late, and the faces may have moved the
-        // section in that frame. So after the browser's jump, and after each
-        // aim here, it is in its place while it is less than half a screen
-        // off, and after any other scroll only where it stands exactly.
+        // Never once the reader has moved, or where the link quotes a text or
+        // the browser restores a place. A press or a key says so by itself. A
+        // scroll may not: a tap on a phone's status bar makes no other sound,
+        // and the browser's jump, or a page that got shorter under a reader at
+        // its foot, is a scroll nobody made. So a scroll is the reader's where
+        // it leaves the section off its place on a page as tall as it was at
+        // the scroll before; the first has none before it. And a section more
+        // than half a screen off is left there, whoever moved it.
         function aim() {
           if (location.hash.length < 2 || !document.fonts || !document.fonts.addEventListener) return;
           var visit = performance.getEntriesByType('navigation')[0];
           if (visit && (visit.type !== 'navigate' || visit.name.indexOf(':~:') !== -1)) return;
           var moved = false;
-          var inPlace = false;
-          var jumping = true;
-          function look() {
-            var target = moved ? null : named();
-            if (!target) return;
+          var tall = 0;
+          // How far the section is from where a jump leaves it.
+          function off(target) {
             var line = parseFloat(getComputedStyle(root).scrollPaddingTop) + parseFloat(getComputedStyle(target).scrollMarginTop);
-            var ideal = window.scrollY + target.getBoundingClientRect().top - (line || 0);
-            var end = root.scrollHeight - window.innerHeight;
-            inPlace = Math.abs(Math.max(0, Math.min(end, ideal)) - window.scrollY) <= (jumping ? window.innerHeight / 2 : 2);
-            jumping = false;
+            var place = window.scrollY + target.getBoundingClientRect().top - (line || 0);
+            var foot = root.scrollHeight - window.innerHeight;
+            return Math.abs(Math.max(0, Math.min(foot, place)) - window.scrollY);
           }
-          window.addEventListener('scroll', look, { passive: true });
+          window.addEventListener(
+            'scroll',
+            function () {
+              var target = moved ? null : named();
+              if (!target) return;
+              if (off(target) > 2 && root.scrollHeight === tall) moved = true;
+              tall = root.scrollHeight;
+            },
+            { passive: true },
+          );
           ['wheel', 'pointerdown', 'keydown', 'click', 'hashchange'].forEach(function (type) {
             window.addEventListener(
               type,
@@ -215,9 +220,8 @@ const link =
             );
           });
           document.fonts.addEventListener('loadingdone', function () {
-            var target = moved || !inPlace ? null : named();
-            if (!target) return;
-            jumping = true;
+            var target = moved ? null : named();
+            if (!target || off(target) > window.innerHeight / 2) return;
             target.scrollIntoView();
           });
         }

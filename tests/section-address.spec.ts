@@ -109,6 +109,49 @@ test('a section moved in the frame of the jump itself is still aimed at', async 
   expect(gap).toBeLessThanOrEqual(24);
 });
 
+// The page may hear of the jump only after the faces are in. Here it never does.
+test('a jump the page has not heard of yet is still followed up', async ({ page }) => {
+  await withoutAnchoring(page);
+  await page.addInitScript(() => window.addEventListener('scroll', (event) => event.stopImmediatePropagation(), true));
+  const letGo = await hold(page);
+  await page.goto(`${at('/ar/')}#education`, { waitUntil: 'commit' });
+  await jumpedInFallback(page, 'education');
+  await letGo();
+  const gap = await belowHeader(page, 'education');
+  expect(gap).toBeGreaterThanOrEqual(0);
+  expect(gap).toBeLessThanOrEqual(24);
+});
+
+// The faces come one after another, and each lays the page out again. Near the
+// foot a page that gets shorter pulls the reader's place up with it, which is a
+// scroll the reader did not make. A laptop's short window is where a section
+// stands right at that foot.
+for (const { id, height } of [
+  { id: 'skills', height: 560 },
+  { id: 'skills', height: 600 },
+  { id: 'courses', height: 790 },
+]) {
+  for (const late of ['NotoNaskhArabic', 'SourceSans3']) {
+    test(`/ar/#${id} at 1440 by ${height} keeps its place with ${late} arriving last`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height });
+      await withoutAnchoring(page);
+      let slow = false;
+      await page.route(`**/${late}*.woff2*`, async (route) => {
+        if (slow) await new Promise((done) => setTimeout(done, 200));
+        await route.continue();
+      });
+      const letGo = await hold(page);
+      await page.goto(`${at('/ar/')}#${id}`, { waitUntil: 'commit' });
+      await jumpedInFallback(page, id);
+      slow = true;
+      await letGo();
+      const gap = await belowHeader(page, id);
+      expect(gap, `#${id} below the header`).toBeGreaterThanOrEqual(0);
+      if (gap > 24) expect(await atFoot(page), `#${id} lower than just below the header only at the foot`).toBe(true);
+    });
+  }
+}
+
 test.describe('a reader who has moved is left where they are', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -140,14 +183,32 @@ test.describe('a reader who has moved is left where they are', () => {
 
   // A tap on the status bar of a phone, or a screen reader, scrolls the page
   // with no press, key or wheel for it to hear.
-  test('with no input the page can hear, before the faces arrive', async ({ page }) => {
+  for (const by of [-200, 100, -5_000]) {
+    test(`by ${by}px with no input the page can hear, before the faces arrive`, async ({ page }) => {
+      await withoutAnchoring(page);
+      const letGo = await hold(page);
+      await page.goto(`${at('/ar/')}#education`, { waitUntil: 'commit' });
+      await jumpedInFallback(page, 'education');
+      await page.evaluate((by) => {
+        window.scrollBy(0, by);
+        return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      }, by);
+      const chosen = await scrollY(page);
+      await letGo();
+      expect(await scrollY(page)).toBe(chosen);
+    });
+  }
+
+  test('by a long way, before the page has heard of any scroll', async ({ page }) => {
     await withoutAnchoring(page);
+    await page.addInitScript(() => window.addEventListener('scroll', (event) => event.stopImmediatePropagation(), true));
     const letGo = await hold(page);
     await page.goto(`${at('/ar/')}#education`, { waitUntil: 'commit' });
     await jumpedInFallback(page, 'education');
-    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.evaluate(() => window.scrollBy(0, -1_000));
+    const chosen = await scrollY(page);
     await letGo();
-    expect(await scrollY(page)).toBe(0);
+    expect(await scrollY(page)).toBe(chosen);
   });
 
   // A press counts by itself: the reader may be selecting text or opening
@@ -175,16 +236,32 @@ test.describe('a reader who has moved is left where they are', () => {
     await expect(page.locator('#education')).not.toBeInViewport();
   });
 
-  // On a reload the browser restores the reader's place, not the anchor's.
-  test('on a reload further up the page', async ({ page }) => {
+  test('at a quoted text close below the section it also names', async ({ page }) => {
+    await withoutAnchoring(page);
+    const letGo = await hold(page);
+    await page.goto(`${at('/en/')}#education:~:text=Bachelor%20of%20Science`, { waitUntil: 'load' });
+    await expect(page.locator('#education')).toBeInViewport();
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    expect(await belowHeader(page, 'education'), 'the browser went to the text').toBeGreaterThan(24);
+    const chosen = await scrollY(page);
+    await letGo();
+    expect(await scrollY(page)).toBe(chosen);
+  });
+
+  // On a reload the browser restores the reader's place, not the anchor's. Near
+  // the section, where the place alone does not say so.
+  test('on a reload a little further up the page', async ({ page }) => {
     await withoutAnchoring(page);
     await page.goto(`${at('/ar/')}#education`);
     await jumped(page, 'education');
-    await page.evaluate(() => window.scrollTo(0, 900));
+    await page.evaluate(() => window.scrollBy(0, -200));
+    const chosen = await scrollY(page);
     const letGo = await hold(page);
     await page.reload({ waitUntil: 'commit' });
-    await expect.poll(() => scrollY(page)).toBe(900);
+    await page.waitForLoadState('load');
+    await expect.poll(() => scrollY(page)).toBeGreaterThan(chosen - 150);
+    const restored = await scrollY(page);
     await letGo();
-    expect(await scrollY(page)).toBe(900);
+    expect(await scrollY(page)).toBe(restored);
   });
 });
