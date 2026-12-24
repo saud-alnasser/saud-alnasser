@@ -21,14 +21,15 @@ or later needs nothing more than the files.
 - `.aep/product.md` stays exactly as it is.
 
 # Checks
-- [ ] AEP's files are 5.13.0's, and `aep check` passes
-- [ ] `aep upgrade` lists nothing that this upgrade needs
-- [ ] Nothing the site is built from changed
+- [x] AEP's files are 5.13.0's, and `aep check` passes: every file compared with the release and the same, 128 artifacts, 0 failures, 0 warnings
+- [x] `aep upgrade` lists nothing that this upgrade needs: nothing is left from an older release; it names two files under `.github/` as worth a look, left as they are
+- [x] Nothing the site is built from changed: the diff against `main` has no path outside `.aep/` and leaves `product.md` alone, and no source of the site reads `.aep/`
 - [ ] The repository's own gate passes
 
 # Out of scope
 Anything outside AEP's own files.
 
 # Decisions
+- No review round: AEP's files as released, with every check run by a machine.
 
 # Needs you
