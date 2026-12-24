@@ -21,9 +21,9 @@ from 5.10.2 needs nothing more than the files.
 - `.aep/product.md` stays exactly as it is.
 
 # Checks
-- [ ] AEP's files are 5.12.0's, and `aep check` passes
-- [ ] `aep upgrade` lists nothing that this upgrade needs
-- [ ] Nothing the site is built from changed: the diff touches `.aep/` alone, and not `product.md`
+- [x] AEP's files are 5.12.0's, and `aep check` passes: every file compared with the release and the same, 127 artifacts, 0 failures, 0 warnings
+- [x] `aep upgrade` lists nothing that this upgrade needs: nothing is left from an older release; it names two files under `.github/` as worth a look, left as they are
+- [x] Nothing the site is built from changed: the diff against `main` has no path outside `.aep/` and leaves `product.md` alone, and no source of the site reads `.aep/`
 - [ ] The repository's own gate passes
 
 # Out of scope
