@@ -24,7 +24,7 @@ or later needs nothing more than the files.
 - [x] AEP's files are 5.14.0's, and `aep check` passes: every file compared with the release and the same, 129 artifacts, 0 failures, 0 warnings
 - [x] `aep upgrade` lists nothing that this upgrade needs: nothing is left from an older release; it names two files under `.github/` as worth a look, left as they are
 - [x] Nothing the site is built from changed: the diff against `main` has no path outside `.aep/` and leaves `product.md` alone, and no source of the site reads `.aep/`
-- [ ] The repository's own gate passes
+- [x] The repository's own gate passes: on this machine, 2026-12-24, in 254 s: the history scan, the type check, the build and the browser tests
 
 # Out of scope
 Anything outside AEP's own files.
