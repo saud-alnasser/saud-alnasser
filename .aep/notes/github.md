@@ -15,12 +15,11 @@ the `repo` and `workflow` scopes.
 
 ## How this repository runs it
 
-An effort's draft pull request is opened with the body from
+A job's draft pull request is opened with the body from
 `.github/pull_request_template.md`, titled `type(scope): summary`, once its
-branch is pushed. `aep land` then closes the effort, pushes, rewrites the
-closing `AEP` fold, marks the pull request ready, and reads the checks;
-`aep bodies` checks the fold on open pull requests. Pull requests are
-squash-merged. What an agent may do and what waits for Saud is
+branch is pushed. The template's closing `AEP` fold was version 5's: leave it
+out. Once the project's check passed, the pull request is marked ready and
+GitHub's checks are read to the end. Pull requests are squash-merged. What an agent may do and what waits for Saud is
 `[[rules/version-control]]`.
 
 ```sh
