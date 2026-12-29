@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: implemented
 title: No job-seeking line
 effort: low
 role: writing
@@ -8,6 +8,7 @@ merge: auto             # the human's usual answer for this project, written by 
 bypass: allowed          # the human's usual answer for this project, written by aep open
 product: effort           # the human's usual answer for this project, written by aep open
 review: "none: one sentence of copy removed, no code changed"
+took: 18m
 ---
 
 # Outcome

@@ -103,5 +103,4 @@ Start at [[protocol]]. One line per artifact: load it when its line applies.
 
 ## Efforts
 
-- [[efforts/59-no-job-seeking-line/spec]] (accepted)
-- 32 implemented, under efforts/
+- 33 implemented, under efforts/
