@@ -1,23 +1,21 @@
 ---
-use-when: "committing, branching, opening an effort, or preparing work to land"
+use-when: "committing, branching, starting a job, or preparing work to merge"
 ---
 
 # Version control
 
-This file is yours. Its settings, the gate, the base branch and `stack`, are
-in `settings.md`.
+This file is yours. The check and the base branch are in `.aep/project.md`.
 
 ## What an agent may do
 
 | Without asking | Only when Saud allows it |
 | --- | --- |
-| commit, branch, local rebase, worktrees through `aep open`, local tags | merge a pull request |
-| push the effort's own branch and open its draft pull request; `aep land` marks it ready | push `main`, force-push, push tags, release, publish |
+| commit, branch, local rebase, work folders under `.aep/worktrees/`, local tags | merge a pull request |
+| push the job's own branch, open its draft pull request, and mark it ready once the check passed | push `main`, force-push, push tags, release, publish |
 | read remotes: fetch, the forge's read commands | change the repository's settings, rulesets or labels |
 
-For an effort Saud opened, the agent pushes the effort branch and opens a
-draft pull request, and `aep land` marks it ready at the close. Merging stays
-with Saud.
+For a job Saud asked for, the agent pushes the job's branch and opens a draft
+pull request, and marks it ready at the end. Merging stays with Saud.
 
 *Why the line sits there: the pull request is where CI runs the whole
 integration check (the PDFs, Playwright, Lighthouse) that the local gate cannot
@@ -28,7 +26,7 @@ publishes, because `main` deploys.*
 
 Since 2026-12-21, every change is checked on the local preview before it
 merges. Before the pull request is marked ready, the agent starts `pnpm dev` in
-the effort's worktree and gives Saud the address of each page the change
+the job's work folder and gives Saud the address of each page the change
 touches. Merging is not how a change is reviewed here.
 
 ## Commits
@@ -42,11 +40,10 @@ so the title becomes the commit on `main`, and
 
 ## Branches
 
-An effort's branch is named for its directory, `<number>-<slug>`, and is
-created by `aep open` from `main`. Every pull request goes straight to `main`
-(`stack: false`); an effort that must build on unmerged work needs Saud's
-`allow: [stack]` in its spec. Saud sometimes branches by hand with Graphite:
-its `gt submit` writes no `AEP` fold, so an effort never lands through it.
+A job's branch is named for its page in `.aep/jobs/` and starts from `main`.
+Every pull request goes straight to `main`; a job that must build on unmerged
+work needs Saud's yes first. Saud sometimes branches by hand with Graphite; a
+job never merges through its `gt submit`.
 
 ## Where the closing keyword goes
 
@@ -54,6 +51,6 @@ its `gt submit` writes no `AEP` fold, so an effort never lands through it.
 | --- | --- |
 | merges branches through squash-merged pull requests | in the pull request body, never in a commit |
 
-The body follows `.github/pull_request_template.md`, whose closing `AEP` fold
-`aep land` writes. `[[references/github]]` has the remote, the labels and
+The body follows `.github/pull_request_template.md`, without its closing `AEP`
+fold, which only version 5 wrote. `[[notes/github]]` has the remote, the labels and
 GitHub's traps.

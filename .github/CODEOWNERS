@@ -8,6 +8,8 @@
 /.claude/ @saud-alnasser
 /.aep/rules/ @saud-alnasser
 /.aep/settings.md @saud-alnasser
+/.aep/rules.md @saud-alnasser
+/.aep/project.md @saud-alnasser
 /scripts/ @saud-alnasser
 /tests/ @saud-alnasser
 /playwright.config.ts @saud-alnasser
