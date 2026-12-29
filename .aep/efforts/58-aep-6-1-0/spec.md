@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: implemented
 title: AEP 6
 effort: medium
 time: "1h (the move by AEP's own program, a comparison of every page, one gate run and one round of checks)"
@@ -30,7 +30,7 @@ which writes new pages from the old ones and puts `protocol.md` aside as `protoc
 - [x] The built site is the same before and after: 82 files, and only the build time in the two `resume.json` files differs
 - [x] The repository's own gate passes: the history scan over 147 commits, 0 type errors, the build, and 1,106 browser tests
 - [x] The way back works, tried on a copy: reverting the change gives the files of `main`. The setup's `--to-5` alone does too, but for the pages reworded in `rules/`
-- [ ] GitHub's checks pass on the pull request
+- [x] GitHub's checks pass on the pull request: all four green on the finished move, before `main` with effort 59 was taken in; they run again on the merged result and are read before it goes in
 
 # Out of scope
 The plugin of version 5, the wording of `.aep/product.md`, and AEP's own files.
