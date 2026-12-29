@@ -38,8 +38,7 @@ profile:
   #
   # Rewritten on 2026-09-24 at Saud's request, both of them: plainer, shorter,
   # opening on "Software engineer", and naming only work he built and learned
-  # from, which is rentable. `summary` closes on the role he is looking for,
-  # in his own words from his LinkedIn profile, pared down. The PL/0 compiler
+  # from, which is rentable. The PL/0 compiler
   # and the Monkey interpreter stay on the site as projects and leave the
   # summary. So does cachescribe: no version on npm ships its built code, so
   # installing it has never given a working import.
@@ -49,10 +48,9 @@ profile:
   # profile block names it too. `resumeSummary` did not: the resume prints the
   # entry, and the summary's length is the resume's to spend.
   #
-  # Also on 2026-11-01, at Saud's request, the role `summary` closes on lost
-  # "junior" in English and "مبتدئ" in Arabic. The README is generated from
-  # this field, so the wording changes here and `pnpm readme` carries it
-  # across; an edit made to README.md alone fails `pnpm check:dist`.
+  # The README is generated from `summary`, so the wording changes here and
+  # `pnpm readme` carries it across; an edit made to README.md alone fails
+  # `pnpm check:dist`.
   #
   # On 2026-12-21, at Saud's request, `resumeSummary` gained AEP as well, and
   # both summaries name it in the same words: an open-source protocol for
@@ -69,9 +67,12 @@ profile:
   # the CV keeps "for building software with AI coding agents".
   #
   # The Arabic of both speaks in the first person since then, at Saud's
-  # request: "أمارس" and "أتطلع" rather than "يمارس" and "يتطلع", because a
-  # third-person summary read as someone else describing him. The noun
+  # request: "أمارس" rather than "يمارس", because a third-person summary
+  # read as someone else describing him. The noun
   # phrases ("مهندس برمجيات", "المطور الوحيد") carry no person and stay.
+  #
+  # On 2026-12-29, at Saud's request, `summary` lost its last sentence, the
+  # role he was looking for: he is no longer looking.
   #
   # Length on the resume is measured, never assumed. Lengthening
   # `resumeSummary` means running `pnpm render:pdf` and reading the free
@@ -83,15 +84,13 @@ profile:
       AI-assisted development grounded in TypeScript and Rust. Sole developer
       of rentable, a desktop app for tracking rent payments that works
       offline, and of AEP, an open-source protocol for building software with
-      AI coding agents. Looking for a software engineering role building
-      products people rely on, alongside an experienced team.
+      AI coding agents.
     ar: >-
       مهندس برمجيات وخريج علوم حاسب في الرياض، أمارس التطوير بمساعدة الذكاء
       الاصطناعي مستندًا إلى خبرتي في TypeScript وRust. المطور الوحيد لـ
       rentable، تطبيق لسطح المكتب لتتبع مدفوعات الإيجار يعمل دون اتصال، ولـ
       AEP، بروتوكول مفتوح المصدر لبناء البرمجيات مع وكلاء البرمجة بالذكاء
-      الاصطناعي. أتطلع إلى وظيفة مهندس برمجيات أبني فيها منتجات يعتمد عليها
-      الناس، ضمن فريق ذي خبرة.
+      الاصطناعي.
   resumeSummary:
     en: >-
       Software engineer and computer science graduate in Riyadh, practicing
