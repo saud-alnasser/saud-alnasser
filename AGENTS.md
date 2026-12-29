@@ -7,8 +7,8 @@ push to `main` deploys.
 
 ## Start here
 
-Read `.aep/protocol.md`: the rules, who decides what, the loop, and where
-things live. Everything else loads when it applies.
+Read `.aep/rules.md` and `.aep/project.md`: this project's rules, what it is, and
+its check. The pages in `.aep/notes/` say in their first lines when each applies.
 
 Check a change with `pnpm scan:history && pnpm check && pnpm build`; CI runs the
 PDFs, the browser tests and Lighthouse as well.
