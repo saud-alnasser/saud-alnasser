@@ -18,6 +18,14 @@ change is not held up by failures that have nothing to do with it.
 - Two runs side by side both pass.
 - Planted faults still fail the tests.
 
+What came out on 2026-12-30: Windows' System log has events 4227 and 4231, and
+one run left 5,036 closed connections holding a port. With the change all 1,106
+tests pass, and the light and dark halves pass side by side (553 each) with no
+connection added. A stylesheet, an old address and a link's base path were each
+broken, and a build left out: every one failed the tests. A server put on the
+site's address heard nothing, not even from a download. Not tried: a run while
+Windows has no port left, which would disturb every program on the PC.
+
 ## decisions
 
 - 2026-12-30: answer the browser from `dist/` inside Playwright and start no

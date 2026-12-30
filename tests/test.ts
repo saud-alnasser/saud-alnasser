@@ -9,7 +9,8 @@
 //
 // A browser answered this way keeps no HTTP cache, so a second page fetches its
 // faces again: no test here may count on one page's files being there for the
-// next.
+// next. Nor does a download come through here: the tests see that it starts and
+// from which address, and the file itself is `pnpm check:dist`'s to check.
 
 import { test as base, type BrowserContext } from '@playwright/test';
 import { answer } from '../scripts/serve-dist.mjs';
@@ -20,7 +21,7 @@ export * from '@playwright/test';
 // Answers every request a context makes for the site. A test that makes a
 // context of its own calls this on it. A test that holds a request back with
 // `page.route` lets it go with `route.fallback()`, which leads here;
-// `route.continue()` would ask the network, where nothing listens.
+// `route.continue()` would ask the network, which has no such address.
 export const answerFromDist = (context: BrowserContext) =>
   context.route(`${origin}/**`, async (route) => {
     const { status, headers, file } = await answer(route.request().url());

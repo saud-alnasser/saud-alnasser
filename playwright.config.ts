@@ -30,6 +30,9 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: origin,
+    // What tests/test.ts cannot answer, a download, finds no address and so opens
+    // no connection either.
+    launchOptions: { args: [`--host-resolver-rules=MAP ${new URL(origin).hostname} ~NOTFOUND`] },
     trace: 'retain-on-failure',
     reducedMotion: 'reduce',
   },
