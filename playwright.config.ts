@@ -1,10 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
-import { base } from './astro.config.mjs';
-import { joinBase } from './src/lib/paths';
+import { origin } from './tests/origin';
 
-// The browser tests under tests/ run against a static server of dist/, under
-// the site's base path as Pages serves it, never the live site, so a pull
-// request is judged on its own build. Run after `pnpm build`:
+// The browser tests under tests/ run against dist/, under the site's base path
+// as Pages serves it, never the live site, so a pull request is judged on its
+// own build. No server is started: tests/test.ts answers the browser from the
+// files. Run after `pnpm build`:
 //
 //   pnpm test
 //
@@ -17,10 +17,10 @@ import { joinBase } from './src/lib/paths';
 // test measures a colour or a box or clicks. The tests about motion ask for it
 // back in their own context.
 
-const port = 4173;
-
 export default defineConfig({
   testDir: './tests',
+  // Stops with `no-build` before the first test when dist/ is missing.
+  globalSetup: './tests/built.ts',
   // The browser tests only; tests/skills.test.mjs and its like are Node tests that
   // `pnpm test:content` runs.
   testMatch: '**/*.spec.ts',
@@ -29,15 +29,9 @@ export default defineConfig({
   retries: 0,
   reporter: 'list',
   use: {
-    baseURL: `http://127.0.0.1:${port}`,
+    baseURL: origin,
     trace: 'retain-on-failure',
     reducedMotion: 'reduce',
-  },
-  webServer: {
-    command: `node scripts/serve-dist.mjs ${port}`,
-    url: `http://127.0.0.1:${port}${joinBase(base, '/en/')}`,
-    reuseExistingServer: false,
-    timeout: 10_000,
   },
   projects: [
     {

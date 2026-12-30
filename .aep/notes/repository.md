@@ -42,6 +42,12 @@ Each of these cost a session at least once.
 - **Playwright runs alone.** `pnpm test` failed beside `pnpm check`, and
   `pnpm build` failed right after it while `.astro/` was being written. Each
   passed alone.
+- **The browser tests start no server.** `tests/test.ts` answers the browser
+  from `dist/`, so a run opens no connection and two can run at once. Before
+  2026-12-30 one run held about 5,000 network ports for two minutes, and beside
+  another project's tests Windows ran out (`ERR_ADDRESS_IN_USE`; events 4227
+  and 4231 in its System log say so). A spec imports `test` from `./test`,
+  never from `@playwright/test`, or it finds no site.
 - **`pnpm lighthouse` dies here** in Chrome's temp cleanup after the audits
   finish. Trust the runner's result.
 - **TypeScript stays on 6**: `astro check` refuses 7.

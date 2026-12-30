@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { answerFromDist, expect, test } from './test';
 import { at, columns, pageList, pages } from './pages';
 
 // The layout on a phone, on a desktop, and under reduced motion: no
@@ -68,6 +68,7 @@ test.describe('with reduced motion', () => {
     // The opposite case, so the test above cannot pass because the animation
     // never existed.
     const context = await browser.newContext({ reducedMotion: 'no-preference', baseURL: test.info().project.use.baseURL });
+    await answerFromDist(context);
     const page = await context.newPage();
     await page.goto(at('/en/'));
     const count = await page.evaluate(() => document.getAnimations().length);

@@ -1,7 +1,8 @@
 // A static server over dist/, under the site's base path, for anything that
-// must run against the built output and never the live site: the Playwright
-// tests start it from playwright.config.ts, and the PDF render and the
-// Lighthouse run import `serve()` and close it when done.
+// must run against the built output and never the live site: the PDF render and
+// the Lighthouse run import `serve()` and close it when done. The Playwright
+// tests take the same answers from `answer()` and start no server
+// (tests/test.ts says why).
 //
 //   node scripts/serve-dist.mjs [port]
 //
@@ -40,52 +41,58 @@ const types = {
   '.xml': 'application/xml; charset=utf-8',
 };
 
-// Serves `directory` on 127.0.0.1 under the base path. Port 0 takes an
-// ephemeral one. Resolves to the origin, `at(path)` giving the full address
-// of a path on the site, and a `close()`; throws `no-build` when the
-// directory has no index.html.
-export async function serve(directory, port = 0) {
+// Throws `no-build` when `directory` has no index.html.
+export async function requireBuild(directory = dist) {
   try {
     await stat(path.join(directory, 'index.html'));
   } catch {
     throw new Error(`no-build: ${path.relative(root, directory) || directory} has no index.html; run \`pnpm build\` first`);
   }
+}
 
+// What Pages would answer for an address, given `directory` as the site: the
+// status, the headers, and the file to send where there is one.
+/** @returns {Promise<{ status: number, headers: Record<string, string>, file?: string }>} */
+export async function answer(address, directory = dist) {
   // "/saud-alnasser/", or "/" when the site is served at the root.
   const prefix = joinBase(base, '/');
-
-  const server = http.createServer(async (request, response) => {
-    const url = new URL(request.url, 'http://localhost');
-    let pathname = decodeURIComponent(url.pathname);
-    if (`${pathname}/` === prefix) {
-      response.writeHead(301, { location: prefix }).end();
-      return;
-    }
-    if (!pathname.startsWith(prefix)) {
-      response.writeHead(404).end();
-      return;
-    }
-    pathname = pathname.slice(prefix.length - 1);
-    if (pathname.endsWith('/')) pathname += 'index.html';
-    const file = path.join(directory, pathname);
-    if (!file.startsWith(directory + path.sep)) {
-      response.writeHead(403).end();
-      return;
-    }
-    try {
-      const info = await stat(file);
-      if (!info.isFile()) throw new Error('not a file');
-    } catch {
-      response.writeHead(404).end();
-      return;
-    }
+  let pathname = decodeURIComponent(new URL(address, 'http://localhost').pathname);
+  if (`${pathname}/` === prefix) return { status: 301, headers: { location: prefix } };
+  if (!pathname.startsWith(prefix)) return { status: 404, headers: {} };
+  pathname = pathname.slice(prefix.length - 1);
+  if (pathname.endsWith('/')) pathname += 'index.html';
+  const file = path.join(directory, pathname);
+  if (!file.startsWith(directory + path.sep)) return { status: 403, headers: {} };
+  try {
+    const info = await stat(file);
+    if (!info.isFile()) throw new Error('not a file');
+  } catch {
+    return { status: 404, headers: {} };
+  }
+  return {
+    status: 200,
     // The ten minutes Pages gives every file, so a face one page fetched is there
     // for the next.
-    response.writeHead(200, {
+    headers: {
       'content-type': types[path.extname(file)] ?? 'application/octet-stream',
       'cache-control': 'max-age=600',
-    });
-    createReadStream(file).pipe(response);
+    },
+    file,
+  };
+}
+
+// Serves `directory` on 127.0.0.1 under the base path. Port 0 takes an
+// ephemeral one. Resolves to the origin, `at(path)` giving the full address
+// of a path on the site, and a `close()`; throws `no-build` when the
+// directory has no index.html.
+export async function serve(directory, port = 0) {
+  await requireBuild(directory);
+
+  const server = http.createServer(async (request, response) => {
+    const { status, headers, file } = await answer(request.url, directory);
+    response.writeHead(status, headers);
+    if (file) createReadStream(file).pipe(response);
+    else response.end();
   });
 
   await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve));
