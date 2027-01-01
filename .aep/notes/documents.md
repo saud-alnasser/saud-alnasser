@@ -73,6 +73,8 @@ other way was turned down. Dates are when Saud decided. The full record is in
   (2026-09-10), and a date of birth, marital status, gender, photograph or
   identity number, which no Saudi employer's form seen then asked for at the
   point of applying. Nationality is in.
+- **No Word file and no contact form** (2026-09-08, 2026-09-10): every parser read
+  about takes a PDF, and sending a message needs a server.
 - **The JSON Resume follows the CV alone.** The one-page resume has none.
 
 **The checks.**

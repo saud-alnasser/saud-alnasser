@@ -1,6 +1,6 @@
 ---
 iteration: i1
-proof: `pnpm check:dist`, its `json-resume` check, against the schema
+proof: `pnpm check:dist`, which holds both files against the schema
 ---
 # A program can read the record
 

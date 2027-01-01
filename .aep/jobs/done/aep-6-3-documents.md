@@ -28,6 +28,9 @@ a fresh agent looks for what the old documents held and no page has.
 - 2027-01-01: the principles and non-goals are not copied into `rules.md`. They are Saud's page,
   `product.md`, and `rules.md` points there.
 
+- 2027-01-01: a fresh reader found three pages that said more than their proof shows, all corrected, and
+  six things to add, all added. It read the old specs' decisions, limits and open points, not every line.
+
 ## done
 
 - 34 feature pages, `iterations.md`, a draft of `finish.md`, and the notes completed.

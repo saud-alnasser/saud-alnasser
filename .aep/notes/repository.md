@@ -39,6 +39,9 @@ Each of these cost a session at least once.
   `dist/` without them, so `pnpm check:dist` fails on a missing `cv.en.pdf`
   until `pnpm render:pdf` runs. The order that works is the integration
   workflow's: build, render:pdf, check:dist, test, lighthouse, test:content.
+- **The project's check is not all that GitHub runs.** The PDFs, `check:dist`,
+  Lighthouse and the content tests run there alone, to keep the check short. A
+  feature whose proof names one of them needs it run by hand, or GitHub's run read.
 - **Playwright runs alone.** `pnpm test` failed beside `pnpm check`, and
   `pnpm build` failed right after it while `.astro/` was being written. Each
   passed alone.

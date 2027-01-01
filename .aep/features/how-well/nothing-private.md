@@ -6,3 +6,5 @@ proof: `pnpm scan:history`, `pnpm check:dist`, its `identifiers`, `no contact de
 
 No national, student or phone number is in the site, its files or the repository's history, and no
 email address is on any page or in any published document.
+
+Scanned certificates hold no text a scan can read: those were read by eye before they were added.

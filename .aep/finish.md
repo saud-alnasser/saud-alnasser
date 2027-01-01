@@ -12,7 +12,8 @@ unread or untried. A draft, put together on 2027-01-01 from what the finished wo
 
 ## may
 
-- [ ] The browser tests run beside another project's without failing: built, and open as pull request 60.
+- [ ] The browser tests run beside another project's without failing: built, and open as pull request 60. Until then a run can fail with `ERR_ADDRESS_IN_USE`, when Windows has no network port left.
+- [ ] The theme button doesn't show where script is off: today it does, and a press does nothing (found 2027-01-01).
 
 ## not in this iteration
 
@@ -26,6 +27,7 @@ unread or untried. A draft, put together on 2027-01-01 from what the finished wo
 ## next
 
 - Decide two lines of `product.md` that the woven design no longer follows as worded: "one type family per script" would say "one text face and one display face per script", and "no decorative imagery" would say "no imagery that says nothing about the record" (proposed to Saud, 2026-12-23).
+- Decide whether the woven design was the redesign that `product.md` still calls planned for later.
 - Decide whether GitHub should refuse a merge while its `integration` check is red: today it doesn't (asked, 2026-12-21).
 - Decide whether package updates should come by themselves: the Renovate app has to be installed on the repository, and until then its settings file does nothing (asked, 2026-12-21).
 - Decide whether `cachescribe` stays on the site and the CV: when last checked, in September 2026, no published version of it could be imported (left to Saud, 2026-09-24).

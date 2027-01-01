@@ -3,7 +3,7 @@
 Written on 2027-01-01, from the merged pull requests. The product has no version number and no release:
 each merge into `main` goes live the same day. Nobody counted iterations then, so the days are
 gathered by what they gave, and the last merge of each stands for its acceptance. Pull requests that
-changed only AEP's own files or the tests are left out.
+changed only AEP's own files, the tests, or the checks and labels on GitHub are left out.
 
 - i1, accepted 2026-09-09, out as no number, live that day: the first site in English and Arabic, with a CV and a JSON Resume made from the same content (pull request 2).
 - i2, accepted 2026-09-09, out as no number, live that day: cards, icon controls, certificates that open on the page, and the CV in the template Saud chose (pull request 4).

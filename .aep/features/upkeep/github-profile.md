@@ -1,6 +1,6 @@
 ---
 iteration: i1
-proof: `pnpm check:dist`, its `readme` check
+proof: `pnpm check:dist`, its `readme profile` check
 ---
 # The GitHub profile follows the record
 
