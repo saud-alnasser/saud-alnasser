@@ -64,7 +64,8 @@ pull requests only, squash merges only, no required approvals.
 - `blank_issues_enabled: false` in `.github/ISSUE_TEMPLATE/config.yml` affects
   the web form only; `gh issue create --body-file` is unaffected.
 - `gh pr create` refuses when the head branch is not on the remote.
-- Never run `gh pr merge` without Saud's word. `gh repo delete`,
+- Run `gh pr merge` without Saud's word only for what
+  `[[rules/version-control]]` lets in by itself. `gh repo delete`,
   `gh repo rename`, `gh label delete` and `gh issue delete` change or destroy
   shared data; a rename also moves the profile README and the Pages address.
 

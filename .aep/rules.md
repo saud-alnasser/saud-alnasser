@@ -1,6 +1,6 @@
 # Rules of this project
 
-- **Merging stays with Saud,** also where the risk is low. What was allowed for one change, or for one kind of change, holds for that alone. So do pushing `main`, force-pushing, pushing tags, releasing, publishing, and changing the repository's settings, rulesets or labels.
+- **A merge that changes the site waits for Saud,** also where the risk is low: the site is live, and every merge to `main` puts it online at once. A low-risk merge that changes nothing on the site, such as files under `.aep/`, goes in by itself once the checks passed. `.aep/rules/version-control.md` says what waits all the same. What was allowed for one change, or for one kind of change, holds for that alone. These stay with Saud too: pushing `main`, force-pushing, pushing tags, releasing, publishing, and changing the repository's settings, rulesets or labels.
 - **Saud checks each change on the local preview before it merges.** Start `pnpm dev` in the job's work folder and give the address of each page the change touches.
 - **Never a national, student or phone number** in any file, commit or pull request. The history is public and scanned. Describe a number in words, never quote it.
 
