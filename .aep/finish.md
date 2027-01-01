@@ -12,7 +12,7 @@ unread or untried. A draft, put together on 2027-01-01 from what the finished wo
 
 ## may
 
-- [ ] The browser tests run beside another project's without failing: built, and open as pull request 60. Until then a run can fail with `ERR_ADDRESS_IN_USE`, when Windows has no network port left.
+- [x] The browser tests run beside another project's without failing: they open no network port any more, where one run used to hold about 5,000. All 1,106 pass, and two halves pass side by side (pull request 60, 2027-01-02).
 - [ ] The theme button doesn't show where script is off: today it does, and a press does nothing (found 2027-01-01).
 
 ## not in this iteration

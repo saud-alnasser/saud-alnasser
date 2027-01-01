@@ -43,4 +43,4 @@ Windows has no port left, which would disturb every program on the PC.
 
 ## next
 
-- Saud's yes to merge.
+- Nothing. Saud gave the yes to merge on 2027-01-01.
