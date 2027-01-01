@@ -10,17 +10,20 @@ This file is yours. The check and the base branch are in `.aep/project.md`.
 
 | Without asking | Only when Saud allows it |
 | --- | --- |
-| commit, branch, local rebase, work folders under `.aep/worktrees/`, local tags | merge a pull request |
+| commit, branch, local rebase, work folders under `.aep/worktrees/`, local tags | merge a pull request that changes the site: that is a release |
 | push the job's own branch, open its draft pull request, and mark it ready once the check passed | push `main`, force-push, push tags, release, publish |
 | read remotes: fetch, the forge's read commands | change the repository's settings, rulesets or labels |
+| merge a low-risk pull request that changes nothing on the site, such as files under `.aep/`, once the checks passed | what can't be undone, money, keys and access, and a change to these rules |
 
 For a job Saud asked for, the agent pushes the job's branch and opens a draft
-pull request, and marks it ready at the end. Merging stays with Saud.
+pull request, and marks it ready at the end. The merge rule is from 2027-01-02.
+The checks are the project's own and GitHub's, both read to the end. In doubt
+whether a change shows on the site, it waits.
 
 *Why the line sits there: the pull request is where CI runs the whole
 integration check (the PDFs, Playwright, Lighthouse) that the local gate cannot
 afford, and a draft changes nothing anyone else sees. The merge is what
-publishes, because `main` deploys.*
+publishes, because `main` deploys: the site is live and has visitors.*
 
 ## Saud checks on the local preview
 
