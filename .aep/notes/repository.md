@@ -39,17 +39,30 @@ Each of these cost a session at least once.
   `dist/` without them, so `pnpm check:dist` fails on a missing `cv.en.pdf`
   until `pnpm render:pdf` runs. The order that works is the integration
   workflow's: build, render:pdf, check:dist, test, lighthouse, test:content.
+- **The project's check is not all that GitHub runs.** The PDFs, `check:dist`,
+  Lighthouse and the content tests run there alone, to keep the check short. A
+  feature whose proof names one of them needs it run by hand, or GitHub's run read.
 - **Playwright runs alone.** `pnpm test` failed beside `pnpm check`, and
   `pnpm build` failed right after it while `.astro/` was being written. Each
   passed alone.
 - **`pnpm lighthouse` dies here** in Chrome's temp cleanup after the audits
   finish. Trust the runner's result.
+- **Tailwind reads `src/` alone.** It once made style rules out of the prose
+  under `.aep/`.
+- **The identifier scan skips digits inside an address and long hex hashes**,
+  because support articles and checksums look like numbers of people. Never let
+  that grow into a list of exceptions.
+- **`tests/motion.spec.ts`'s stagger case can fail when fonts arrive very late**
+  (seen with them held back 400 ms): the entrance is over before the load event
+  it waits for.
 - **TypeScript stays on 6**: `astro check` refuses 7.
 
 ## Where a surprising thing lives
 
 | To find | Look at |
 | --- | --- |
+| what the product does, and the proof of each part | `.aep/features/`, a folder for each area |
+| what came when | `.aep/iterations.md` |
 | which workflow writes which label, and the ruleset | `[[notes/github]]` |
 | why the site looks and moves as it does | `[[notes/site]]` |
 | why the CV and the resume are made as they are | `[[notes/documents]]` |
