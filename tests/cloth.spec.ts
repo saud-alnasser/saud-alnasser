@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './test';
 import { parse as parseYaml } from 'yaml';
 import { motifs, slug } from '../src/lib/motifs';
 import { isShown } from '../src/lib/shown';

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test';
 import { parse as parseYaml } from 'yaml';
 import { formatPeriod } from '../src/lib/i18n';
 import { isCourse, isShown, onResume } from '../src/lib/shown';

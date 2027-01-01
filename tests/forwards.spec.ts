@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test';
 import { at, belowHeader, forwards, jumped } from './pages';
 
 // The addresses that were pages before the portfolio became one page: each,

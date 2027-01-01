@@ -102,7 +102,7 @@ jobs:
         run: pnpm check:dist
 
       # Contrast, themes, print, the phone viewport, and reduced motion, in a
-      # browser against a static server of dist/.
+      # browser against the files in dist/.
       - name: '🧪 run the browser tests'
         run: pnpm test
 

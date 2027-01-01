@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test';
 import { sections } from '../src/lib/sections';
 import { at, atFoot, belowHeader, locales, pages } from './pages';
 
@@ -74,7 +74,7 @@ for (const { width, height } of [{ width: 1440, height: 900 }, { width: 390, hei
         const painted = new Promise<void>((resolve) => (release = resolve));
         await page.route('**/*.woff2', async (route) => {
           await painted;
-          await route.continue();
+          await route.fallback();
         });
         await page.goto(path, { waitUntil: 'commit' });
         await page.waitForFunction(() => performance.getEntriesByType('paint').length > 0);
