@@ -1,6 +1,5 @@
 ---
 when: changing a page, its motion, its marks or the header, or adding content that claims something about Saud
-about: src/pages/**, src/components/**, src/layouts/**, src/styles/**, src/lib/**, src/scripts/**, src/content/**
 checked: 2026-12-24
 ---
 # The site

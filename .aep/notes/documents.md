@@ -1,6 +1,5 @@
 ---
 when: changing the CV, the resume, the download form, the QR code, or how the PDFs are rendered and checked
-about: src/components/CvDocument.astro, src/components/DocumentForm.astro, src/components/QrCode.astro, src/styles/document.css, src/content/profile.yaml, scripts/render-pdf.mjs, scripts/check-dist.mjs, scripts/form-marker.mjs
 checked: 2026-12-24
 ---
 # The CV and the resume
