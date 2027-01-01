@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from './test';
 import { at, pages, laidOut } from './pages';
 
 // The site's motion, held to the spec's range. Every other suite reads a

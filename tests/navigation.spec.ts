@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './test';
 import { strings } from '../src/lib/i18n';
 import { sections } from '../src/lib/sections';
 import { at, atFoot, belowHeader, jumped, locales, open, pages } from './pages';

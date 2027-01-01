@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './test';
 import { strings, type Locale } from '../src/lib/i18n';
 import { sections as sectionIds } from '../src/lib/sections';
 import { lowContrastPairs } from './contrast';
