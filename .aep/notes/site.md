@@ -1,6 +1,5 @@
 ---
 when: changing a page, its motion, its marks or the header, or adding content that claims something about Saud
-about: src/pages/**, src/components/**, src/layouts/**, src/styles/**, src/lib/**, src/scripts/**, src/content/**
 checked: 2026-12-24
 ---
 # The site
@@ -23,6 +22,15 @@ logos, tiles, the filter and the reveal.
   `backing` in the content.
 - **What is not known stays unset, never guessed.** The university carries years
   only, because Saud gave years.
+- **Left out at Saud's word**: an earlier period of study and pre-university test
+  results (2026-09-08, effort 1's spec says which), and work in progress in any
+  form, since it might never be finished (2026-09-24). High school is absent
+  because its details are not known.
+- **Saud chose which finished work is shown** (2026-09-24): five course and
+  tutorial projects are hidden as adding no value, and PL/0, advent-of-code and
+  leetcode stay.
+- **PHP, Lua and FiveM are not listed as skills** (2026-09-09), as not worked in
+  enough to claim. Python went with them then.
 - **The Arabic is an agent's draft** until Saud has read it on the site.
 - **`cachescribe` is not named in the summary** because no published version
   shipped its built files when this was last checked, in September 2026.
@@ -35,6 +43,10 @@ logos, tiles, the filter and the reveal.
 - **Astro over Eleventy or SvelteKit**: it alone declares the content contract
   once and refuses a bad entry at build. **YAML over MDX**: rich text would need
   a second, plain rendering for the CV and the JSON.
+- **No photograph, and no monogram** (2026-09-24). The name in the header shows
+  only once the name at the top has scrolled away, so it is never there twice.
+- **The CV and the resume stay pages of their own** (2026-09-24), one press from
+  anywhere and not on the home page.
 - **Certificates open as a committed WebP preview, with the PDF a click away.**
   Android Chrome downloads a PDF in a frame and iOS shows one page that cannot
   scroll. Previews are committed so the build needs no canvas.
@@ -55,6 +67,10 @@ logos, tiles, the filter and the reveal.
 - **The home page's one arrival is the cloth being woven**, 1.5 seconds, once,
   with no text in it. It is the only movement over 400ms.
 - **Under reduced motion nothing moves at all**, and Playwright defaults to it.
+- **A press on a section glides there in 350ms** (2026-09-24), Saud's choice over
+  the browser's own smooth scroll and over a plain jump.
+- **The bundled faces are preloaded**: without it the Arabic pages moved by 0.337
+  as they loaded.
 - **A face not yet in is drawn in a stand-in of the same width**, measured on the
   site's own words, the display face on the name: at 107% the name broke onto a
   second line and the phone page moved by 0.05; at 104.5% it holds.

@@ -44,12 +44,22 @@ Each of these cost a session at least once.
   passed alone.
 - **`pnpm lighthouse` dies here** in Chrome's temp cleanup after the audits
   finish. Trust the runner's result.
+- **Tailwind reads `src/` alone.** It once made style rules out of the prose
+  under `.aep/`.
+- **The identifier scan skips digits inside an address and long hex hashes**,
+  because support articles and checksums look like numbers of people. Never let
+  that grow into a list of exceptions.
+- **`tests/motion.spec.ts`'s stagger case can fail when fonts arrive very late**
+  (seen with them held back 400 ms): the entrance is over before the load event
+  it waits for.
 - **TypeScript stays on 6**: `astro check` refuses 7.
 
 ## Where a surprising thing lives
 
 | To find | Look at |
 | --- | --- |
+| what the product does, and the proof of each part | `.aep/features/`, a folder for each area |
+| what came when | `.aep/iterations.md` |
 | which workflow writes which label, and the ruleset | `[[notes/github]]` |
 | why the site looks and moves as it does | `[[notes/site]]` |
 | why the CV and the resume are made as they are | `[[notes/documents]]` |

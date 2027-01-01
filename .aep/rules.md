@@ -4,6 +4,10 @@
 - **Saud checks each change on the local preview before it merges.** Start `pnpm dev` in the job's work folder and give the address of each page the change touches.
 - **Never a national, student or phone number** in any file, commit or pull request. The history is public and scanned. Describe a number in words, never quote it.
 
+## principles
+
+The pillars, the core rules and the non-goals in `.aep/product.md` are this project's principles. That page is Saud's: an agent proposes a change to it in its report and never edits it.
+
 Open the page whose moment has come:
 
 - `.aep/rules/past-efforts.md`: a job reverses a decision an earlier effort recorded in its spec

@@ -1,6 +1,5 @@
 ---
 when: changing the CV, the resume, the download form, the QR code, or how the PDFs are rendered and checked
-about: src/components/CvDocument.astro, src/components/DocumentForm.astro, src/components/QrCode.astro, src/styles/document.css, src/content/profile.yaml, scripts/render-pdf.mjs, scripts/check-dist.mjs, scripts/form-marker.mjs
 checked: 2026-12-24
 ---
 # The CV and the resume
@@ -40,6 +39,10 @@ other way was turned down. Dates are when Saud decided. The full record is in
 - **A period follows its title on the same line**, on both documents. Set at the
   far edge it reads as a second column, and `pdftotext -layout` parted a
   project from its dates.
+- **A hyphenated word never breaks at its hyphen**: "QR-code" had come out of
+  the PDF as "QRcode".
+- **The PDFs are tagged and have no bookmarks**: Chrome writes the Arabic ones
+  with their words reversed.
 
 **Contact details and profiles.**
 
@@ -52,6 +55,11 @@ other way was turned down. Dates are when Saud decided. The full record is in
   still carries every profile.
 - **A module under 0.4mm is refused**, so a longer address cannot make the code
   unreadable unseen.
+- **The code is 37 modules of 0.47mm** for the LinkedIn address. Making it larger
+  is the remedy if a phone can't read it off paper; nobody has recorded trying.
+- **The form does not remember anything on a device**, offered and declined
+  (2026-09-11): it would show itself to whoever uses that machine next.
+- **Printing from Firefox and Safari was never tried**, only Chromium.
 
 **What is on them.**
 
@@ -61,6 +69,11 @@ other way was turned down. Dates are when Saud decided. The full record is in
 - **The courses are one self-study line** on the CV, and none reach the resume
   (2026-09-23).
 - **English is "Working proficiency"**, from what a STEP score of 85 supports.
+- **Left out on purpose**: a grade average, put to Saud and not chosen
+  (2026-09-10), and a date of birth, marital status, gender, photograph or
+  identity number, which no Saudi employer's form seen then asked for at the
+  point of applying. Nationality is in.
+- **The JSON Resume follows the CV alone.** The one-page resume has none.
 
 **The checks.**
 
