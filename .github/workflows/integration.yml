@@ -95,6 +95,12 @@ jobs:
       - name: '🌐 install chromium'
         run: pnpm exec playwright install --with-deps chromium
 
+      # Noto Naskh Arabic is the Arabic of an Android phone. With it the runner
+      # draws a page whose faces have not arrived as such a phone does, which is
+      # what the loading test measures.
+      - name: '📱 install the arabic font of an android phone'
+        run: sudo apt-get install -y --no-install-recommends fonts-noto-core
+
       - name: '📄 render the cv pdfs'
         run: pnpm render:pdf
 

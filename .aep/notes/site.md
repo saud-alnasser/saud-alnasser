@@ -74,6 +74,12 @@ logos, tiles, the filter and the reveal.
 - **A face not yet in is drawn in a stand-in of the same width**, measured on the
   site's own words, the display face on the name: at 107% the name broke onto a
   second line and the phone page moved by 0.05; at 104.5% it holds.
+- **The space has a width of its own, and so has Android's Arabic** (2027-01-02).
+  Arial's space at the letters' width is a quarter too wide, and Arabic takes its
+  spaces from there. Android has no Arial and draws Arabic in Noto Naskh, which
+  had no width at all: drawn that way the Arabic CV moved by up to 0.18, and by
+  at most 0.014 since. GitHub's runner installs that font, so the loading test
+  there is the Android case, and on Windows the Arial one.
 - **The parts far below wait until the page is idle**, since laying out their
   text is what blocked a phone longest. A jump lays them out first, and a page
   opened at an anchor or by a reload never waits.

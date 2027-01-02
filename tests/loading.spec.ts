@@ -69,11 +69,14 @@ for (const { width, height } of [{ width: 1440, height: 900 }, { width: 390, hei
             }
           }).observe({ type: 'layout-shift', buffered: true });
         });
-        // Every face held back until the page has been painted without it.
+        // Every face held back until the page has been painted without it, and
+        // Kufam let in before the rest: in which order they come is chance,
+        // and a page between two of them moved the most.
         let release = () => {};
         const painted = new Promise<void>((resolve) => (release = resolve));
         await page.route('**/*.woff2', async (route) => {
           await painted;
+          if (!route.request().url().includes('Kufam')) await new Promise((resolve) => setTimeout(resolve, 150));
           await route.fallback();
         });
         await page.goto(path, { waitUntil: 'commit' });
