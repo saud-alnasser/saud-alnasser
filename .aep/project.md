@@ -6,7 +6,7 @@
 - base: work starts from `main` and goes into it
 - stage: production since 2027-01-02
 - users: yes, the visitors of the site, since 2027-01-02
-- auto-merge: low, and only where nothing on the site changes: `.aep/rules/version-control.md`
+- auto-merge: low
 - setup: `pnpm install --frozen-lockfile`, in each new work folder
 - quick check: `pnpm build && pnpm exec playwright test tests/<name>.spec.ts`
 - check: `pnpm scan:history && pnpm check && pnpm build && pnpm test`
